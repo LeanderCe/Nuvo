@@ -14,7 +14,8 @@
     "check": "tsc --noEmit && vitest run",
     "pdf:personas": "tsx scripts/render-personas.ts",
     "ai:check": "tsx scripts/ai-check.ts",
-    "doctor": "tsx scripts/doctor.ts"
+    "doctor": "tsx scripts/doctor.ts",
+    "keys": "tsx scripts/setup-keys.ts"
   },
   "dependencies": {
     "@anthropic-ai/sdk": "^1.17.0",
