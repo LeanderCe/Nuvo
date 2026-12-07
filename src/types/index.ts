@@ -39,8 +39,10 @@ export interface Answers {
   B2?: { workBed?: string; workWake?: string; freeWake?: string };
   B3?: number[]; // ISI 7 items 0-4
   B4?: 'before10' | '10to12' | '12to14' | '14to16' | 'after16' | 'none';
-  B5?: 'screen' | 'tv' | 'read' | 'noscreen';
-  B6?: number[]; // PSS-4 4 items 0-4
+  B5?: 'screen' | 'social' | 'work' | 'gaming' | 'tv' | 'read' | 'music' | 'stretch' | 'noscreen';
+  /** stations finished on separate iPads, e.g. ['checkin','fitness'] */
+  _done?: string[];
+  B6?: number[]; // stress check: 4 items, slider 0-10 (not used in the plan)
   B7?: string[];
   B8?: 'none' | 'lt1' | '1to2' | '2plus';
   B9?: number[]; // WHO-5 5 items 0-5

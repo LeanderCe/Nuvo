@@ -25,6 +25,7 @@ for (let step = 0; step < 70; step++) {
   // SKIP=3 skips every third question that has a Skip button
   if (process.env.SKIP && step % Number(process.env.SKIP) === 0 && (await page.locator('button.skip').count())) { await page.click('button.skip'); skipped++; continue; }
   if (await page.locator('.yn').count()) for (const row of await page.locator('.yn').all()) await row.locator('button:has-text("No")').click();
+  else if (await page.locator('.slider input[type=range]').count()) for (const r of await page.locator('.slider input[type=range]').all()) await r.fill('4');
   else if (await page.locator('.scale').count()) for (const row of await page.locator('.scale').all()) await row.locator('button').nth(1).click();
   else if (await page.locator('.stepper').count()) await page.fill('.stepper input', '24');
   else if (await page.locator('text=These times are right').count()) await page.click('text=These times are right');

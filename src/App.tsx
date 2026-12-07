@@ -20,7 +20,24 @@ const STATION_SET: Record<Mode, string[]> = {
   '2': ['nutrition'],
   '3': ['wellbeing'],
 };
-const NEXT_TABLE: Record<Mode, string | null> = { all: null, '1': 'Table 2', '2': 'Table 3', '3': null };
+const NEXT_TABLE: Record<Mode, string | null> = { all: null, '1': 'iPad 2 · Nutrition with Sam', '2': 'iPad 3 · Wellbeing with Lena', '3': null };
+const ORDER = ['checkin', 'fitness', 'nutrition', 'wellbeing'];
+/** what each station needs to be done before it, and where that is */
+const NEEDS: Record<Mode, { stations: string[]; label: string; where: string }[]> = {
+  all: [], '1': [],
+  '2': [{ stations: ['checkin', 'fitness'], label: 'Fitness', where: 'iPad 1' }],
+  '3': [{ stations: ['checkin', 'fitness'], label: 'Fitness', where: 'iPad 1' }, { stations: ['nutrition'], label: 'Nutrition', where: 'iPad 2' }],
+};
+/** a section counts as done if its iPad marked it, or (older sessions) its first answer exists */
+const sectionDone = (st: string, a: Answers, extra: string[]) =>
+  (a._done ?? []).includes(st) || extra.includes(st) ||
+  (st === 'checkin' && !!a.C2) || (st === 'fitness' && !!a.F1) || (st === 'nutrition' && !!a.N1);
+const STATION_LOOK: Record<Mode, { emoji: string; coach: string; area: string; cls: string }> = {
+  all: { emoji: '', coach: '', area: '', cls: '' },
+  '1': { emoji: '💪', coach: 'Max', area: 'Fitness', cls: 's1' },
+  '2': { emoji: '🥗', coach: 'Sam', area: 'Nutrition', cls: 's2' },
+  '3': { emoji: '🌙', coach: 'Lena', area: 'Wellbeing', cls: 's3' },
+};
 const IDLE_MS = 3 * 60 * 1000;
 
 function visible(q: Q, a: Answers): boolean {
@@ -36,12 +53,15 @@ export function App() {
   const [pass, setPass] = useState<string | null>(null);
   const [answers, setAnswers] = useState<Answers>({});
   const [idx, setIdx] = useState(0);
-  const [phase, setPhase] = useState<'start' | 'flow' | 'handover' | 'building' | 'result' | 'goodbye' | 'thanks'>('start');
+  const [phase, setPhase] = useState<'start' | 'code' | 'missing' | 'flow' | 'handover' | 'building' | 'result' | 'goodbye' | 'thanks'>('start');
+  const [extra, setExtra] = useState<string[]>([]); // sections answered here because they were skipped on their own iPad
   const [result, setResult] = useState<{ plan: PlanData; chat: ChatMsg[]; sample: boolean } | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [health, setHealth] = useState<{ ai: boolean; junction: boolean; whoop?: boolean; mail?: boolean } | null>(null);
 
-  const flow = useMemo(() => QUESTIONS.filter((q) => STATION_SET[mode].includes(q.station) && visible(q, answers)), [mode, answers]);
+  const stationsHere = useMemo(() => ORDER.filter((s) => STATION_SET[mode].includes(s) || extra.includes(s)), [mode, extra]);
+  const flow = useMemo(() => QUESTIONS.filter((q) => stationsHere.includes(q.station) && visible(q, answers)), [stationsHere, answers]);
+  const missing = NEEDS[mode].filter((n) => !n.stations.every((s) => sectionDone(s, answers, extra)));
   const q = flow[Math.min(idx, flow.length - 1)];
 
   useEffect(() => {
@@ -95,19 +115,24 @@ export function App() {
     setIdx(0);
     setResult(null);
     setError(null);
+    setExtra([]);
     setPhase('start');
   }
 
   async function begin(p?: string) {
     try {
       setError(null);
-      const s = await api.start(p);
+      const s = await api.start(p, mode === '2' || mode === '3');
       setPass(s.pass);
       answersRef.current = s.answers ?? {};
       setAnswers(answersRef.current);
       setIdx(0);
       remember(s.pass, 0);
-      setPhase('flow');
+      if (mode === '1') return setPhase('code');
+      const sample = answersRef.current.C2 === 'decline' || answersRef.current.C4 === 'under16';
+      if (sample) { if (mode === '3') await finish(s.pass); else setPhase('handover'); return; } // nothing to ask: sample plan
+      const gaps = NEEDS[mode].filter((n) => !n.stations.every((st) => sectionDone(st, answersRef.current, [])));
+      setPhase(gaps.length ? 'missing' : 'flow');
     } catch (e) {
       setError((e as Error).message);
     }
@@ -127,6 +152,12 @@ export function App() {
       if (pass) remember(pass, idx + 1);
       return;
     }
+    if (mode !== 'all') {
+      // remember which sections this visitor has finished, for the next iPad
+      const done = Array.from(new Set([...(answersRef.current._done ?? []), ...stationsHere]));
+      update({ _done: done });
+      if (pass) await api.save(pass, answersRef.current).catch(() => {});
+    }
     if (NEXT_TABLE[mode]) {
       setPhase('handover');
       return;
@@ -134,12 +165,12 @@ export function App() {
     await finish();
   }
 
-  async function finish() {
-    if (!pass) return;
+  async function finish(p: string | null = pass) {
+    if (!p) return;
     setPhase('building');
     try {
-      await api.save(pass, answersRef.current);
-      const r = await api.finish(pass);
+      await api.save(p, answersRef.current);
+      const r = await api.finish(p);
       setResult(r);
       setPhase('result');
     } catch (e) {
@@ -158,21 +189,45 @@ export function App() {
     update(cleared as Partial<Answers>);
     next();
   }
+  // wearable: one tap to say "no tracker" and move on
+  function skipWearable() {
+    update({ C9: 'none', C10: undefined } as Partial<Answers>);
+    next();
+  }
   const canSkip = (q.plan === 'detail' || q.plan === 'unused') && q.type !== 'info';
 
   const back = () => { const i = Math.max(0, idx - 1); setIdx(i); if (pass) remember(pass, i); };
 
   // ---------- screens ----------
   if (phase === 'start') return <Start mode={mode} onStart={begin} error={error} health={health} />;
+  if (phase === 'code')
+    return (
+      <Shell className={`station-idle ${STATION_LOOK[mode].cls}`}>
+        <div className="center">
+          <p className="tagline">Your code for today</p>
+          <div className="code-big" aria-label={`Your code is ${pass}`}>{pass}</div>
+          <p className="lead light">Remember it or take a photo. You type it in on iPad 2 and iPad 3.</p>
+          <button className="btn primary xl" onClick={() => setPhase('flow')}>Got it, let’s start</button>
+        </div>
+      </Shell>
+    );
+  if (phase === 'missing')
+    return (
+      <Shell className={`station-idle ${STATION_LOOK[mode].cls}`}>
+        <div className="center">
+          <h1 className="light">You haven’t done {missing.map((m) => m.label).join(' and ') || 'the earlier part'} yet.</h1>
+          <p className="lead light">You can answer those questions here, or go to {missing.map((m) => m.where).join(' and ')} first.</p>
+          <div className="btnrow">
+            <button className="btn primary xl" onClick={() => { setExtra(Array.from(new Set(missing.flatMap((m) => m.stations)))); setIdx(0); setPhase('flow'); }}>Answer them here</button>
+            <button className="btn ghost xl light" onClick={reset}>I’ll go to {missing[0]?.where ?? 'the other iPad'}</button>
+          </div>
+        </div>
+      </Shell>
+    );
   if (phase === 'handover')
     return (
-      <Shell>
-        <div className="center">
-          <div className="big-check">✓</div>
-          <h1>Thanks{answers.C3 ? `, ${answers.C3}` : ''}!</h1>
-          <p className="lead">Please go to {NEXT_TABLE[mode]} with your pass card.</p>
-          <button className="btn primary" onClick={reset}>Next visitor</button>
-        </div>
+      <Shell className={`station-idle ${STATION_LOOK[mode].cls}`}>
+        <Handover name={answers.C3} pass={pass} next={NEXT_TABLE[mode]!} onNext={reset} />
       </Shell>
     );
   if (phase === 'building')
@@ -195,7 +250,7 @@ export function App() {
       <Shell>
         <header className="top">
           <div className="brand-sm"><Logo /></div>
-          <div className="pass">Pass {pass}</div>
+          <div className="pass">Code {pass}</div>
         </header>
         <main className="qwrap">
           <Signup a={answers} update={update} mail={!!health?.mail} />
@@ -215,6 +270,7 @@ export function App() {
       </Shell>
     );
 
+  if (!q) return <Shell><div className="center"><p className="lead">Nothing to ask here.</p><button className="btn primary" onClick={reset}>Back to start</button></div></Shell>;
   const station = STATIONS.find((s) => s.id === q.station)!;
   const stationIds = STATION_SET[mode].filter((s) => s !== 'checkin' && s !== 'signup');
   return (
@@ -234,7 +290,7 @@ export function App() {
             );
           })}
         </div>
-        <div className="pass">Pass {pass}</div>
+        <div className="pass">Code {pass}</div>
       </header>
       {'coach' in station && station.coach && <div className="coach-tag" style={{ color: station.color }}>{station.coach as string}</div>}
       {REVIEW && q.plan && q.type !== 'info' && (
@@ -255,12 +311,29 @@ export function App() {
         <button className="btn ghost" onClick={back} disabled={idx === 0}>Back</button>
         <div className="grow" />
         {canSkip && <button className="btn ghost skip" onClick={skip}>Skip</button>}
+        {q.type === 'wearable' && <button className="btn ghost skip" onClick={skipWearable}>Skip for now</button>}
         <button className="btn primary" onClick={next} disabled={!answered(q, answers)}>
           {q.type === 'info' ? (q.button ?? 'Start') : idx === flow.length - 1 && !NEXT_TABLE[mode] ? 'Build my plan' : 'Continue'}
         </button>
       </footer>
       {error && <div className="toast">{error}</div>}
     </Shell>
+  );
+}
+
+function Handover({ name, pass, next, onNext }: { name?: string; pass: string | null; next: string; onNext: () => void }) {
+  useEffect(() => {
+    const t = setTimeout(onNext, 30000); // back to the start screen for the next visitor
+    return () => clearTimeout(t);
+  }, []);
+  return (
+    <div className="center">
+      <h1 className="light">Thanks{name ? `, ${name}` : ''}! Now go to</h1>
+      <p className="next-stop">{next}</p>
+      <p className="tagline">Your code</p>
+      <div className="code-big">{pass}</div>
+      <button className="btn ghost light" onClick={onNext}>Next visitor</button>
+    </div>
   );
 }
 
@@ -296,7 +369,10 @@ export function answered(q: Q, a: Answers): boolean {
     case 'yesno-list':
       return Array.isArray(v) && v.length === q.items!.length && v.every((x: unknown) => typeof x === 'boolean');
     case 'scale-list':
+    case 'slider-list':
       return Array.isArray(v) && v.length === q.items!.length && v.every((x: unknown) => typeof x === 'number');
+    case 'diet':
+      return !!a.N4;
     case 'times':
       return !!(a.B2?.workBed && a.B2?.workWake && a.B2?.freeWake);
     case 'height-weight':
@@ -312,6 +388,35 @@ export function answered(q: Q, a: Answers): boolean {
 
 function Start({ mode, onStart, error, health }: { mode: Mode; onStart: (p?: string) => void; error: string | null; health: { ai: boolean; junction: boolean } | null }) {
   const [p, setP] = useState('');
+  if (mode !== 'all') {
+    // one iPad per area: dark screen with the coach of this station
+    const look = STATION_LOOK[mode];
+    return (
+      <Shell className={`station-idle ${look.cls}`}>
+        <div className="center start" onClick={mode === '1' ? () => onStart() : undefined}>
+          <div className="coach-big" aria-hidden="true">{look.emoji}</div>
+          <p className="tagline">{look.area} with {look.coach}</p>
+          {mode === '1' ? (
+            <>
+              <h1 className="hero">Three coaches. Three iPads.<br />One 8-week plan.</h1>
+              <button className="btn primary xl">Tap to start</button>
+            </>
+          ) : (
+            <>
+              <h1 className="hero">Type your code from iPad 1</h1>
+              <div className="passbox">
+                <input inputMode="numeric" maxLength={3} value={p} onChange={(e) => setP(e.target.value.replace(/\D/g, ''))} placeholder="123" aria-label="Your code" />
+                <button className="btn primary xl" disabled={p.length < 3} onClick={() => onStart(p)}>Continue</button>
+              </div>
+              <p className="tiny light">No code yet? Start at iPad 1 with Max.</p>
+            </>
+          )}
+          {error && <p className="err">{error}</p>}
+          <p className="tiny muted">iPad {mode} · AI coaches {health?.ai ? 'on' : 'off'} · Wearables {health?.junction ? 'on' : 'off'}</p>
+        </div>
+      </Shell>
+    );
+  }
   return (
     <Shell className="hero-dark">
       <div className="center start">
@@ -319,18 +424,10 @@ function Start({ mode, onStart, error, health }: { mode: Mode; onStart: (p?: str
         <p className="tagline">A team in your corner, every day.</p>
         <p className="topics">Fitness <i /> Nutrition <i /> Wellbeing</p>
         <h1 className="hero">Three coaches. 12 minutes.<br />An 8-week plan to take home.</h1>
-        {mode === 'all' ? (
-          <button className="btn primary xl" onClick={() => onStart()}>Start</button>
-        ) : (
-          <div className="passbox">
-            <label>Pass number</label>
-            <input inputMode="numeric" maxLength={3} value={p} onChange={(e) => setP(e.target.value.replace(/\D/g, ''))} placeholder="123" />
-            <button className="btn primary xl" disabled={p.length < 3} onClick={() => onStart(p)}>Start</button>
-          </div>
-        )}
+        <button className="btn primary xl" onClick={() => onStart()}>Start</button>
         {error && <p className="err">{error}</p>}
         <p className="tiny muted">
-          {mode === 'all' ? 'All stations on this device' : `Station ${mode}`} · AI coaches {health?.ai ? 'on' : 'off'} · Wearables {health?.junction ? 'on' : 'off'}
+          All areas on this device · AI coaches {health?.ai ? 'on' : 'off'} · Wearables {health?.junction ? 'on' : 'off'}
         </p>
       </div>
     </Shell>

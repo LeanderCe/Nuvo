@@ -23,6 +23,8 @@ export interface Q {
   under16Label?: string;
   skipLabel?: string;
   withText?: string;
+  avoidTitle?: string;
+  avoidOptions?: Opt[];
   painTitle?: string;
   painOptions?: Opt[];
 }
@@ -132,6 +134,49 @@ export function QuestionView({ q, a, update, onAuto }: { q: Q; a: Answers; updat
         </div>
       );
 
+    case 'diet':
+      // one screen: how you eat (N4) + foods you won't eat (N8) + free text (N4text)
+      return (
+        <div>
+          {head}
+          <Chips options={q.options!} value={v} onChange={(x) => update({ N4: x } as any)} />
+          <h2 className="subq">{q.avoidTitle}</h2>
+          <p className="help">Optional. Tap all that apply.</p>
+          <Chips multi options={q.avoidOptions!} value={a.N8} onChange={(x) => update({ N8: x } as any)} />
+          {q.withText && (
+            <>
+              <p className="help" style={{ marginTop: 20 }}>{q.withText}</p>
+              <input className="text" value={a.N4text ?? ''} placeholder="Optional" maxLength={80} onChange={(e) => update({ N4text: e.target.value } as any)} />
+            </>
+          )}
+        </div>
+      );
+
+    case 'slider-list': {
+      // 0 to 10 touch sliders; the visitor must move or tap each one
+      const arr: (number | undefined)[] = Array.isArray(v) ? v : [];
+      const set = (i: number, n: number) => { const x = [...arr]; x[i] = n; update({ [q.id]: x } as any); };
+      return (
+        <div>
+          {head}
+          <div className="list">
+            {q.items!.map((it: { text: string; anchors: string[] }, i: number) => (
+              <div key={i} className="row col slider-row">
+                <p className="scale-q">{it.text}</p>
+                <div className="slider">
+                  <input type="range" min={0} max={10} step={1} value={arr[i] ?? 5} className={arr[i] === undefined ? 'untouched' : ''}
+                    onChange={(e) => set(i, Number(e.target.value))} onPointerUp={(e) => set(i, Number((e.target as HTMLInputElement).value))}
+                    aria-label={it.text} />
+                  <span className="slider-val">{arr[i] ?? '–'}</span>
+                </div>
+                <div className="slider-ends"><span>0 · {it.anchors[0]}</span><span>10 · {it.anchors[1]}</span></div>
+              </div>
+            ))}
+          </div>
+        </div>
+      );
+    }
+
     case 'multi':
       return (
         <div>
@@ -224,7 +269,7 @@ export function QuestionView({ q, a, update, onAuto }: { q: Q; a: Answers; updat
           <div className="list">
             {q.items!.map((it: { text: string; anchors: string[] }, i: number) => (
               <div key={i} className="row col">
-                <p>{it.text}</p>
+                <p className="scale-q">{it.text}</p>
                 <div className="scale">
                   {it.anchors.map((label, n) => (
                     <button key={n} className={`chip sm ${arr[i] === n ? 'on' : ''}`} onClick={() => { const x = [...arr]; x[i] = n; update({ [q.id]: x } as any); }}>{label}</button>

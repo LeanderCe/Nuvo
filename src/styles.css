@@ -273,3 +273,37 @@ body { overscroll-behavior: none; }
 .review-tag.core { color: #4e6a2f; background: #eef3e6; border-color: #9bb786; }
 .review-tag.detail { color: #8a5a12; background: #fbf1dc; border-color: #e3b866; }
 .review-tag.unused { color: #a1361f; background: #fbe4dd; border-color: #e5865e; }
+
+/* ---- feedback 7 Dec: readability, diet screen, sliders ---- */
+.coach-tag { font-size: 18px; letter-spacing: 0.02em; }
+.row p.scale-q { font-size: 20px; font-weight: 600; color: var(--ink, #2b211b); line-height: 1.35; }
+.subq { font-size: 24px; font-weight: 600; margin-top: 30px; }
+.slider-row { gap: 10px; padding: 18px 22px; }
+.slider { display: flex; align-items: center; gap: 18px; width: 100%; }
+.slider input[type=range] { flex: 1; height: 44px; accent-color: var(--well); touch-action: none; }
+.slider input[type=range].untouched { opacity: 0.45; }
+.slider-val { min-width: 40px; text-align: center; font-size: 26px; font-weight: 700; }
+.slider-ends { display: flex; justify-content: space-between; width: 100%; font-size: 15px; color: var(--muted); }
+
+/* ---- one iPad per area: dark start, code and handover screens ---- */
+.station-idle { background: #1f1915; color: #fff3e6; min-height: 100vh; }
+.station-idle.s1 { background: radial-gradient(circle at 50% 30%, rgba(232, 149, 107, 0.38), transparent 62%), #1f1915; }
+.station-idle.s2 { background: radial-gradient(circle at 50% 30%, rgba(169, 192, 143, 0.36), transparent 62%), #1a1d16; }
+.station-idle.s3 { background: radial-gradient(circle at 50% 30%, rgba(159, 180, 214, 0.38), transparent 62%), #171a20; }
+.station-idle .center { min-height: 100vh; justify-content: center; gap: 18px; }
+.station-idle .hero, .station-idle h1, .station-idle .light { color: #fff3e6; }
+.station-idle .tagline { color: #f1e3d2; font-size: 22px; }
+.station-idle .muted { color: rgba(255, 243, 230, 0.55); }
+.station-idle .btn.ghost { color: #fff3e6; border-color: rgba(255, 243, 230, 0.5); }
+.station-idle .start { cursor: pointer; }
+.coach-big { font-size: 120px; line-height: 1; animation: coach-breathe 3.2s ease-in-out infinite; }
+@keyframes coach-breathe { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.07); } }
+@media (prefers-reduced-motion: reduce) { .coach-big { animation: none; } }
+.code-big { font-size: 140px; font-weight: 700; letter-spacing: 0.12em; line-height: 1; font-variant-numeric: tabular-nums; }
+.next-stop { font-size: 34px; font-weight: 600; }
+.btnrow { display: flex; gap: 16px; flex-wrap: wrap; justify-content: center; }
+.station-idle .passbox input { font-size: 56px; text-align: center; letter-spacing: 0.15em; width: 260px; }
+.pass { font-size: 18px; font-weight: 700; }
+.station-idle .btn.primary { background: #fff3e6; color: #2a1c14; box-shadow: 0 14px 34px -16px rgba(255, 220, 180, 0.6); }
+.station-idle .hero { font-family: 'Inter', system-ui, sans-serif; font-weight: 500; font-size: 32px; letter-spacing: -0.01em; }
+.station-idle .err { color: #ffc9b0; }

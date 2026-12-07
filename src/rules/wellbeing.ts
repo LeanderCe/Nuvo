@@ -62,7 +62,7 @@ export function buildWellbeing(a: Answers, flags: Flags): PlanData['wellbeing'] 
   if (span(workWake, freeWake) > 60 && span(workWake, freeWake) < 720) {
     habits.push(`On free days, get up by ${toHHMM(workWake + 60)}, within an hour of your weekday time.`);
   }
-  if (a.B5 === 'screen' || a.B5 === 'tv') habits.push('In the last hour before bed, put the laptop and phone away and dim the lights.');
+  if (['screen', 'tv', 'social', 'work', 'gaming'].includes(a.B5 ?? '')) habits.push('In the last hour before bed, put the laptop and phone away and dim the lights.');
   const lateCaffeine = a.B4 && a.B4 !== 'none' && CAFFEINE_END[a.B4] > caffeineCut && caffeineCut > 300;
   if (lateCaffeine) habits.push(`Last coffee by ${toHHMM(caffeineCut)}. Switch your afternoon coffee to decaf or herbal tea.`);
   const isi = (a.B3 ?? []).reduce((x, y) => x + (y ?? 0), 0);

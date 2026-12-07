@@ -1,0 +1,29 @@
+// Shared by the browser tests: answers whatever question is on screen with a simple, valid choice.
+import type { Page } from 'playwright-core';
+
+export async function answerScreen(page: Page, tracker: 'garmin' | 'none' = 'none') {
+  if (await page.locator('.yn').count()) for (const row of await page.locator('.yn').all()) await row.locator('button:has-text("No")').click();
+  else if (await page.locator('.slider input[type=range]').count()) for (const r of await page.locator('.slider input[type=range]').all()) { await r.fill('4'); }
+  else if (await page.locator('.scale').count()) for (const row of await page.locator('.scale').all()) await row.locator('button').nth(1).click();
+  else if (await page.locator('.stepper').count()) await page.fill('.stepper input', '24');
+  else if (await page.locator('text=These times are right').count()) await page.click('text=These times are right');
+  else if (await page.locator('text=Height (cm)').count()) { await page.fill('input[placeholder="175"]', '180'); await page.fill('input[placeholder="70"]', '76'); }
+  else if (await page.locator('text=Do you wear a tracker').count()) {
+    if (tracker === 'none') await page.click('button:has-text("Skip for now")');
+    else { await page.click('button.chip:has-text("Garmin")'); await page.fill('input[placeholder="7"]', '6'); await page.fill('input[placeholder="00"]', '40'); await page.fill('input[placeholder="6000"]', '5400'); }
+    return;
+  }
+  else if (await page.locator('.row.col .chips').count()) for (const row of await page.locator('.row.col .chips').all()) await row.locator('button').nth(1).click();
+  else if (await page.locator('input.text').count() && !(await page.locator('.chips').count())) await page.fill('input.text', 'Mia');
+  else if (await page.locator('.consent').count()) await page.locator('.chips button').first().click();
+  else if (await page.locator('.chips').count()) {
+    const chips = page.locator('.chips').first().locator('button');
+    await chips.nth(1 % (await chips.count())).click();
+    if (await page.locator('text=Any pain or injury').count()) await page.click('button.chip:has-text("None")');
+    if (await page.locator('text=Anything you won').count()) await page.locator('.chips').nth(1).locator('button:has-text("Mushrooms")').click();
+    await page.waitForTimeout(350);
+  } else if (await page.locator('.circles').count()) await page.locator('.circle').nth(3).click();
+  await page.waitForTimeout(250);
+  const btn = page.locator('footer.nav button.primary');
+  if (await btn.count() && (await btn.isEnabled())) await btn.click();
+}

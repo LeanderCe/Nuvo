@@ -34,6 +34,7 @@ function allowedFood(item: { tags: string[]; avoidKey?: string }, a: Answers): b
   const avoid = a.N8 ?? [];
   if (item.avoidKey && avoid.includes(item.avoidKey)) return false;
   const t = item.tags;
+  if (t.some((tag) => avoid.includes(tag))) return false; // e.g. "dairy", "gluten" from the avoid list
   if (diet === 'vegetarian' && (t.includes('meat') || t.includes('fish'))) return false;
   if (diet === 'vegan' && (t.includes('meat') || t.includes('fish') || t.includes('dairy') || t.includes('egg'))) return false;
   if (diet === 'pescatarian' && t.includes('meat')) return false;

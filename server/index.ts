@@ -48,8 +48,9 @@ const app = Fastify({ logger: { level: 'warn' }, bodyLimit: 1_000_000 });
 app.get('/api/health', async () => ({ ok: true, ai: AI_ENABLED, junction: junction.JUNCTION_ENABLED, whoop: process.env.JUNCTION_WHOOP === '1', mail: MAIL_ENABLED, model: process.env.ANTHROPIC_MODEL || 'claude-sonnet-5-5' }));
 
 // ---------- sessions ----------
-app.post<{ Body: { pass?: string } }>('/api/session', async (req, reply) => {
+app.post<{ Body: { pass?: string; mustExist?: boolean } }>('/api/session', async (req, reply) => {
   let pass = (req.body?.pass ?? '').toString().replace(/\D/g, '').slice(0, 4);
+  if (req.body?.mustExist && (!pass || !getRow(pass))) return reply.code(404).send({ error: `We can't find code ${pass || '…'}. Please check the number from iPad 1.` });
   if (!pass) {
     do pass = String(100 + Math.floor(Math.random() * 900));
     while (getRow(pass));

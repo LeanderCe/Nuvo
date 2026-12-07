@@ -11,7 +11,7 @@ async function j<T>(method: string, url: string, body?: unknown): Promise<T> {
 
 export const api = {
   health: () => j<{ ai: boolean; junction: boolean; whoop?: boolean; mail?: boolean }>('GET', '/api/health'),
-  start: (pass?: string) => j<{ pass: string; answers: Answers }>('POST', '/api/session', { pass }),
+  start: (pass?: string, mustExist?: boolean) => j<{ pass: string; answers: Answers }>('POST', '/api/session', { pass, mustExist }),
   get: (pass: string) => j<{ answers: Answers; plan: PlanData | null; chat: ChatMsg[]; finished: boolean }>('GET', `/api/session/${pass}`),
   save: (pass: string, a: Partial<Answers>) => j('PUT', `/api/session/${pass}/answers`, a),
   feedback: (pass: string, a: Partial<Answers>) => j<{ ok: boolean }>('POST', `/api/session/${pass}/feedback`, a),

@@ -50,8 +50,12 @@
       { "value": "lose", "label": "Lose some weight" }, { "value": "gain", "label": "Gain weight or build muscle" }, { "value": "energy", "label": "More steady energy" }, { "value": "healthier", "label": "Eat healthier overall" }, { "value": "focus", "label": "Focus better" }, { "value": "bloating", "label": "Less bloating" } ] },
     { "id": "N2", "plan": "core", "station": "nutrition", "type": "height-weight", "title": "Height and weight, for your numbers", "showIf": "adultNotPregnant", "skipLabel": "Skip, I'd rather not see numbers" },
     { "id": "N3", "plan": "detail", "station": "nutrition", "type": "single", "title": "How many times do you eat on a normal day?", "options": [ { "value": "1-2", "label": "1–2" }, { "value": "3", "label": "3" }, { "value": "4", "label": "4" }, { "value": "5+", "label": "5+" } ] },
-    { "id": "N4", "plan": "core", "station": "nutrition", "type": "single", "title": "How do you eat?", "withText": "Any allergies or foods you must avoid?", "options": [
-      { "value": "everything", "label": "Everything" }, { "value": "vegetarian", "label": "Vegetarian" }, { "value": "vegan", "label": "Vegan" }, { "value": "pescatarian", "label": "Pescatarian" }, { "value": "halal", "label": "Halal" }, { "value": "kosher", "label": "Kosher" }, { "value": "nodairy", "label": "No dairy" }, { "value": "nogluten", "label": "No gluten" } ] },
+    { "id": "N4", "plan": "core", "station": "nutrition", "type": "diet", "title": "How do you eat?", "help": "Pick one. Then tap anything you won't eat.", "avoidTitle": "Anything you won't eat?", "withText": "Allergies or anything else to avoid?", "options": [
+      { "value": "everything", "label": "Everything" }, { "value": "vegetarian", "label": "Vegetarian" }, { "value": "vegan", "label": "Vegan" }, { "value": "pescatarian", "label": "Pescatarian" }, { "value": "halal", "label": "Halal" }, { "value": "kosher", "label": "Kosher" } ],
+      "avoidOptions": [
+      { "value": "eggs", "label": "Eggs" }, { "value": "fish", "label": "Fish" }, { "value": "shellfish", "label": "Seafood" }, { "value": "chicken", "label": "Chicken" }, { "value": "redmeat", "label": "Red meat" }, { "value": "pork", "label": "Pork" },
+      { "value": "dairy", "label": "Milk, yogurt, cheese" }, { "value": "tofu", "label": "Tofu or soy" }, { "value": "pulses", "label": "Beans and lentils" }, { "value": "nuts", "label": "Nuts" }, { "value": "gluten", "label": "Wheat or gluten" }, { "value": "oats", "label": "Oats" },
+      { "value": "rice", "label": "Rice" }, { "value": "potatoes", "label": "Potatoes" }, { "value": "broccoli", "label": "Broccoli" }, { "value": "mushrooms", "label": "Mushrooms" }, { "value": "spinach", "label": "Spinach" }, { "value": "avocado", "label": "Avocado" } ] },
     { "id": "N5", "plan": "detail", "station": "nutrition", "type": "multi", "title": "How do you usually feel during the day?", "help": "Pick any.", "options": [
       { "value": "dip", "label": "Afternoon energy dip" }, { "value": "tired_morning", "label": "Tired mornings" }, { "value": "hungry", "label": "Hungry between meals" }, { "value": "cravings", "label": "Sweet cravings" }, { "value": "bloated", "label": "Bloated after meals" }, { "value": "focus", "label": "Hard to focus" }, { "value": "fine", "label": "I feel fine" } ] },
     { "id": "N6", "plan": "core", "station": "nutrition", "type": "habits", "title": "Quick habits", "rows": [
@@ -62,9 +66,6 @@
       { "key": "protein", "label": "Protein at most meals", "options": [ { "value": "yes", "label": "Yes" }, { "value": "sometimes", "label": "Sometimes" }, { "value": "rarely", "label": "Rarely" } ] },
       { "key": "takeaway", "label": "Takeaway or ready meals a week", "options": [ { "value": "0-1", "label": "0–1" }, { "value": "2-3", "label": "2–3" }, { "value": "4+", "label": "4+" } ] } ] },
     { "id": "N7", "plan": "unused", "station": "nutrition", "type": "single", "title": "How much time do you have to cook on a weekday?", "options": [ { "value": "none", "label": "None" }, { "value": "15", "label": "About 15 min" }, { "value": "30", "label": "About 30 min" }, { "value": "45", "label": "45 min+" } ] },
-    { "id": "N8", "plan": "detail", "station": "nutrition", "type": "multi", "title": "Tap anything you won't eat.", "optional": true, "options": [
-      { "value": "eggs", "label": "Eggs" }, { "value": "fish", "label": "Fish" }, { "value": "chicken", "label": "Chicken" }, { "value": "redmeat", "label": "Red meat" }, { "value": "tofu", "label": "Tofu" }, { "value": "pulses", "label": "Beans and lentils" },
-      { "value": "yogurt", "label": "Greek yogurt or quark" }, { "value": "oats", "label": "Oats" }, { "value": "rice", "label": "Rice" }, { "value": "broccoli", "label": "Broccoli" }, { "value": "mushrooms", "label": "Mushrooms" }, { "value": "nuts", "label": "Nuts" } ] },
     { "id": "N9", "plan": "core", "station": "nutrition", "type": "yesno-list", "title": "A few questions about how you relate to food", "help": "Five quick questions (SCOFF). They help us decide which numbers are useful for you.", "items": [
       "Do you make yourself sick because you feel uncomfortably full?",
       "Do you worry you have lost control over how much you eat?",
@@ -85,19 +86,20 @@
       { "text": "To what extent do you consider your sleep problem to interfere with your daily functioning currently?", "anchors": ["Not at all", "A little", "Somewhat", "Much", "Very much"] } ] },
     { "id": "B4", "plan": "core", "station": "wellbeing", "type": "single", "title": "When is your last coffee, tea, cola or energy drink on a normal day?", "options": [
       { "value": "before10", "label": "Before 10:00" }, { "value": "10to12", "label": "10–12" }, { "value": "12to14", "label": "12–14" }, { "value": "14to16", "label": "14–16" }, { "value": "after16", "label": "After 16:00" }, { "value": "none", "label": "None" } ] },
-    { "id": "B5", "plan": "core", "station": "wellbeing", "type": "single", "title": "In the last hour before bed you usually…", "options": [
-      { "value": "screen", "label": "Phone or laptop" }, { "value": "tv", "label": "TV" }, { "value": "read", "label": "Read" }, { "value": "noscreen", "label": "Wind down without screens" } ] },
-    { "id": "B6", "plan": "unused", "station": "wellbeing", "type": "scale-list", "title": "Stress check", "help": "In the last month, how often have you felt…", "items": [
-      { "text": "…that you were unable to control the important things in your life?", "anchors": ["Never", "Almost never", "Sometimes", "Fairly often", "Very often"] },
-      { "text": "…confident about your ability to handle your personal problems?", "anchors": ["Never", "Almost never", "Sometimes", "Fairly often", "Very often"], "reverse": true },
-      { "text": "…that things were going your way?", "anchors": ["Never", "Almost never", "Sometimes", "Fairly often", "Very often"], "reverse": true },
-      { "text": "…difficulties were piling up so high that you could not overcome them?", "anchors": ["Never", "Almost never", "Sometimes", "Fairly often", "Very often"] } ] },
+    { "id": "B5", "plan": "core", "station": "wellbeing", "type": "single", "title": "What do you usually do in the last hour before bed?", "options": [
+      { "value": "screen", "label": "Phone or laptop" }, { "value": "social", "label": "Social media" }, { "value": "work", "label": "Work or study" }, { "value": "gaming", "label": "Gaming" }, { "value": "tv", "label": "TV or streaming" },
+      { "value": "read", "label": "Read" }, { "value": "music", "label": "Music or podcast" }, { "value": "stretch", "label": "Stretch or meditate" }, { "value": "noscreen", "label": "Wind down without screens" } ] },
+    { "id": "B6", "plan": "unused", "station": "wellbeing", "type": "slider-list", "title": "Stress check", "help": "Think about the last month. Slide from 0 (never) to 10 (very often).", "items": [
+      { "text": "How often did you feel unable to control the important things in your life?", "anchors": ["Never", "Very often"] },
+      { "text": "How often did you feel confident that you can handle your personal problems?", "anchors": ["Never", "Very often"], "reverse": true },
+      { "text": "How often did you feel that things were going your way?", "anchors": ["Never", "Very often"], "reverse": true },
+      { "text": "How often did you feel that difficulties were piling up so high that you could not overcome them?", "anchors": ["Never", "Very often"] } ] },
     { "id": "B7", "plan": "detail", "station": "wellbeing", "type": "multi", "title": "What usually helps you unwind, or what would you try?", "help": "Pick any.", "options": [
       { "value": "walk", "label": "Walk outside" }, { "value": "breathing", "label": "Breathing exercise" }, { "value": "meditation", "label": "Guided meditation" }, { "value": "writing", "label": "Writing things down" },
       { "value": "exercise", "label": "Exercise" }, { "value": "music", "label": "Music" }, { "value": "friends", "label": "Time with friends" }, { "value": "reading", "label": "Reading" } ] },
     { "id": "B8", "plan": "detail", "station": "wellbeing", "type": "single", "title": "How much time do you spend in parks, woods or by water in a normal week?", "options": [
       { "value": "none", "label": "None" }, { "value": "lt1", "label": "Less than 1 h" }, { "value": "1to2", "label": "1–2 h" }, { "value": "2plus", "label": "2 h+" } ] },
-    { "id": "B9", "plan": "core", "station": "wellbeing", "type": "scale-list", "title": "Wellbeing check", "help": "Over the last two weeks…", "items": [
+    { "id": "B9", "plan": "core", "station": "wellbeing", "type": "scale-list", "title": "Wellbeing check", "help": "Think about the last two weeks.", "items": [
       { "text": "I have felt cheerful and in good spirits", "anchors": ["At no time", "Some of the time", "Less than half of the time", "More than half of the time", "Most of the time", "All of the time"] },
       { "text": "I have felt calm and relaxed", "anchors": ["At no time", "Some of the time", "Less than half of the time", "More than half of the time", "Most of the time", "All of the time"] },
       { "text": "I have felt active and vigorous", "anchors": ["At no time", "Some of the time", "Less than half of the time", "More than half of the time", "Most of the time", "All of the time"] },
