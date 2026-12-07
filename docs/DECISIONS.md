@@ -4,6 +4,8 @@ Newest first. Add a line here whenever you change how something works and why.
 
 ## 7 Dec 2026 (afternoon)
 
+- **No WHOOP connect at the stand.** Junction has no default WHOOP app (needs our own WHOOP app and a Grow or Scale plan); the link page stayed white in Leander's test. WHOOP users type their numbers. Garmin, Oura, Fitbit and Polar keep the connect button.
+
 - **New team logo** (wide sans wordmark with an orange, blue and green line) replaces the serif wordmark. Brand line: "A team in your corner, every day." The start screen is dark like the logo banner. Headings went back to Inter so they match the logo.
 - **Order everywhere: Fitness, Nutrition, Wellbeing.** Stations, chat avatars, welcome messages and texts follow it. Station mode: 1 = check-in + Fitness, 2 = Nutrition, 3 = Wellbeing + sign-up. "Wellbeing" is written as one word.
 - Open question for the team: the logo line runs orange, blue, green. In the spec, blue is Wellbeing and green is Nutrition, so with the new order the coach colours read orange, green, blue. Either swap the two coach colours or the two logo segments.

@@ -4,7 +4,10 @@ import type { Q } from './Questions';
 import { api } from '../api';
 
 // Junction provider slugs for the tiles. Apple uses the Junction Connect app with a code. Samsung needs a phone SDK.
-const PROVIDER: Record<string, string | undefined> = { garmin: 'garmin', oura: 'oura', whoop: 'whoop_v2', fitbit: 'google_health', polar: 'polar' };
+// Providers that work with Junction's default app (no own developer app needed).
+// WHOOP is not here on purpose: Junction has no default WHOOP app, it needs our own
+// WHOOP developer app and a paid Junction plan (Grow or Scale). Its link page stays blank.
+const PROVIDER: Record<string, string | undefined> = { garmin: 'garmin', oura: 'oura', fitbit: 'google_health', polar: 'polar' };
 
 type Upd = (p: Partial<Answers>) => void;
 
@@ -134,6 +137,7 @@ export function Wearable({ q, pass, a, update, junction }: { q: Q; pass: string;
                   <button className="btn primary" onClick={connect} disabled={state === 'waiting'}>Connect {labelFor(tracker)}</button>
                 </div>
               )}
+              {tracker === 'whoop' && <p className="help">WHOOP can’t be connected at the stand yet. Open the WHOOP app and read us the numbers below.</p>}
               {state === 'waiting' && <p className="help pulse">{msg}</p>}
               {state === 'error' && <p className="help warn">{msg}</p>}
               <h2 className="sub">{junction && (PROVIDER[tracker] || tracker === 'apple') ? 'Or read us three numbers from its app' : 'Open its app and read us three numbers'}</h2>
