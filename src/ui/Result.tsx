@@ -82,11 +82,11 @@ export function Result({ pass, plan, chat, sample, onDone }: { pass: string; pla
       <section className="planpane">
         <div className="planbar">
           <div>
-            <h1>{plan.person.name ? `${plan.person.name}, your plan is ready` : 'Your plan is ready'}</h1>
-            <p className="help">{printing === 'sent' ? 'Collect your plan at the printer.' : 'Two pages: training on the front, sleep, stress and food on the back.'}</p>
+            <h1>{sample ? 'This is what a Nuvo plan looks like' : plan.person.name ? `${plan.person.name}, your plan is ready` : 'Your plan is ready'}</h1>
+            <p className="help">{printing === 'sent' ? 'Collect your plan at the printer.' : sample ? 'A sample made with invented answers. Your own plan needs your answers and your OK to use them.' : 'Two pages: training on the front, sleep, stress and food on the back.'}</p>
           </div>
           <div className="actions">
-            <button className="btn primary" onClick={print} disabled={printing === 'sending'}>{printing === 'sending' ? 'Printing…' : printing === 'sent' ? 'Print again' : 'Print my plan'}</button>
+            <button className="btn primary" onClick={print} disabled={printing === 'sending'}>{printing === 'sending' ? 'Printing…' : printing === 'sent' ? 'Print again' : sample ? 'Print the sample' : 'Print my plan'}</button>
             <a className="btn ghost" href={`/api/session/${pass}/plan.pdf`} target="_blank" rel="noreferrer">PDF</a>
             <button className="btn ghost" onClick={onDone}>Finish</button>
           </div>

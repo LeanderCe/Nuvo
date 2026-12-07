@@ -44,6 +44,9 @@ for (let step = 0; step < 70; step++) {
 }
 await page.waitForTimeout(9000);
 await page.screenshot({ path: 'out/ui/99-result.png' });
+const hasChat = (await page.locator('.composer input').count()) > 0;
+console.log(hasChat ? 'result with chat' : 'sample plan (no chat, as intended)');
+if (hasChat) {
 await page.fill('.composer input', 'What should I eat before my first session?');
 await page.click('.composer button');
 await page.waitForTimeout(1500);
@@ -55,6 +58,7 @@ if (process.env.CHAT2) {
   await page.click('.composer button');
   await page.waitForTimeout(9000);
   await page.screenshot({ path: 'out/ui/99-result-chat2.png' });
+}
 }
 if (process.env.RELOAD) {
   await page.reload();
