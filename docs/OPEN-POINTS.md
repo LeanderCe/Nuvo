@@ -21,7 +21,7 @@ Checked in Junction's docs (Dec 2026): Apple Health works **without our own iOS 
 `Print my plan` sends the PDF to the default printer with `lp` (double-sided). Set `PRINTER=` in `.env` if needed. The **PDF** button always works as a fallback.
 
 ## 5. Not built yet (on purpose, ask if needed)
-- Sending the plan by email (S2 is stored, nothing is sent).
+- Sending the plan by email (the box was removed until this is built).
 - Station mode (three devices) is click-tested end to end.
 
 ## 6. Licences of the questionnaires (for later, not for the expo)

@@ -18,6 +18,7 @@ export interface Q {
   max?: number;
   min?: number;
   showIf?: string;
+  required?: boolean;
   under16Label?: string;
   skipLabel?: string;
   withText?: string;

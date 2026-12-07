@@ -17,15 +17,17 @@ src/ui/Result.tsx  chat ── POST chat ────► server/ai.ts coachReply
 ## One visitor, step by step
 
 1. **Start.** `POST /api/session` creates a 3-digit pass number. The browser remembers it in `sessionStorage`, so a reload does not lose anything.
-2. **Questions.** `content/questions.json` defines every question in visitor order: check-in C1 to C9, Fitness F1 to F8, Nutrition N1 to N9, Wellbeing B1 to B9, sign-up S. `src/ui/Questions.tsx` renders them by `input` type. Answers are saved with `PUT /api/session/:pass/answers` after every step.
+2. **Questions.** `content/questions.json` defines every question in visitor order: check-in C1 to C9, Fitness F1 to F8, Nutrition N1 to N9, Wellbeing B1 to B9. `src/ui/Questions.tsx` renders them by `input` type. Answers are saved with `PUT /api/session/:pass/answers` after every step.
 3. **Wearable (optional).** `src/ui/Wearable.tsx` offers: a Junction login popup, a one-time code for Apple Health (Vital Connect app), manual entry of three numbers, or staff demo data. `server/junction.ts` turns 7 days of data into averages (`weekNumbers`).
 4. **Finish.** `POST /api/session/:pass/finish`:
    - `buildPlan(answers)` in `src/rules/plan.ts` makes the full `PlanData` (types in `src/types/index.ts`). This is pure, fast and tested.
    - `personalisePlan()` in `server/ai.ts` asks the AI for the intro, three "because" lines and the chat welcome messages. Every text is checked; if anything fails, the rule text stays.
    - Declined consent or under 16: a sample plan instead.
+   - Every question except consent, age and the PAR-Q check can be skipped.
 5. **Plan.** `GET plan.html` (preview), `GET plan.pdf`, `POST print`. `server/pdf.ts` renders with Chrome and tries cut levels 0 to 4 until both A4 pages fit.
 6. **Chat.** `POST /api/session/:pass/chat`. Exactly one coach answers. See `docs/HOW-THE-AI-WORKS.md`.
-7. **End of day.** Staff press "Delete all visitor sessions" on `/staff` (PIN). This also deletes the visitors' Junction users.
+7. **Before you go.** "Finish" on the result opens optional feedback (recommend 0 to 10, price) and the waitlist, beta and research sign-ups. `POST /api/session/:pass/feedback` stores feedback anonymously and the email only if a box is ticked.
+8. **End of day.** Staff press "Delete all visitor sessions" on `/staff` (PIN). This also deletes the visitors' Junction users.
 
 ## Folders
 
@@ -55,6 +57,7 @@ src/ui/Result.tsx  chat ── POST chat ────► server/ai.ts coachReply
 | `GET /api/session/:pass/plan.html` / `plan.pdf` | Preview / PDF |
 | `POST /api/session/:pass/print` | Print double-sided with `lp` |
 | `POST /api/session/:pass/chat` | One coach reply |
+| `POST /api/session/:pass/feedback` | Recommend score, price, sign-ups (after the plan) |
 | `POST /api/session/:pass/junction/link`, `/code`, `/demo`; `GET /status` | Wearable connection |
 | `GET /api/sample.pdf` | Sample plan |
 | `GET /api/qr/:id` | QR codes from a fixed allow-list |
@@ -66,9 +69,10 @@ SQLite in `data/nuvo.db` (gitignored):
 - `sessions`: one row per pass: answers, plan, chat, Junction user id, timestamps. Deleted at the end of each day.
 - `stats`: anonymous counts (goals, tracker type, minutes). No names.
 - `contacts`: waitlist and beta sign-ups that visitors chose to leave.
+- `feedback`: anonymous recommend score (0 to 10) and price answer.
 
 ## Modes
 
 - `http://localhost:8787/`: everything on one device.
-- `?station=1|2|3`: three devices (1 = check-in + Fitness, 2 = Nutrition, 3 = Wellbeing + sign-up); the visitor carries the pass number from one station to the next.
+- `?station=1|2|3`: three devices (1 = check-in + Fitness, 2 = Nutrition, 3 = Wellbeing, then plan, chat and "Before you go"); the visitor carries the pass number from one station to the next.
 - `AI_ENABLED=false`: no AI at all, everything from rules.

@@ -255,3 +255,8 @@ body {
 html { touch-action: manipulation; -webkit-text-size-adjust: 100%; }
 button, .chip, .pill, .btn { -webkit-user-select: none; user-select: none; -webkit-tap-highlight-color: transparent; }
 body { overscroll-behavior: none; }
+
+/* recommend scale 0 to 10 on the "Before you go" screen */
+.scale11 { display: grid; grid-template-columns: repeat(11, 1fr); gap: 8px; max-width: 760px; }
+.scale11 .chip { padding: 0; height: 52px; justify-content: center; text-align: center; }
+.scale11-legend { display: flex; justify-content: space-between; max-width: 760px; font-size: 13px; color: var(--muted); margin-top: 6px; }

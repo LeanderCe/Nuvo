@@ -14,6 +14,7 @@ export const api = {
   start: (pass?: string) => j<{ pass: string; answers: Answers }>('POST', '/api/session', { pass }),
   get: (pass: string) => j<{ answers: Answers; plan: PlanData | null; chat: ChatMsg[]; finished: boolean }>('GET', `/api/session/${pass}`),
   save: (pass: string, a: Partial<Answers>) => j('PUT', `/api/session/${pass}/answers`, a),
+  feedback: (pass: string, a: Partial<Answers>) => j<{ ok: boolean }>('POST', `/api/session/${pass}/feedback`, a),
   finish: (pass: string) => j<{ plan: PlanData; chat: ChatMsg[]; sample: boolean }>('POST', `/api/session/${pass}/finish`),
   print: (pass: string) => j<{ ok: boolean }>('POST', `/api/session/${pass}/print`),
   chat: (pass: string, message: string) => j<{ replies: ChatMsg[] }>('POST', `/api/session/${pass}/chat`, { message }),

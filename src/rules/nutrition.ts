@@ -86,8 +86,11 @@ export function buildNutrition(a: Answers, flags: Flags): PlanData['nutrition'] 
 
   // ---- calories
   let kcal: PlanData['nutrition']['targets']['kcal'];
+  // calories only when the eating screen was actually answered (all 5 items) and is negative;
+  // a skipped screen counts as unknown, so no calorie numbers
+  const scoffAnswered = Array.isArray(a.N9) && a.N9.length === 5 && a.N9.every((x) => typeof x === 'boolean');
   const caloriesAllowed =
-    !!goal && age !== undefined && age >= 18 && !flags.pregnant && !!w && !a.N2?.skipped && !flags.scoff && !(goal === 'lose' && flags.lowBMI);
+    !!goal && age !== undefined && age >= 18 && !flags.pregnant && !!w && !a.N2?.skipped && scoffAnswered && !flags.scoff && !(goal === 'lose' && flags.lowBMI);
   const rmr = mifflin(a);
   if (caloriesAllowed && rmr) {
     const maint = rmr * activityFactor(a);

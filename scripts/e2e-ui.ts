@@ -13,6 +13,7 @@ await page.screenshot({ path: 'out/ui/00-start.png' });
 if (await page.locator('input[placeholder="123"]').count()) await page.fill('input[placeholder="123"]', process.env.PASS || '777');
 await page.click('button:has-text("Start")');
 const seen: string[] = [];
+let skipped = 0;
 for (let step = 0; step < 70; step++) {
   await page.waitForTimeout(250);
   if (await page.locator('.result').count()) break;
@@ -21,6 +22,8 @@ for (let step = 0; step < 70; step++) {
   const title = (await page.locator('.qtitle, .hero').first().textContent().catch(() => '')) ?? '';
   seen.push(title.trim());
   await page.screenshot({ path: `out/ui/${String(step + 1).padStart(2, '0')}.png` });
+  // SKIP=3 skips every third question that has a Skip button
+  if (process.env.SKIP && step % Number(process.env.SKIP) === 0 && (await page.locator('button.skip').count())) { await page.click('button.skip'); skipped++; continue; }
   if (await page.locator('.yn').count()) for (const row of await page.locator('.yn').all()) await row.locator('button:has-text("No")').click();
   else if (await page.locator('.scale').count()) for (const row of await page.locator('.scale').all()) await row.locator('button').nth(1).click();
   else if (await page.locator('.stepper').count()) await page.fill('.stepper input', '24');
@@ -65,6 +68,17 @@ if (process.env.RELOAD) {
   await page.waitForTimeout(3000);
   console.log('after reload, result still shown:', (await page.locator('.result').count()) > 0, '| chat messages:', await page.locator('.cmsg, .bubble.me').count());
 }
+if (process.env.GOODBYE !== '0' && (await page.locator('button:has-text("Finish")').count())) {
+  await page.click('button:has-text("Finish")');
+  await page.waitForTimeout(400);
+  await page.screenshot({ path: 'out/ui/99-goodbye.png', fullPage: true });
+  await page.locator('.scale11 button').nth(9).click();
+  await page.click('button.chip:has-text("€10")');
+  await page.click('button:has-text("Done")');
+  await page.waitForTimeout(400);
+  console.log('thanks screen:', (await page.locator('text=Enjoy your plan').count()) > 0);
+}
+console.log('skipped questions:', skipped);
 console.log('screens:', seen.length, seen.join(' | '));
 console.log('errors:', errors);
 await browser.close();

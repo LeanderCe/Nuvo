@@ -114,3 +114,26 @@ describe('no tracker and offline chat', () => {
     expect(offlineReply(plan, 'my knee hurts').text).toMatch(/physio/);
   });
 });
+
+describe('skipping questions', () => {
+  it('builds a plan when any single question is skipped', async () => {
+    const qs = (await import('../content/questions.json')).default as { questions: { id: string }[] };
+    const { personas } = await import('../fixtures/personas');
+    const { buildPlan } = await import('../src/rules/plan');
+    for (const p of ['student', 'gymgoer', 'noWatch', 'flagged'] as const) {
+      for (const q of qs.questions) {
+        const a: Record<string, unknown> = { ...personas[p] };
+        for (const k of Object.keys(a)) if (k === q.id || (k.startsWith(q.id) && /[a-z]/.test(k.charAt(q.id.length)))) delete a[k];
+        expect(() => buildPlan(a as never)).not.toThrow();
+      }
+    }
+  });
+  it('shows no calorie numbers when the eating screen was skipped', async () => {
+    const { personas } = await import('../fixtures/personas');
+    const { buildPlan } = await import('../src/rules/plan');
+    const withScreen = buildPlan(personas.student);
+    const a = { ...personas.student, N9: undefined };
+    expect(buildPlan(a).nutrition.targets.kcal).toBeUndefined();
+    expect(withScreen).toBeTruthy();
+  });
+});

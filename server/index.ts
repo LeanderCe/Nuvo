@@ -26,7 +26,8 @@ db.exec(`CREATE TABLE IF NOT EXISTS sessions (
   junction_user TEXT, created_at INTEGER, updated_at INTEGER, finished_at INTEGER
 );
 CREATE TABLE IF NOT EXISTS stats (id INTEGER PRIMARY KEY AUTOINCREMENT, goals TEXT, tracker TEXT, price TEXT, flags INTEGER, minutes REAL, at INTEGER);
-CREATE TABLE IF NOT EXISTS contacts (id INTEGER PRIMARY KEY AUTOINCREMENT, email TEXT, waitlist INTEGER, beta INTEGER, phone TEXT, tracker TEXT, research INTEGER, at INTEGER);`);
+CREATE TABLE IF NOT EXISTS contacts (id INTEGER PRIMARY KEY AUTOINCREMENT, email TEXT, waitlist INTEGER, beta INTEGER, phone TEXT, tracker TEXT, research INTEGER, at INTEGER);
+CREATE TABLE IF NOT EXISTS feedback (id INTEGER PRIMARY KEY AUTOINCREMENT, recommend INTEGER, price TEXT, at INTEGER);`);
 
 interface Row { pass: string; answers: string; plan: string | null; chat: string; junction_user: string | null; created_at: number; updated_at: number; finished_at: number | null }
 const getRow = (pass: string) => db.prepare('SELECT * FROM sessions WHERE pass = ?').get(pass) as Row | undefined;
@@ -103,12 +104,26 @@ app.post<{ Params: { pass: string } }>('/api/session/:pass/finish', async (req, 
     Object.values(plan.flags).filter((x) => x === true || (Array.isArray(x) && x.length)).length,
     (Date.now() - r.created_at) / 60000, Date.now(),
   );
-  if (a.S1 && (a.S3 || a.S4 || a.S5)) {
+  return { plan, chat, sample };
+});
+
+// "Before you go" (after the plan): anonymous feedback + optional sign-up
+app.post<{ Params: { pass: string }; Body: Partial<Answers> }>('/api/session/:pass/feedback', async (req, reply) => {
+  const r = getRow(req.params.pass);
+  if (!r) return reply.code(404).send({ error: 'unknown pass' });
+  const b = req.body ?? {};
+  const pick: Partial<Answers> = { S1: b.S1, S3: b.S3, S4: b.S4, S4phone: b.S4phone, S5: b.S5, S6: b.S6, S7: b.S7 };
+  const a = { ...(JSON.parse(r.answers || '{}') as Answers), ...pick };
+  save(r.pass, { answers: a });
+  const recommend = typeof a.S7 === 'number' && a.S7 >= 0 && a.S7 <= 10 ? Math.round(a.S7) : null;
+  if (recommend !== null || a.S6) db.prepare('INSERT INTO feedback (recommend, price, at) VALUES (?, ?, ?)').run(recommend, a.S6 ?? null, Date.now());
+  const email = typeof a.S1 === 'string' && /.+@.+\..+/.test(a.S1.trim()) ? a.S1.trim().slice(0, 200) : null;
+  if (email && (a.S3 || a.S4 || a.S5)) {
     db.prepare('INSERT INTO contacts (email, waitlist, beta, phone, tracker, research, at) VALUES (?, ?, ?, ?, ?, ?, ?)').run(
-      a.S1, a.S3 ? 1 : 0, a.S4 ? 1 : 0, a.S4 ? a.S4phone ?? null : null, a.S4 ? a.C9 ?? null : null, a.S5 ? 1 : 0, Date.now(),
+      email, a.S3 ? 1 : 0, a.S4 ? 1 : 0, a.S4 ? a.S4phone ?? null : null, a.S4 ? a.C9 ?? null : null, a.S5 ? 1 : 0, Date.now(),
     );
   }
-  return { plan, chat, sample };
+  return { ok: true };
 });
 
 // ---------- plan output ----------
@@ -247,7 +262,7 @@ app.post<{ Querystring: { all?: string } }>('/api/admin/wipe', async (req, reply
   const users = db.prepare('SELECT junction_user FROM sessions WHERE junction_user IS NOT NULL').all() as { junction_user: string }[];
   await Promise.allSettled(users.map((u) => junction.deleteUser(u.junction_user)));
   db.exec('DELETE FROM sessions;');
-  if (req.query.all === '1') db.exec('DELETE FROM stats; DELETE FROM contacts;');
+  if (req.query.all === '1') db.exec('DELETE FROM stats; DELETE FROM contacts; DELETE FROM feedback;');
   return { ok: true, deletedJunctionUsers: users.length, clearedStats: req.query.all === '1' };
 });
 app.get('/api/staff', async (req, reply) => {
@@ -255,12 +270,13 @@ app.get('/api/staff', async (req, reply) => {
   const counts = db.prepare('SELECT COUNT(*) AS total, SUM(finished_at IS NOT NULL) AS finished FROM sessions').get();
   const stats = db.prepare('SELECT COUNT(*) AS plans, AVG(minutes) AS avgMinutes FROM stats').get();
   const contacts = db.prepare('SELECT COUNT(*) AS n FROM contacts').get();
+  const feedback = db.prepare('SELECT COUNT(recommend) AS n, ROUND(AVG(recommend), 1) AS avg FROM feedback').get() as { n: number; avg: number | null };
   const recent = (db.prepare('SELECT pass, created_at, finished_at, answers, plan FROM sessions ORDER BY updated_at DESC LIMIT 30').all() as any[]).map((r) => {
     const a = JSON.parse(r.answers || '{}');
     const plan = r.plan ? JSON.parse(r.plan) : null;
     return { pass: r.pass, name: a.C3 ?? null, tracker: a.C9 ?? null, started: r.created_at, finished: r.finished_at, ai: plan?.ai?.used ?? null };
   });
-  return { counts, stats, contacts, recent, ai: AI_ENABLED, junction: junction.JUNCTION_ENABLED };
+  return { counts, stats, contacts, feedback, recent, ai: AI_ENABLED, junction: junction.JUNCTION_ENABLED };
 });
 app.get('/staff', async (_req, reply) => reply.type('text/html').send(STAFF_HTML));
 
@@ -279,7 +295,7 @@ button,a.b{font:inherit;padding:8px 14px;border-radius:10px;border:1px solid #E4
 input{font:inherit;padding:10px;border-radius:10px;border:1px solid #E4D8C9}.muted{color:#85705F}</style></head><body>
 <h1>Nuvo staff</h1><div id="login"><input id="pin" type="password" inputmode="numeric" placeholder="Staff PIN"> <button onclick="go()">Open</button> <span id="err" class="muted"></span></div>
 <div id="app" hidden><div class="row" id="kpis"></div><div class="row"><button onclick="load()">Refresh</button>
-<button class="danger" onclick="wipe(false)">Delete all visitor sessions</button><button class="danger" onclick="wipe(true)">Delete sessions, stats and sign-ups</button></div>
+<button class="danger" onclick="wipe(false)">Delete all visitor sessions</button><button class="danger" onclick="wipe(true)">Delete sessions, stats, feedback and sign-ups</button></div>
 <table><thead><tr><th>Pass</th><th>Name</th><th>Tracker</th><th>Status</th><th>AI texts</th><th></th></tr></thead><tbody id="rows"></tbody></table>
 <p class="muted">Press the first button at the end of each expo day: the printed plan promises that answers are deleted then. Waitlist sign-ups are kept until you press the second button.</p></div>
 <script>
@@ -288,7 +304,7 @@ const h=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt
 async function api(u,o={}){const r=await fetch(u,{...o,headers:{'x-staff-pin':PIN}});if(r.status===403)throw new Error('Wrong PIN');return r.json()}
 async function go(){PIN=document.getElementById('pin').value;try{await load();sessionStorage.setItem('pin',PIN)}catch(e){document.getElementById('err').textContent=e.message}}
 async function load(){const d=await api('/api/staff');document.getElementById('login').hidden=true;document.getElementById('app').hidden=false;
-document.getElementById('kpis').innerHTML=[['Visitors',d.counts.total],['Plans',d.counts.finished||0],['Sign-ups',d.contacts.n],['AI',d.ai?'on':'off'],['Wearables',d.junction?'on':'off']].map(([k,v])=>'<div class="k">'+k+'<b>'+h(v)+'</b></div>').join('');
+document.getElementById('kpis').innerHTML=[['Visitors',d.counts.total],['Plans',d.counts.finished||0],['Sign-ups',d.contacts.n],['Recommend (0-10)',d.feedback.n?d.feedback.avg+' ('+d.feedback.n+')':'-'],['AI',d.ai?'on':'off'],['Wearables',d.junction?'on':'off']].map(([k,v])=>'<div class="k">'+k+'<b>'+h(v)+'</b></div>').join('');
 document.getElementById('rows').innerHTML=d.recent.map(r=>'<tr><td>'+h(r.pass)+'</td><td>'+h(r.name||'')+'</td><td>'+h(r.tracker||'')+'</td><td>'+(r.finished?'Plan ready':'In progress')+'</td><td>'+(r.ai===null?'':r.ai?'yes':'rules only')+'</td><td>'+(r.finished?'<a class="b" target="_blank" href="/api/session/'+encodeURIComponent(r.pass)+'/plan.pdf">PDF</a> <button onclick="pr(\\''+h(r.pass)+'\\')">Print</button>':'')+'</td></tr>').join('')}
 async function pr(p){const r=await fetch('/api/session/'+encodeURIComponent(p)+'/print',{method:'POST'});alert(r.ok?'Sent to printer':'Printer did not answer')}
 async function wipe(all){if(!confirm(all?'Delete ALL sessions, stats and waitlist sign-ups? This cannot be undone.':'Delete all visitor sessions? This cannot be undone.'))return;const d=await api('/api/admin/wipe'+(all?'?all=1':''),{method:'POST'});alert('Done');load()}

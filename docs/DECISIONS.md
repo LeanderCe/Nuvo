@@ -2,6 +2,14 @@
 
 Newest first. Add a line here whenever you change how something works and why.
 
+## 7 Dec 2026 (evening, after Leander's first test)
+
+- **Skip button** on every question except consent (C2), age (C4) and the PAR-Q safety check (C8), marked `"required": true` in `content/questions.json`. Skipping clears a half-given answer. The rules build a plan with any single answer missing (tested).
+- **A skipped eating screen (SCOFF) means no calorie numbers.** Calories need all five SCOFF answers and a negative result.
+- **Feedback and sign-up moved to the end.** After the plan, "Finish" opens "Before you go": recommend score 0 to 10, price question, waitlist, beta, research circle. Then a thank-you screen. The "email me my plan" box was removed because email sending is not built.
+- **Wearable login note.** Under "Connect" the app says visitors sign in on the brand's own page and Nuvo never sees their password.
+- **Plan:** the week 8 box says "Write your numbers on the lines with a pen." The empty lines are on purpose.
+
 ## 7 Dec 2026 (afternoon)
 
 - **No WHOOP connect at the stand.** Junction has no default WHOOP app (needs our own WHOOP app and a Grow or Scale plan); the link page stayed white in Leander's test. WHOOP users type their numbers. Garmin, Oura, Fitbit and Polar keep the connect button.

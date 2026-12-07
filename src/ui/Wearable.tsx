@@ -135,6 +135,7 @@ export function Wearable({ q, pass, a, update, junction }: { q: Q; pass: string;
               {junction && PROVIDER[tracker] && (
                 <div className="connect">
                   <button className="btn primary" onClick={connect} disabled={state === 'waiting'}>Connect {labelFor(tracker)}</button>
+                  <p className="help small">You sign in on {labelFor(tracker)}’s own page. Nuvo never sees your password. We only read 7 days of sleep, steps and heart rate, and delete the connection at the end of the day.</p>
                 </div>
               )}
               {tracker === 'whoop' && <p className="help">WHOOP can’t be connected at the stand yet. Open the WHOOP app and read us the numbers below.</p>}

@@ -25,7 +25,7 @@ html,body{font-family:"Inter",sans-serif;color:var(--ink);font-size:9.6pt;line-h
 .quote{font-family:"Fraunces",serif;font-style:italic;font-size:12.5pt;line-height:1.35;color:var(--brown);margin-top:2.6mm;max-width:160mm}
 .goals{margin-top:2.2mm;color:var(--muted);max-width:170mm}
 .check{background:var(--cream);border:.35mm solid var(--rule);border-radius:3mm;margin-top:5mm;padding:4mm 5mm 4.2mm}
-.check h3{font-size:10.5pt;font-weight:600;margin-bottom:2.6mm}
+.check h3{font-size:10.5pt;font-weight:600;margin-bottom:2.6mm}.check h3 small{font-size:8pt;font-weight:400;color:var(--muted);margin-left:2mm}
 .check .cols{display:grid;grid-template-columns:repeat(3,1fr);gap:8mm}
 .check .k{font-weight:600}
 .check .nums{display:flex;gap:5mm;margin:1.2mm 0 1mm;align-items:baseline}
@@ -181,7 +181,7 @@ export async function renderPlanHtml(plan: PlanData, opts: RenderOpts = {}): Pro
   <h1 class="title">${esc(plan.title)}</h1>
   ${plan.vision ? `<p class="quote">“${esc(plan.vision)}”</p>` : ''}
   <p class="goals">${esc(plan.intro)}</p>
-  <div class="check"><h3>Check these three again in week 8</h3><div class="cols">${numbers}</div>
+  <div class="check"><h3>Check these three again in week 8<small>Write your numbers on the lines with a pen.</small></h3><div class="cols">${numbers}</div>
   ${plan.watchLine && cut < 4 ? `<p class="watch">${esc(plan.watchLine)}</p>` : ''}</div>
   <div class="sec fit">
     <div class="dot" style="background:var(--fit)"></div>

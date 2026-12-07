@@ -12,10 +12,10 @@ const QUESTIONS = content.questions as unknown as Q[];
 const STATIONS = content.stations;
 type Mode = 'all' | '1' | '2' | '3';
 const STATION_SET: Record<Mode, string[]> = {
-  all: ['checkin', 'fitness', 'nutrition', 'wellbeing', 'signup'],
+  all: ['checkin', 'fitness', 'nutrition', 'wellbeing'],
   '1': ['checkin', 'fitness'],
   '2': ['nutrition'],
-  '3': ['wellbeing', 'signup'],
+  '3': ['wellbeing'],
 };
 const NEXT_TABLE: Record<Mode, string | null> = { all: null, '1': 'Table 2', '2': 'Table 3', '3': null };
 const IDLE_MS = 3 * 60 * 1000;
@@ -23,7 +23,7 @@ const IDLE_MS = 3 * 60 * 1000;
 function visible(q: Q, a: Answers): boolean {
   if (q.showIf === 'notMale') return a.C5 !== 'male';
   if (q.showIf === 'adultNotPregnant') return typeof a.C4 === 'number' && a.C4 >= 18 && a.C6 !== 'yes' && a.C6 !== 'na';
-  if (a.C2 === 'decline' || a.C4 === 'under16') return q.id === 'C1' || q.id === 'C2' || q.id === 'C4' || q.station === 'signup';
+  if (a.C2 === 'decline' || a.C4 === 'under16') return q.id === 'C1' || q.id === 'C2' || q.id === 'C4';
   return true;
 }
 
@@ -33,7 +33,7 @@ export function App() {
   const [pass, setPass] = useState<string | null>(null);
   const [answers, setAnswers] = useState<Answers>({});
   const [idx, setIdx] = useState(0);
-  const [phase, setPhase] = useState<'start' | 'flow' | 'handover' | 'building' | 'result'>('start');
+  const [phase, setPhase] = useState<'start' | 'flow' | 'handover' | 'building' | 'result' | 'goodbye' | 'thanks'>('start');
   const [result, setResult] = useState<{ plan: PlanData; chat: ChatMsg[]; sample: boolean } | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [health, setHealth] = useState<{ ai: boolean; junction: boolean } | null>(null);
@@ -145,6 +145,18 @@ export function App() {
     }
   }
 
+  // Skip: forget anything half-answered on this question, then move on
+  function skip() {
+    const cleared: Record<string, undefined> = {};
+    for (const k of Object.keys(answersRef.current)) {
+      if (k === q.id || (k.startsWith(q.id) && /[a-z]/.test(k.charAt(q.id.length)))) cleared[k] = undefined;
+    }
+    if (q.type === 'wearable') cleared.C10 = undefined;
+    update(cleared as Partial<Answers>);
+    next();
+  }
+  const canSkip = !q.required && q.type !== 'info' && q.type !== 'signup';
+
   const back = () => { const i = Math.max(0, idx - 1); setIdx(i); if (pass) remember(pass, i); };
 
   // ---------- screens ----------
@@ -174,7 +186,31 @@ export function App() {
         </div>
       </Shell>
     );
-  if (phase === 'result' && result && pass) return <Result pass={pass} plan={result.plan} chat={result.chat} sample={result.sample} onDone={reset} />;
+  if (phase === 'result' && result && pass) return <Result pass={pass} plan={result.plan} chat={result.chat} sample={result.sample} onDone={() => setPhase('goodbye')} />;
+  if (phase === 'goodbye' && pass)
+    return (
+      <Shell>
+        <header className="top">
+          <div className="brand-sm"><Logo /></div>
+          <div className="pass">Pass {pass}</div>
+        </header>
+        <main className="qwrap">
+          <Signup a={answers} update={update} />
+        </main>
+        <footer className="nav">
+          <button className="btn ghost" onClick={() => setPhase('result')}>Back to my plan</button>
+          <div className="grow" />
+          <button className="btn ghost" onClick={() => setPhase('thanks')}>Skip</button>
+          <button className="btn primary" onClick={() => { api.feedback(pass, answersRef.current).catch(() => {}); setPhase('thanks'); }}>Done</button>
+        </footer>
+      </Shell>
+    );
+  if (phase === 'thanks')
+    return (
+      <Shell>
+        <Thanks name={answers.C3} onNext={reset} />
+      </Shell>
+    );
 
   const station = STATIONS.find((s) => s.id === q.station)!;
   const stationIds = STATION_SET[mode].filter((s) => s !== 'checkin' && s !== 'signup');
@@ -210,13 +246,28 @@ export function App() {
       <footer className="nav">
         <button className="btn ghost" onClick={back} disabled={idx === 0}>Back</button>
         <div className="grow" />
-        {q.optional && !answered(q, answers) && <button className="btn ghost" onClick={next}>Skip</button>}
+        {canSkip && <button className="btn ghost skip" onClick={skip}>Skip</button>}
         <button className="btn primary" onClick={next} disabled={!answered(q, answers)}>
-          {q.type === 'signup' ? 'Print my plan' : q.type === 'info' ? (q.button ?? 'Start') : 'Continue'}
+          {q.type === 'info' ? (q.button ?? 'Start') : idx === flow.length - 1 && !NEXT_TABLE[mode] ? 'Build my plan' : 'Continue'}
         </button>
       </footer>
       {error && <div className="toast">{error}</div>}
     </Shell>
+  );
+}
+
+function Thanks({ name, onNext }: { name?: string; onNext: () => void }) {
+  useEffect(() => {
+    const t = setTimeout(onNext, 8000);
+    return () => clearTimeout(t);
+  }, []);
+  return (
+    <div className="center">
+      <div className="big-check">✓</div>
+      <h1>Thanks{name ? `, ${name}` : ''}!</h1>
+      <p className="lead">Enjoy your plan. Your coaches are in your corner.</p>
+      <button className="btn primary" onClick={onNext}>Next visitor</button>
+    </div>
   );
 }
 

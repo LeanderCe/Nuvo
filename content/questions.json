@@ -4,20 +4,19 @@
     { "id": "checkin", "label": "Check-in", "color": "#6B4630" },
     { "id": "fitness", "label": "Fitness", "color": "#E8956B", "coach": "Max, your fitness coach" },
     { "id": "nutrition", "label": "Nutrition", "color": "#A9C08F", "coach": "Sam, your nutrition coach" },
-    { "id": "wellbeing", "label": "Wellbeing", "color": "#9FB4D6", "coach": "Lena, your wellbeing coach" },
-    { "id": "signup", "label": "Your plan", "color": "#6B4630" }
+    { "id": "wellbeing", "label": "Wellbeing", "color": "#9FB4D6", "coach": "Lena, your wellbeing coach" }
   ],
   "questions": [
     { "id": "C1", "station": "checkin", "type": "info", "title": "Three coaches. 12 minutes. An 8-week plan to take home.", "body": "A fitness coach, a nutrition coach and a wellbeing coach look at your answers, and your tracker data if you have one, then print your personal plan.", "button": "Start" },
-    { "id": "C2", "station": "checkin", "type": "consent", "title": "Before we start", "body": "I agree that Nuvo uses my answers, including health information and data from my tracker, to make my plan today. My answers are deleted at the end of the day.", "options": [ { "value": "agree", "label": "I agree" }, { "value": "decline", "label": "No thanks" } ] },
+    { "id": "C2", "required": true, "station": "checkin", "type": "consent", "title": "Before we start", "body": "I agree that Nuvo uses my answers, including health information and data from my tracker, to make my plan today. My answers are deleted at the end of the day.", "options": [ { "value": "agree", "label": "I agree" }, { "value": "decline", "label": "No thanks" } ] },
     { "id": "C3", "station": "checkin", "type": "text", "title": "What's your first name?", "help": "It goes on top of your plan.", "optional": true, "placeholder": "First name" },
-    { "id": "C4", "station": "checkin", "type": "age", "title": "How old are you?", "min": 16, "max": 99, "under16Label": "I'm under 16" },
+    { "id": "C4", "required": true, "station": "checkin", "type": "age", "title": "How old are you?", "min": 16, "max": 99, "under16Label": "I'm under 16" },
     { "id": "C5", "station": "checkin", "type": "single", "title": "Which sex should we use for the estimates?", "help": "Only used for energy and portion estimates.", "options": [ { "value": "female", "label": "Female" }, { "value": "male", "label": "Male" }, { "value": "na", "label": "Prefer not to say" } ] },
     { "id": "C6", "station": "checkin", "type": "single", "title": "Are you pregnant, or have you had a baby in the last 6 months?", "showIf": "notMale", "options": [ { "value": "no", "label": "No" }, { "value": "yes", "label": "Yes" }, { "value": "na", "label": "Prefer not to say" } ] },
     { "id": "C7", "station": "checkin", "type": "multi", "max": 3, "title": "What do you want from the next 8 weeks?", "help": "Pick up to 3. Your first pick is your main goal.", "options": [
       { "value": "stronger", "label": "Get stronger" }, { "value": "lose", "label": "Lose some weight" }, { "value": "fitter", "label": "Get fitter" }, { "value": "energy", "label": "More energy" },
       { "value": "sleep", "label": "Sleep better" }, { "value": "stress", "label": "Less stress" }, { "value": "eat", "label": "Eat healthier" }, { "value": "focus", "label": "Focus better" } ] },
-    { "id": "C8", "station": "checkin", "type": "yesno-list", "title": "Quick safety check", "help": "Seven questions from the PAR-Q+, the standard check trainers use.", "items": [
+    { "id": "C8", "required": true, "station": "checkin", "type": "yesno-list", "title": "Quick safety check", "help": "Seven questions from the PAR-Q+, the standard check trainers use.", "items": [
       "Has your doctor ever said that you have a heart condition OR high blood pressure?",
       "Do you feel pain in your chest at rest, during your daily activities of living, OR when you do physical activity?",
       "Do you lose balance because of dizziness OR have you lost consciousness in the last 12 months? Please answer NO if your dizziness was associated with over-breathing (including during vigorous exercise).",
@@ -103,8 +102,6 @@
       { "text": "I have felt calm and relaxed", "anchors": ["At no time", "Some of the time", "Less than half of the time", "More than half of the time", "Most of the time", "All of the time"] },
       { "text": "I have felt active and vigorous", "anchors": ["At no time", "Some of the time", "Less than half of the time", "More than half of the time", "Most of the time", "All of the time"] },
       { "text": "I woke up feeling fresh and rested", "anchors": ["At no time", "Some of the time", "Less than half of the time", "More than half of the time", "Most of the time", "All of the time"] },
-      { "text": "My daily life has been filled with things that interest me", "anchors": ["At no time", "Some of the time", "Less than half of the time", "More than half of the time", "Most of the time", "All of the time"] } ] },
-
-    { "id": "S", "station": "signup", "type": "signup", "title": "Your plan is ready" }
+      { "text": "My daily life has been filled with things that interest me", "anchors": ["At no time", "Some of the time", "Less than half of the time", "More than half of the time", "Most of the time", "All of the time"] } ] }
   ]
 }

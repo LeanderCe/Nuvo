@@ -70,6 +70,8 @@ export interface Answers {
   S4phone?: 'iphone' | 'android';
   S5?: boolean;
   S6?: string;
+  /** 0 to 10: how likely to recommend Nuvo (asked after the plan) */
+  S7?: number;
 }
 
 export type FlagId = 'parq' | 'pain' | 'pregnant' | 'u18' | 'lowBMI' | 'scoff' | 'isi15' | 'who5low' | 'noConsent';
