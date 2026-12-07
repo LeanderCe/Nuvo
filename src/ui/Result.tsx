@@ -34,6 +34,7 @@ export function Result({ pass, plan, chat, sample, onDone }: { pass: string; pla
     let cancelled = false;
     (async () => {
       for (const m of chat) {
+        if (m.from === 'user') { setMsgs((x) => [...x, m]); continue; }
         setTyping(m.from);
         await new Promise((r) => setTimeout(r, 900 + Math.min(1600, m.text.length * 12)));
         if (cancelled) return;

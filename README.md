@@ -58,6 +58,9 @@ npx tsx scripts/e2e-ui.ts         # clicks through the whole app in Chrome (serv
 TRACKER=none npx tsx scripts/e2e-ui.ts   # same, visitor without a tracker
 npx tsx scripts/e2e-apple.ts      # screenshot of the Apple Health code step (Junction mocked)
 npx tsx scripts/load-test.ts      # 20 visitors at the same time (N=… to change)
+npx tsx scripts/e2e-reload.ts     # reload mid-flow: the visitor keeps their place
+npx tsx scripts/e2e-staff.ts      # staff page with PIN
+npx tsx scripts/chat-battery.ts   # 18 typical visitor questions to the coaches, for review
 curl -X POST localhost:8787/api/admin/wipe   # delete all sessions (also deletes Junction users)
 ```
 

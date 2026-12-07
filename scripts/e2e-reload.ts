@@ -1,0 +1,24 @@
+// Reload in the middle of the questions and on the result: the visitor must not lose anything.
+import { chromium } from 'playwright-core';
+const b = await chromium.launch({ executablePath: process.env.CHROME_PATH || '/usr/bin/google-chrome' });
+const p = await b.newPage({ viewport: { width: 1180, height: 820 } });
+const errors: string[] = []; p.on('pageerror', (e) => errors.push(e.message));
+const title = async () => ((await p.locator('.qtitle, .hero, .planbar h1').first().textContent().catch(() => '')) ?? '').trim();
+await p.goto('http://localhost:8787/');
+await p.click('button:has-text("Start")');
+for (let i = 0; i < 4; i++) {
+  await p.waitForTimeout(300);
+  if (await p.locator('.stepper').count()) await p.fill('.stepper input', '24');
+  else if (await p.locator('input.text').count() && !(await p.locator('.chips').count())) await p.fill('input.text', 'Reload');
+  else if (await p.locator('.chips').count()) await p.locator('.chips').first().locator('button').first().click();
+  await p.waitForTimeout(300);
+  const btn = p.locator('footer.nav button.primary');
+  if (await btn.count() && (await btn.isEnabled())) await btn.click();
+}
+await p.waitForTimeout(400);
+const before = await title();
+await p.reload(); await p.waitForTimeout(1500);
+const after = await title();
+console.log('mid-flow:', JSON.stringify(before), '->', JSON.stringify(after), before === after ? 'OK' : 'FAIL');
+console.log('errors:', errors);
+await b.close();

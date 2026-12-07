@@ -56,6 +56,11 @@ if (process.env.CHAT2) {
   await page.waitForTimeout(9000);
   await page.screenshot({ path: 'out/ui/99-result-chat2.png' });
 }
+if (process.env.RELOAD) {
+  await page.reload();
+  await page.waitForTimeout(3000);
+  console.log('after reload, result still shown:', (await page.locator('.result').count()) > 0, '| chat messages:', await page.locator('.cmsg, .bubble.me').count());
+}
 console.log('screens:', seen.length, seen.join(' | '));
 console.log('errors:', errors);
 await browser.close();

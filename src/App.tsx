@@ -44,6 +44,28 @@ export function App() {
     api.health().then(setHealth).catch(() => setHealth(null));
   }, []);
 
+  // survive an accidental reload: remember this tab's visitor until reset
+  const RESUME = `nuvo.resume.${mode}`;
+  const remember = (p: string, i: number) => { try { sessionStorage.setItem(RESUME, JSON.stringify({ pass: p, idx: i })); } catch { /* private mode */ } };
+  useEffect(() => {
+    let saved: { pass: string; idx: number } | null = null;
+    try { saved = JSON.parse(sessionStorage.getItem(RESUME) ?? 'null'); } catch { saved = null; }
+    if (!saved?.pass) return;
+    api.get(saved.pass).then((d) => {
+      setPass(saved!.pass);
+      answersRef.current = d.answers ?? {};
+      setAnswers(answersRef.current);
+      if (d.finished && d.plan) {
+        const sample = d.answers?.C2 === 'decline' || d.answers?.C4 === 'under16';
+        setResult({ plan: d.plan, chat: d.chat ?? [], sample });
+        setPhase('result');
+      } else {
+        setIdx(saved!.idx ?? 0);
+        setPhase('flow');
+      }
+    }).catch(() => { try { sessionStorage.removeItem(RESUME); } catch { /* ignore */ } });
+  }, []);
+
   // idle reset
   const lastTouch = useRef(Date.now());
   useEffect(() => {
@@ -62,6 +84,7 @@ export function App() {
   }, [phase]);
 
   function reset() {
+    try { sessionStorage.removeItem(RESUME); } catch { /* ignore */ }
     setPass(null);
     answersRef.current = {};
     setAnswers({});
@@ -79,6 +102,7 @@ export function App() {
       answersRef.current = s.answers ?? {};
       setAnswers(answersRef.current);
       setIdx(0);
+      remember(s.pass, 0);
       setPhase('flow');
     } catch (e) {
       setError((e as Error).message);
@@ -96,6 +120,7 @@ export function App() {
     if (pass) api.save(pass, answersRef.current).catch(() => {});
     if (idx < flow.length - 1) {
       setIdx(idx + 1);
+      if (pass) remember(pass, idx + 1);
       return;
     }
     if (NEXT_TABLE[mode]) {
@@ -119,7 +144,7 @@ export function App() {
     }
   }
 
-  const back = () => setIdx(Math.max(0, idx - 1));
+  const back = () => { const i = Math.max(0, idx - 1); setIdx(i); if (pass) remember(pass, i); };
 
   // ---------- screens ----------
   if (phase === 'start') return <Start mode={mode} onStart={begin} error={error} health={health} />;
