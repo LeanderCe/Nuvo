@@ -1,7 +1,7 @@
 // One command to check the stand setup: npm run doctor
 // Checks .env, Claude key, Junction key, Gmail login, Chrome (PDF), printer and the running server.
 // Sends no email, prints nothing, costs nothing.
-import 'dotenv/config';
+import { SHELL_HAD } from '../server/env';
 import { execFile } from 'node:child_process';
 import { promisify } from 'node:util';
 import Anthropic from '@anthropic-ai/sdk';
@@ -19,8 +19,11 @@ const t = <T>(p: Promise<T>, ms = 15000) => Promise.race([p, new Promise<never>(
 console.log('\nNuvo check\n');
 
 // 1. Claude
+if (SHELL_HAD.ANTHROPIC_API_KEY || SHELL_HAD.ANTHROPIC_AUTH_TOKEN)
+  warn('Your Terminal also has an Anthropic key set (for example in ~/.zshrc). Nuvo now ignores it and uses the key in .env.');
 if (!env.ANTHROPIC_API_KEY) warn('No ANTHROPIC_API_KEY in .env: the app runs with rule texts only.');
 else {
+  console.log(`        Claude key in .env ends with ...${env.ANTHROPIC_API_KEY.trim().slice(-4)} (compare with the list on platform.claude.com)`);
   try {
     await t(new Anthropic({ apiKey: env.ANTHROPIC_API_KEY, authToken: null }).models.list({ limit: 1 }));
     ok('Claude key works');

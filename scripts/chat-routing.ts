@@ -1,6 +1,6 @@
 // Checks that the right coach answers and that answers fit the visitor's goal.
 // Cases: topic in English and German, a coach named in the text, a coach picked in the app.
-import 'dotenv/config';
+import '../server/env';
 import { buildPlan } from '../src/rules/plan';
 import { personas } from '../fixtures/personas';
 import { coachReply } from '../server/ai';

@@ -1,4 +1,4 @@
-import 'dotenv/config';
+import '../server/env';
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { buildPlan } from '../src/rules/plan';
 import { personas } from '../fixtures/personas';

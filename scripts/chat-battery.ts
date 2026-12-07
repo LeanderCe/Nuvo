@@ -1,5 +1,5 @@
 // Asks the coaches typical expo questions and prints the answers for review.
-import 'dotenv/config';
+import '../server/env';
 import { buildPlan } from '../src/rules/plan';
 import { personas } from '../fixtures/personas';
 import { coachReply } from '../server/ai';
