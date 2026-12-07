@@ -11,4 +11,5 @@
 | `ROADMAP.md` | You want to know what is done and what is next |
 | `OPEN-POINTS.md` | You prepare Expo Day or look for known risks |
 | `DEMO-SCRIPT.md` | You present the demo |
+| `IPAD-SETUP.md` | You set up the stand with iPads |
 | `licenses/` | Font licences |

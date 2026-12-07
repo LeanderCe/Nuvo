@@ -295,6 +295,12 @@ async function wipe(all){if(!confirm(all?'Delete ALL sessions, stats and waitlis
 if(PIN)load().catch(()=>{document.getElementById('login').hidden=false});
 </script></body></html>`;
 
-app.listen({ port: PORT, host: HOST }).then(() => {
+app.listen({ port: PORT, host: HOST }).then(async () => {
   console.log(`Nuvo server on http://localhost:${PORT}  (AI ${AI_ENABLED ? 'on' : 'off'}, Junction ${junction.JUNCTION_ENABLED ? 'on' : 'off'})`);
+  // print the addresses the iPads need (same Wi-Fi as this laptop)
+  const { networkInterfaces } = await import('node:os');
+  const ips = Object.values(networkInterfaces()).flat().filter((n) => n && n.family === 'IPv4' && !n.internal).map((n) => n!.address);
+  for (const ip of ips) {
+    console.log(`iPads on the same Wi-Fi: one device http://${ip}:${PORT}  |  stations http://${ip}:${PORT}/?station=1  ?station=2  ?station=3`);
+  }
 });

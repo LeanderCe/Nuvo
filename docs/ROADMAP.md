@@ -15,6 +15,7 @@
 - [ ] Run on the laptop and test Junction with a real watch (`docs/OPEN-POINTS.md`)
 - [ ] Test Apple Health with one iPhone
 - [ ] Test the printer, double-sided
+- [ ] iPads: same Wi-Fi as the laptop, home screen app, Guided Access (`docs/IPAD-SETUP.md`)
 - [ ] Change `STAFF_PIN`
 - [ ] Team feedback on questions, plan texts and chat
 - [ ] Dress rehearsal: 5 to 10 full runs, three-station mode included
