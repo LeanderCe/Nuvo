@@ -18,7 +18,7 @@ html,body{font-family:"Inter",sans-serif;color:var(--ink);font-size:9.6pt;line-h
 .muted{color:var(--muted)} .sm{font-size:8.6pt;line-height:1.36} b{font-weight:600}
 .mast{display:flex;justify-content:space-between;align-items:center}
 .brand{display:flex;align-items:center;gap:2.6mm}.brand svg{width:11mm;height:11mm}
-.brand span{font-size:17pt;font-weight:700;letter-spacing:-.03em;color:var(--brown)}
+.brand span{font-family:"DM Serif Display",Georgia,serif;font-size:22pt;font-weight:400;line-height:1;letter-spacing:-.01em;color:#33251C}
 .mast .meta{text-align:right;font-size:8.6pt;color:var(--muted);line-height:1.4}
 .title{font-size:22pt;font-weight:600;letter-spacing:-.025em;line-height:1.12;margin-top:6mm}
 .quote{font-family:"Fraunces",serif;font-style:italic;font-size:12.5pt;line-height:1.35;color:var(--brown);margin-top:2.6mm;max-width:160mm}
@@ -69,7 +69,6 @@ ul.plain{list-style:none} ul.plain li{padding:1mm 0;border-top:.25mm solid rgba(
 .badge{position:absolute;top:4.5mm;left:14mm;font-size:7.4pt;color:#A0522D}
 `;
 
-const LOGO = `<svg viewBox="0 0 100 100" role="img" aria-label="Nuvo"><circle cx="22" cy="32" r="9" fill="#E8956B"/><circle cx="50" cy="30" r="9.5" fill="#9FB4D6"/><circle cx="78" cy="32" r="9" fill="#A9C08F"/><circle cx="50" cy="52" r="13" fill="#6B4630" stroke="#FFFFFF" stroke-width="3"/><path d="M28 100 V90 A22 22 0 0 1 72 90 V100 Z" fill="#6B4630"/></svg>`;
 
 async function qr(url: string): Promise<string> {
   return QRCode.toString(url, { type: 'svg', margin: 0, color: { dark: '#3B2A20', light: '#0000' } });
@@ -176,7 +175,7 @@ export async function renderPlanHtml(plan: PlanData, opts: RenderOpts = {}): Pro
   const front = `
 <section class="page">
   ${opts.sample ? '<div class="badge">Sample plan made with invented answers. This is not a real person.</div>' : ''}
-  <div class="mast"><div class="brand">${LOGO}<span>Nuvo</span></div>
+  <div class="mast"><div class="brand"><span>Nuvo</span></div>
     <div class="meta">8-week plan${name ? ` for ${esc(name)}` : ''}<br>${fmtD(start)} to ${fmtD(end)}</div></div>
   <h1 class="title">${esc(plan.title)}</h1>
   ${plan.vision ? `<p class="quote">“${esc(plan.vision)}”</p>` : ''}

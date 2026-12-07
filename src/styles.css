@@ -191,3 +191,47 @@ h1 { letter-spacing: -0.02em; }
 .code { display: flex; gap: 22px; align-items: center; }
 .code .qr { width: 150px; height: 150px; border-radius: 12px; border: 1px solid var(--rule); padding: 6px; background: #fff; flex: none; }
 .code p { line-height: 1.5; }
+
+/* ---------- Nuvo look from the team moodboard (Miro, Dec 2026) ----------
+   Linen walls, espresso brown, sage plants, a serif "Nuvo" wordmark,
+   white rounded cards and a teal-to-sage ring. Tokens live in docs/DESIGN.md. */
+:root {
+  --ink: #33251c;
+  --brown: #5a3e2b;
+  --muted: #7d6a5b;
+  --rule: #e6ddd0;
+  --cream: #efe7dc;
+  --paper: #f5f0e8;
+  --card: #fffdf9;
+  --sage: #6e7f52;
+  --teal: #3f9c86;
+  --serif: 'DM Serif Display', Georgia, serif;
+}
+body {
+  background:
+    radial-gradient(1200px 600px at 50% -10%, #fffaf2 0%, rgba(255, 250, 242, 0) 60%),
+    radial-gradient(700px 500px at 105% 110%, rgba(110, 127, 82, 0.10) 0%, rgba(110, 127, 82, 0) 70%),
+    var(--paper);
+}
+.wordmark { font-family: var(--serif); font-weight: 400; font-size: 30px; line-height: 1; letter-spacing: -0.01em; color: var(--ink); }
+.wordmark.big { font-size: 112px; letter-spacing: -0.02em; }
+.brand-sm .wordmark { font-size: 30px; }
+.tagline { font-size: 15px; letter-spacing: 0.22em; text-transform: uppercase; color: var(--sage); font-weight: 600; margin-top: -10px; }
+.hero { font-family: var(--serif); font-weight: 400; font-size: 52px; line-height: 1.12; letter-spacing: -0.01em; }
+.qtitle, .center h1, .planbar h1 { font-family: var(--serif); font-weight: 400; letter-spacing: -0.005em; }
+.qtitle { font-size: 38px; line-height: 1.15; }
+.center h1 { font-size: 40px; line-height: 1.15; }
+.planbar h1 { font-size: 32px; }
+.step, .pass, .chip, .circle, .text, .times input, .stepper input, .btn.round, .row, .wear, .tick, .passbox input, .pill { background: var(--card); }
+.chip { border-radius: 18px; }
+.chip.on, .circle.on { background: var(--ink); border-color: var(--ink); color: #fff; }
+.step.now { border-color: var(--ink); background: var(--card); }
+.consent, .codebox { background: var(--cream); }
+.btn.primary { background: var(--ink); box-shadow: 0 10px 24px -14px rgba(51, 37, 28, 0.55); }
+.btn.xl { border-radius: 999px; }
+.big-check { background: var(--sage); }
+.ring { width: 120px; height: 120px; transform: rotate(-90deg); }
+.ring .arc { stroke-dasharray: 314; stroke-dashoffset: 314; animation: fill 9s cubic-bezier(0.2, 0.7, 0.2, 1) forwards; }
+@keyframes fill { to { stroke-dashoffset: 40; } }
+.chat { background: var(--card); }
+.composer { background: var(--cream); }

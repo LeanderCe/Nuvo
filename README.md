@@ -2,7 +2,9 @@
 
 Local demo for the CODE University Expo Day (Friday 11 Dec 2026).
 
-Visitors answer a short consultation with three coaches (fitness, well-being, nutrition), connect their wearable, and take home a printed 8-week plan on one double-sided A4 sheet. After printing they can chat with their three coaches in a group chat.
+Visitors answer a short consultation with three coaches (fitness, well-being, nutrition), connect a wearable if they have one, and take home a printed 8-week plan on one double-sided A4 sheet. After printing they can chat with their three coaches in one group chat.
+
+**New here?** Read this file, then `AGENTS.md` (rules for working on the code, also for Claude and ChatGPT), then `docs/README.md` (map of all docs). How to contribute: `CONTRIBUTING.md`.
 
 ## How it works in one picture
 
@@ -50,7 +52,8 @@ npm start                   # builds the app and starts http://localhost:8787
 ## Useful commands
 
 ```bash
-npm test                          # rules + safety tests (4 personas from the spec)
+npm run check                     # typecheck + unit tests (run before every push)
+npm test                          # unit tests only
 npm run pdf:personas              # PDFs for all personas into out/
 npx tsx scripts/render-personas.ts --ai   # same, with Claude texts
 npm run ai:check -- student chat  # Claude texts + chat guardrail tests
@@ -61,7 +64,7 @@ npx tsx scripts/load-test.ts      # 20 visitors at the same time (N=… to chang
 npx tsx scripts/e2e-reload.ts     # reload mid-flow: the visitor keeps their place
 npx tsx scripts/e2e-staff.ts      # staff page with PIN
 npx tsx scripts/chat-battery.ts   # 18 typical visitor questions to the coaches, for review
-curl -X POST localhost:8787/api/admin/wipe   # delete all sessions (also deletes Junction users)
+curl -X POST -H "x-staff-pin: $STAFF_PIN" localhost:8787/api/admin/wipe   # delete all sessions (or use /staff)
 ```
 
 ## Folders
@@ -73,6 +76,8 @@ curl -X POST localhost:8787/api/admin/wipe   # delete all sessions (also deletes
 | `src/rules`, `src/safety` | Plan rules and safety flags | infra |
 | `src/ui`, `src/App.tsx`, `src/styles.css` | Screens | design |
 | `server/` | API, Claude, Junction, PDF template, printing | infra |
-| `fixtures/` | Test personas | shared |
-| `docs/` | Decisions, plan, open points | shared |
+| `fixtures/` | Six test personas | shared |
+| `docs/` | Architecture, AI, design, decisions, roadmap, open points (`docs/README.md`) | shared |
+| `scripts/` | End-to-end tests, load test, chat battery, PDF rendering | shared |
+| `tests/` | Unit tests | shared |
 | `input/` | The team's spec, sample plan, pitch | reference |

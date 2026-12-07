@@ -163,7 +163,11 @@ export function App() {
     return (
       <Shell>
         <div className="center">
-          <div className="dots"><span style={{ background: '#E8956B' }} /><span style={{ background: '#9FB4D6' }} /><span style={{ background: '#A9C08F' }} /></div>
+          <svg className="ring" viewBox="0 0 120 120" aria-hidden="true">
+            <defs><linearGradient id="rg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stopColor="#3F9C86" /><stop offset="1" stopColor="#A9C08F" /></linearGradient></defs>
+            <circle cx="60" cy="60" r="50" fill="none" stroke="#E7DFD3" strokeWidth="10" />
+            <circle className="arc" cx="60" cy="60" r="50" fill="none" stroke="url(#rg)" strokeWidth="10" strokeLinecap="round" />
+          </svg>
           <h1>Your coaches are putting your plan together…</h1>
           <p className="lead muted">Max, Lena and Sam are going through your answers{answers.C10?.source === 'junction' ? ' and your watch data' : ''}.</p>
         </div>
@@ -176,7 +180,7 @@ export function App() {
   return (
     <Shell>
       <header className="top">
-        <div className="brand-sm"><Logo /> Nuvo</div>
+        <div className="brand-sm"><Logo /></div>
         <div className="progress">
           {stationIds.map((sid) => {
             const st = STATIONS.find((s) => s.id === sid)!;
@@ -252,7 +256,8 @@ function Start({ mode, onStart, error, health }: { mode: Mode; onStart: (p?: str
     <Shell>
       <div className="center start">
         <Logo big />
-        <h1 className="hero">Three coaches.<br />12 minutes.<br />An 8-week plan to take home.</h1>
+        <p className="tagline">Track. Improve. Live better.</p>
+        <h1 className="hero">Three coaches. 12 minutes.<br />An 8-week plan to take home.</h1>
         {mode === 'all' ? (
           <button className="btn primary xl" onClick={() => onStart()}>Start</button>
         ) : (
@@ -276,10 +281,5 @@ export function Shell({ children }: { children: React.ReactNode }) {
 }
 
 export function Logo({ big }: { big?: boolean }) {
-  return (
-    <svg viewBox="0 0 100 100" className={big ? 'logo big' : 'logo'} aria-label="Nuvo">
-      <circle cx="22" cy="32" r="9" fill="#E8956B" /><circle cx="50" cy="30" r="9.5" fill="#9FB4D6" /><circle cx="78" cy="32" r="9" fill="#A9C08F" />
-      <circle cx="50" cy="52" r="13" fill="#6B4630" stroke="#FFFFFF" strokeWidth="3" /><path d="M28 100 V90 A22 22 0 0 1 72 90 V100 Z" fill="#6B4630" />
-    </svg>
-  );
+  return <span className={big ? 'wordmark big' : 'wordmark'} aria-label="Nuvo">Nuvo</span>;
 }

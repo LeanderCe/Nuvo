@@ -1,43 +1,26 @@
-# Entscheidungen
+# Decisions
 
-## Wearable-Anbieter: Junction (Sandbox EU)
-- Sandbox ist funktional gleich wie Production, nur max. 50 Nutzer pro Team.
-- Kein Testabo nötig.
-- Base-URL: `https://api.sandbox.eu.junction.com/`
-- Key beginnt mit `sk_eu_`. Header: `X-Vital-API-Key`.
-- Link Widget: fertiges Login-Fenster für Whoop, Oura, Garmin, Fitbit, Polar usw.
-- Demo-Nutzer mit synthetischen Daten (z. B. `whoop_v2`) als Fallback. Zählen zu den 50.
-- Über die Devices API sieht man den Backfill-Status. Daraus wird die Ladeanzeige.
-- Sense API kann Daten zusammenfassen. Noch prüfen.
+Newest first. Add a line here whenever you change how something works and why.
 
-## Apple Watch / Apple Health
-- Keine Web-API. Weg 1: App „Junction Connect“ (App Store: „Vital Connect“), Besucher gibt einen Code ein. Ob das in der Sandbox geht, ist noch offen. Muss mit echtem iPhone getestet werden.
-- Weg 2 (Fallback): Handeingabe von 4 bis 5 Werten.
+## 7 Dec 2026
 
-## Modell
-- Demo: Claude API (Leander, 7.12.: Team-Spec "no AI" ist überholt, Legal ist für den Expo Day zweitrangig).
-- Claude schreibt nur Texte und Chat. Alle Zahlen und Sicherheitsregeln kommen aus dem Regel-Code nach Spec.
-- Später: EU-gehostetes Modell, gleiche Wissensdateien.
+- **Look follows the team moodboard** (Miro). Serif "Nuvo" wordmark (DM Serif Display), linen, espresso and sage. Details in `docs/DESIGN.md`.
+- **One coach answers per chat message.** The AI picks the coach by topic. Before, up to two coaches answered; that felt noisy.
+- **Small emojis in the chat only.** At most one per message, cut by code. Never on the printed plan.
+- **Offline answers.** If the AI fails, `offlineReply()` answers from the plan (coffee cut-off, stress tool, protein, first session, steps). Crisis and pain always get the fixed safe reply.
+- **No tracker is the normal case.** Without a tracker, the bed and wake times from the questions become the sleep baseline on the plan.
+- **Staff page with a PIN** (`/staff`). The delete route was open to anyone on the stand Wi-Fi before.
+- **Reload keeps the visitor.** The pass number is kept in the browser tab until the visitor finishes or the screen resets.
+- **Evening training advice corrected.** Evidence: evening training is fine for healthy people; only very hard sessions in the last hour before bed can hurt sleep (Stutz 2019, Frimpong 2021, Leota 2025). The old "no exercise 4 hours before bed" line was removed.
+- **Apple Health** works without our own iOS app: the visitor installs Junction's free "Vital Connect" app and types a one-time code. The screen shows a QR code. Manual numbers stay as the faster option.
 
-## Nutzer-Budget (50 in der Sandbox)
-- Für interne Tests 2 bis 3 feste Testnutzer verwenden, keine neuen pro Durchlauf.
-- Über 40 Plätze für Freitag freihalten.
+## 6 Dec 2026
 
-## Ablauf-Reihenfolge
-- Erst Gerät verbinden, dann Onboarding-Fragen. So laden die Daten, während die Person antwortet.
-- Timeout ca. 90 Sekunden. Danach automatisch Handeingabe oder Demo-Daten.
-
-## Sicherheit und Datenschutz
-- Keys nur in `.env` im Backend. Browser bekommt nur kurzlebige Link-Tokens.
-- Einwilligung am Anfang. Hinweis: keine medizinische Beratung.
-- Nach jedem Besucher: Daten lokal löschen, Junction-User abmelden.
-
-## Design
-- Orientierung an designs.here (Pieces für Formular, Block für Startscreen, Background für Wartescreen).
-- Chat im WhatsApp-Look, aber Nuvo-Branding, kein WhatsApp-Logo.
-
-## Repo
-- Privates GitHub-Repo `LeanderCe/Nuvo`. Später Übergabe ans Team.
-
-## WHOOP
-- WHOOP geht bei Junction nur mit eigener WHOOP-App (BYOO), laut Doku in bezahlten Plänen. Fallback: Zahlen von Hand oder Demo-Daten.
+- **AI is allowed for the demo** (Leander, overriding the "no AI" line in the team spec; legal questions come after Expo Day). Model: Claude API. Long term: an EU-hosted model with the same knowledge files.
+- **Rules decide, AI writes.** All numbers and safety rules come from the rules engine that follows the spec. The AI writes sentences and chat replies only.
+- **Wearables through Junction (EU sandbox).** Same as production, but at most 50 users per team. Base URL `https://api.sandbox.eu.junction.com`, header `x-vital-api-key`, key starts with `sk_eu_`. The link widget handles Garmin, Oura, Fitbit, Polar and others. Demo users with synthetic data are the fallback and count towards the 50.
+- **Sandbox budget.** Use 2 or 3 fixed users for internal tests. Keep more than 40 places free for Friday.
+- **Connect the device first, then the questions,** so data loads while the visitor answers. After about 90 seconds: manual numbers or demo data.
+- **WHOOP** only works through Junction with our own WHOOP developer app (paid plans). Fallback: manual numbers or demo data.
+- **Privacy.** Keys only in `.env` on the server; the browser only gets short-lived link tokens. Consent at the start, "not medical advice" note. Visitor data is deleted at the end of each day, Junction users too.
+- **Repo.** Private GitHub repo `LeanderCe/Nuvo`, shared with the team later.
