@@ -8,7 +8,7 @@ import { execFile } from 'node:child_process';
 import type { Answers, PlanData } from '../src/types';
 import { buildPlan } from '../src/rules/plan';
 import { sampleAlex } from '../fixtures/personas';
-import { AI_ENABLED, personalisePlan, applyTexts, coachReply, fallbackWelcome, offlineReply, type ChatMsg } from './ai';
+import { AI_ENABLED, checkAiKey, personalisePlan, applyTexts, coachReply, fallbackWelcome, offlineReply, type ChatMsg } from './ai';
 import * as junction from './junction';
 import { MAIL_ENABLED, isEmail, sendPlanMail } from './mail';
 import { renderPlanHtml } from './template';
@@ -351,6 +351,7 @@ app.listen({ port: PORT, host: HOST }).then(async () => {
   // print the addresses the iPads need (same Wi-Fi as this laptop)
   const { networkInterfaces } = await import('node:os');
   const ips = Object.values(networkInterfaces()).flat().filter((n) => n && n.family === 'IPv4' && !n.internal).map((n) => n!.address);
+  console.log(await checkAiKey());
   for (const ip of ips) {
     console.log(`iPads on the same Wi-Fi: one device http://${ip}:${PORT}  |  stations http://${ip}:${PORT}/?station=1  ?station=2  ?station=3`);
   }

@@ -9,7 +9,21 @@ const TIMEOUT_MS = Number(process.env.AI_TIMEOUT_MS || 20000);
 export const AI_ENABLED = process.env.AI_ENABLED !== 'false' && !!process.env.ANTHROPIC_API_KEY;
 
 let client: Anthropic | null = null;
-const getClient = () => (client ??= new Anthropic({ apiKey: process.env.ANTHROPIC_API_KEY, timeout: TIMEOUT_MS, maxRetries: 1 }));
+/** Start-up check: does the Claude key work? Prints one clear line in the terminal. */
+export async function checkAiKey(): Promise<string> {
+  if (!AI_ENABLED) return 'AI off (no ANTHROPIC_API_KEY in .env): rule texts and rule chat answers are used.';
+  try {
+    await getClient().models.list({ limit: 1 });
+    return 'AI key OK.';
+  } catch (e) {
+    const m = String((e as Error).message);
+    return /401|auth/i.test(m)
+      ? 'AI KEY REJECTED (401). Put a valid key from console.anthropic.com (starts with sk-ant-api) in .env as ANTHROPIC_API_KEY, no quotes, then restart. Until then rule texts are used.'
+      : `AI check failed (${m.slice(0, 120)}). Internet? Rule texts are used until it works.`;
+  }
+}
+
+const getClient = () => (client ??= new Anthropic({ apiKey: process.env.ANTHROPIC_API_KEY, authToken: null, timeout: TIMEOUT_MS, maxRetries: 1 }));
 
 /** The knowledge sent with every call: coach rules + evidence base. Cached by the API (prompt caching). */
 /** Numbers that appear in the evidence base may be used in chat (they are vetted). */
