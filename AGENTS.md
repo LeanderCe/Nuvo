@@ -42,6 +42,7 @@ Long term the product moves to an EU-hosted model (for example Mistral) and a Su
 ## How to check your work
 
 ```bash
+npm run doctor                     # on the stand laptop: keys, Gmail, Chrome, printer, server
 npm run check                      # typecheck + unit tests, must pass before every push
 npm start                          # then in a second terminal:
 npx tsx scripts/e2e-ui.ts          # full visitor flow in Chrome
