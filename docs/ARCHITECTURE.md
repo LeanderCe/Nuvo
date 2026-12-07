@@ -77,6 +77,10 @@ SQLite in `data/nuvo.db` (gitignored):
 - `?station=1|2|3`: three devices (1 = check-in + Fitness, 2 = Nutrition, 3 = Wellbeing, then plan, chat and "Before you go"); the visitor carries the pass number from one station to the next.
 - `AI_ENABLED=false`: no AI at all, everything from rules.
 
+## Three iPads
+
+`?station=1|2|3` splits the flow: 1 = check-in, wearable, Fitness (creates the code), 2 = Nutrition, 3 = Wellbeing and the result. `POST /api/session` with `mustExist: true` (iPad 2 and 3) refuses unknown codes. Finished parts are stored in the answers as `_done`. Test: `scripts/e2e-stations.ts`.
+
 ## Question tags
 
 Every question in `content/questions.json` has `"plan"`:

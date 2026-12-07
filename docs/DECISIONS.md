@@ -2,6 +2,13 @@
 
 Newest first. Add a line here whenever you change how something works and why.
 
+## 7 Dec 2026 (night, after the team feedback call)
+
+- **Three iPads with a code.** iPad 1 creates a 3-digit code and shows it big (no printed card). iPad 2 and 3 only continue existing codes. iPad 3 builds one plan and holds the chat. Each finished iPad marks its part in `_done`. If a part is missing, the next iPad says so and offers to ask those questions there. Fallback agreed by the team: one iPad per visitor if the split does not work.
+- **Questions.** Wearable step has "Skip for now". "How do you eat?" and "Anything you won't eat?" are one screen (18 foods; "No dairy" and "No gluten" moved into the foods list). Bedtime habit has 9 options. Stress check is written as full questions with 0 to 10 sliders.
+- **Stress sliders are not the standard PSS-4.** The team wanted sliders for the iPad. The PSS-4 has 5 answer steps, so with sliders the score is no longer comparable to the standard. The plan does not use the stress check (tag `unused`), so nothing in the plan changes.
+- **PDF uses less ink.** White tiles with a thin coloured edge instead of coloured fills.
+
 ## 7 Dec 2026 (late evening)
 
 - **Plan by email is back.** "Email me my plan as a PDF" on the "Stay in touch" screen. Sent from the team Gmail (`GMAIL_USER`, app password) in the background. Not offered for sample plans (no consent, under 16). Failed emails show on the staff page with a Retry button. Email rows are deleted with the daily wipe, failed ones stay until sent or the full wipe.

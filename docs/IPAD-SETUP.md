@@ -9,7 +9,10 @@ The laptop is the server. The iPads only open the app in Safari. Printing, the A
    `iPads on the same Wi-Fi: one device http://192.168.1.23:8787 | stations http://192.168.1.23:8787/?station=1 ...`
 3. The first time, macOS asks whether "node" may accept incoming connections: click **Allow**.
 4. On each iPad open Safari and type the address:
-   - Three iPads: `?station=1` (check-in + Fitness), `?station=2` (Nutrition), `?station=3` (Wellbeing, then the plan, chat and "Before you go"). The visitor carries a 3-digit pass number from one iPad to the next.
+   - Three iPads, one per area:
+     - **iPad 1** `?station=1`: start, check-in, wearable and Fitness with Max. Shows a big 3-digit **code** at the start and again at the end.
+     - **iPad 2** `?station=2`: the visitor types the code, then Nutrition with Sam.
+     - **iPad 3** `?station=3`: the visitor types the code, then Wellbeing with Lena. At the end: the plan, the PDF and the coach chat.
    - One iPad does everything: the address without `?station`.
 5. In Safari tap Share, then **Add to Home Screen**. Open Nuvo from the home screen: it runs full screen without the address bar.
 6. Lock each iPad to the app: Settings, Accessibility, **Guided Access** on, set a code. Open Nuvo, triple-click the top button, Start. Visitors can then not leave the app.
@@ -22,3 +25,22 @@ The laptop is the server. The iPads only open the app in Safari. Printing, the A
 - The staff page `http://<laptop-ip>:8787/staff` works from any iPad or phone (PIN from `.env`).
 - If the laptop's IP changes (new Wi-Fi), the iPad addresses change too. Re-add the home screen icon.
 - Junction login windows open as a new Safari tab and close themselves after login. Not yet tested on a real iPad: try it once before Friday.
+
+## How the code works (three iPads)
+
+- iPad 1 makes a new 3-digit code (100 to 999) for every visitor. It is the same code that is printed on the plan and shown on the staff page.
+- iPad 2 and 3 only accept a code that iPad 1 created. A wrong code shows: "We can't find code …".
+- All answers are saved on the laptop under that code, so iPad 3 builds one plan from all three parts.
+- Someone skips an iPad (for example goes from iPad 1 straight to iPad 3): the iPad says which part is missing. The visitor can answer those questions right there, or go back.
+- Lost the code? Open the staff page: the newest codes are at the top with their names.
+- Codes and answers are deleted with the daily wipe on the staff page.
+- Visitors without consent or under 16 get the sample plan. iPad 2 sends them on, iPad 3 shows the sample.
+
+## Test with three iPads (8 Dec, 11:00)
+
+1. Laptop: `git pull`, `npm install`, `npm start`. Check that the terminal shows "AI key OK." and "Email on".
+2. Open the three addresses from the terminal on the three iPads (`?station=1`, `?station=2`, `?station=3`).
+3. One person walks through: iPad 1 (note the code), iPad 2 (type the code), iPad 3 (type the code). The plan on iPad 3 must show answers from all three parts, for example the training days, the food you avoid and your bedtime.
+4. Try a wrong code on iPad 2. Then try going from iPad 1 straight to iPad 3.
+5. Two or three people at once: does it feel better than one iPad, or do people wait? If it feels worse, use one iPad per visitor (the address without `?station`). Nothing else changes.
+6. On the laptop, without iPads: `npx tsx scripts/e2e-stations.ts` runs the same test in three browser windows.
