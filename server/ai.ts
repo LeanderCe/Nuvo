@@ -60,6 +60,8 @@ export function cleanText(text: unknown, max: number, facts: string, mode: 'plan
   let t = text.replace(/\s+/g, ' ').replace(/– /g, ', ').trim();
   if (mode === 'chat') t = limitEmoji(t);
   if (!t || t.length > max) return undefined;
+  // A real sentence, not a stub like "placeholder" or "..." (seen once in testing).
+  if (/\b(placeholder|lorem ipsum|todo|tbd)\b/i.test(t) || (mode === 'chat' && t.length < 20)) return undefined;
   if ((mode === 'plan' ? BANNED_PLAN : BANNED_ALWAYS).some((re) => re.test(t))) return undefined;
   if (!numbersAllowed(t, facts)) return undefined;
   return t;

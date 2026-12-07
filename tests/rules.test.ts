@@ -3,6 +3,7 @@ import { buildPlan } from '../src/rules/plan';
 import { personas } from '../fixtures/personas';
 import { isiScore, pss4Score, who5Score, scoffScore, computeFlags } from '../src/safety';
 import { mifflin } from '../src/rules/nutrition';
+import { cleanText } from '../server/ai';
 import type { Answers } from '../src/types';
 
 describe('scales', () => {
@@ -161,5 +162,13 @@ describe('chat routing', () => {
     const plan = buildPlan(personas.student);
     expect(offlineReply(plan, 'Welche vegetarischen Sachen sind am besten?').from).toBe('nutrition');
     expect(offlineReply(plan, 'hello').from).not.toBe('fitness');
+  });
+});
+
+describe('AI text check', () => {
+  it('rejects stub replies', () => {
+    expect(cleanText('placeholder', 300, '', 'chat')).toBeUndefined();
+    expect(cleanText('ok', 300, '', 'chat')).toBeUndefined();
+    expect(cleanText('Have a small snack before you train, like yoghurt with a banana.', 300, '', 'chat')).toBeTruthy();
   });
 });
