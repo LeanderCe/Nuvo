@@ -151,6 +151,15 @@ app.get('/api/sample.pdf', async (_req, reply) => {
   reply.type('application/pdf').send(pdf);
 });
 
+// small QR codes for the kiosk (only a fixed allow-list of targets)
+const QR_TARGETS: Record<string, string> = { 'vital-connect': 'https://apps.apple.com/app/vital-connect/id6444167196' };
+app.get<{ Params: { id: string } }>('/api/qr/:id', async (req, reply) => {
+  const url = QR_TARGETS[req.params.id];
+  if (!url) return reply.code(404).send();
+  const QRCode = (await import('qrcode')).default;
+  reply.type('image/svg+xml').send(await QRCode.toString(url, { type: 'svg', margin: 1, color: { dark: '#3B2A20', light: '#FFFFFF' } }));
+});
+
 // ---------- coach chat ----------
 app.post<{ Params: { pass: string }; Body: { message: string } }>('/api/session/:pass/chat', async (req, reply) => {
   const r = getRow(req.params.pass);

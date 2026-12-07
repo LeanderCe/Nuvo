@@ -13,8 +13,11 @@ Options:
 - If not: WHOOP visitors use the manual numbers (works today) or demo data.
 Other trackers (Oura, Garmin, Fitbit via Google Health, Polar) should work in the sandbox without this. Garmin sends history slowly, so the manual numbers are the fallback there.
 
-## 3. Apple Watch
-The app creates a code for the **Junction Connect** iOS app (App Store: "Vital Connect"). Test it with one iPhone. If it does not work in the sandbox, Apple users type their numbers.
+## 3. Apple Watch / Apple Health
+Checked in Junction's docs (Dec 2026): Apple Health works **without our own iOS app**. The visitor installs Junction's free iOS app "Vital Connect", allows Health access and types a one-time code that our app shows. Data then syncs to Junction.
+- The screen now shows a QR code to the App Store and the code. Each code works once.
+- Not checked yet: whether the app accepts codes from the EU sandbox. Test with one iPhone.
+- Realistic at the stand: about a minute per person, plus the first sync. For most Apple users the faster way is the manual numbers. The screen tells them where to find them in the Health app.
 
 ## 4. Printer
 `Print my plan` sends the PDF to the default printer with `lp` (double-sided). Set `PRINTER=` in `.env` if needed. The **PDF** button always works as a fallback.
@@ -22,10 +25,18 @@ The app creates a code for the **Junction Connect** iOS app (App Store: "Vital C
 ## 5. Not built yet (on purpose, ask if needed)
 - Sending the plan by email (S2 is stored, nothing is sent).
 - Staff screen UI (the data is at `/api/staff`).
-- Station mode across three iPads is built but only the single-device flow was click-tested.
+- Station mode (three devices) is click-tested end to end.
 
 ## 6. Licences of the questionnaires (for later, not for the expo)
 From the research (`content/scales-official.md`): ISI needs a licence from Mapi Research Trust; PSS-4 permission is free via Mapi; PAR-Q+ may only be copied as the whole form; WHO-5 is free for non-commercial use. Fine for a free expo demo, must be sorted before a paid app.
 
 ## 7. Keys
 Both API keys were shared in the chat. After the expo: delete the Claude key in the Anthropic console and rotate the Junction key.
+
+## 8. Most visitors will have no tracker
+That path is fully supported and tested. Without a tracker the plan uses the bed and wake times from the questions as the sleep baseline, and the chat never asks for watch data. See persona `noWatch` (Ben) in `out/noWatch.pdf`.
+
+## 9. If the internet is slow or down
+- Plan: the rules build it in under a second. The AI texts have a 20 s limit, then the rule texts are used.
+- Chat: if the AI fails, the right coach answers from the plan with a fixed reply (coffee time, stress tool, protein, first session, pain and crisis lines).
+- Tested: 20 visitors at the same time (about 22 s in total, all with AI texts and PDF), and a full run with `AI_ENABLED=false`.

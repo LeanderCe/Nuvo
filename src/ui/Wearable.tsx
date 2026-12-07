@@ -66,6 +66,7 @@ export function Wearable({ q, pass, a, update, junction }: { q: Q; pass: string;
       const r = await api.junctionCode(pass);
       setCode(r.code);
       startPolling();
+      setMsg('Waiting for your iPhone…');
     } catch (e) {
       setMsg(`Could not create a code (${(e as Error).message}). Read us the numbers below instead.`);
     }
@@ -118,8 +119,12 @@ export function Wearable({ q, pass, a, update, junction }: { q: Q; pass: string;
                     <button className="btn primary" onClick={appleCode}>Connect Apple Health</button>
                   ) : (
                     <div className="code">
-                      <p>On your iPhone, open the <b>Junction Connect</b> app (App Store: “Vital Connect”), go to Settings and enter:</p>
-                      <div className="codebox">{code}</div>
+                      <img className="qr" src="/api/qr/vital-connect" alt="QR code for the Vital Connect app" />
+                      <div>
+                        <p>1. Scan to get the free <b>Vital Connect</b> app.<br />2. Open it, allow Health access, go to Settings and enter:</p>
+                        <div className="codebox">{code}</div>
+                        <p className="help">Takes about a minute. In a hurry? Read us the numbers below.</p>
+                      </div>
                     </div>
                   )}
                 </div>
@@ -132,7 +137,7 @@ export function Wearable({ q, pass, a, update, junction }: { q: Q; pass: string;
               {state === 'waiting' && <p className="help pulse">{msg}</p>}
               {state === 'error' && <p className="help warn">{msg}</p>}
               <h2 className="sub">{junction && (PROVIDER[tracker] || tracker === 'apple') ? 'Or read us three numbers from its app' : 'Open its app and read us three numbers'}</h2>
-              <p className="help">7-day averages. Skip any you can't find.</p>
+              <p className="help">7-day averages. Skip any you can't find.{tracker === 'apple' ? ' In the Health app: Browse, then Sleep, Steps and Heart, and tap W for the weekly average.' : ''}</p>
               <div className="times">
                 <label><span>Sleep a night</span>
                   <div className="hm">

@@ -188,3 +188,6 @@ h1 { letter-spacing: -0.02em; }
   .chat { height: 70vh; }
 }
 .help.ok { margin-top: 18px; color: #4f7a3a; font-weight: 500; }
+.code { display: flex; gap: 22px; align-items: center; }
+.code .qr { width: 150px; height: 150px; border-radius: 12px; border: 1px solid var(--rule); padding: 6px; background: #fff; flex: none; }
+.code p { line-height: 1.5; }

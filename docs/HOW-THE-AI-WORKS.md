@@ -50,3 +50,8 @@ The chat is on a screen at a public stand, so the coaches never bring up the saf
 ## Changing how the coaches talk
 
 Edit `knowledge/coach-rules.md` (tone, names, scope) or `knowledge/coach-knowledge.md` (facts). No code change needed. Restart the server. Then run `npm run ai:check -- student chat` to see the effect.
+
+## Group chat (updated 7 Dec)
+- One chat, three avatars (Max 💪, Lena 🌙, Sam 🥗). For every question Claude picks **one** coach, the one whose topic it is, and writes one or two short sentences. The rules file has example replies so the tone stays the same.
+- Chat messages may end with one small emoji. More than one is cut by code. The printed plan never has emojis.
+- Offline mode: if the AI is off or does not answer, `offlineReply()` in `server/ai.ts` picks the coach by keywords and answers from the plan (for example the caffeine cut-off time). Crisis and pain messages always get the fixed safe reply.

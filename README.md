@@ -54,6 +54,9 @@ npm run pdf:personas              # PDFs for all personas into out/
 npx tsx scripts/render-personas.ts --ai   # same, with Claude texts
 npm run ai:check -- student chat  # Claude texts + chat guardrail tests
 npx tsx scripts/e2e-ui.ts         # clicks through the whole app in Chrome (server must run)
+TRACKER=none npx tsx scripts/e2e-ui.ts   # same, visitor without a tracker
+npx tsx scripts/e2e-apple.ts      # screenshot of the Apple Health code step (Junction mocked)
+npx tsx scripts/load-test.ts      # 20 visitors at the same time (N=… to change)
 curl -X POST localhost:8787/api/admin/wipe   # delete all sessions (also deletes Junction users)
 ```
 
