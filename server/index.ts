@@ -237,18 +237,32 @@ app.get('/api/junction/done', async (req, reply) => {
 });
 
 // ---------- admin ----------
-app.post('/api/admin/wipe', async () => {
+// ---------- staff (PIN protected; set STAFF_PIN in .env) ----------
+const STAFF_PIN = process.env.STAFF_PIN || '2580';
+const pinOk = (req: { headers: Record<string, unknown>; query: unknown }) =>
+  String(req.headers['x-staff-pin'] ?? (req.query as { pin?: string })?.pin ?? '') === STAFF_PIN;
+
+app.post<{ Querystring: { all?: string } }>('/api/admin/wipe', async (req, reply) => {
+  if (!pinOk(req)) return reply.code(403).send({ error: 'wrong PIN' });
   const users = db.prepare('SELECT junction_user FROM sessions WHERE junction_user IS NOT NULL').all() as { junction_user: string }[];
   await Promise.allSettled(users.map((u) => junction.deleteUser(u.junction_user)));
   db.exec('DELETE FROM sessions;');
-  return { ok: true, deletedJunctionUsers: users.length };
+  if (req.query.all === '1') db.exec('DELETE FROM stats; DELETE FROM contacts;');
+  return { ok: true, deletedJunctionUsers: users.length, clearedStats: req.query.all === '1' };
 });
-
-app.get('/api/staff', async () => {
+app.get('/api/staff', async (req, reply) => {
+  if (!pinOk(req)) return reply.code(403).send({ error: 'wrong PIN' });
   const counts = db.prepare('SELECT COUNT(*) AS total, SUM(finished_at IS NOT NULL) AS finished FROM sessions').get();
   const stats = db.prepare('SELECT COUNT(*) AS plans, AVG(minutes) AS avgMinutes FROM stats').get();
-  return { counts, stats, ai: AI_ENABLED, junction: junction.JUNCTION_ENABLED };
+  const contacts = db.prepare('SELECT COUNT(*) AS n FROM contacts').get();
+  const recent = (db.prepare('SELECT pass, created_at, finished_at, answers, plan FROM sessions ORDER BY updated_at DESC LIMIT 30').all() as any[]).map((r) => {
+    const a = JSON.parse(r.answers || '{}');
+    const plan = r.plan ? JSON.parse(r.plan) : null;
+    return { pass: r.pass, name: a.C3 ?? null, tracker: a.C9 ?? null, started: r.created_at, finished: r.finished_at, ai: plan?.ai?.used ?? null };
+  });
+  return { counts, stats, contacts, recent, ai: AI_ENABLED, junction: junction.JUNCTION_ENABLED };
 });
+app.get('/staff', async (_req, reply) => reply.type('text/html').send(STAFF_HTML));
 
 // ---------- web app (production build) ----------
 const dist = join(process.cwd(), 'dist');
@@ -256,6 +270,30 @@ if (existsSync(dist)) {
   app.register(fastifyStatic, { root: dist });
   app.setNotFoundHandler((req, reply) => (req.url.startsWith('/api') ? reply.code(404).send({ error: 'not found' }) : reply.sendFile('index.html')));
 }
+
+const STAFF_HTML = `<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Nuvo staff</title>
+<style>body{font-family:Inter,system-ui,sans-serif;background:#FBF8F4;color:#3B2A20;margin:0;padding:32px;max-width:1000px}h1{font-size:28px}
+.row{display:flex;gap:12px;flex-wrap:wrap;margin:16px 0}.k{background:#fff;border:1px solid #E4D8C9;border-radius:14px;padding:14px 18px;min-width:150px}.k b{display:block;font-size:26px}
+table{width:100%;border-collapse:collapse;background:#fff;border-radius:14px;overflow:hidden}td,th{padding:10px 12px;border-bottom:1px solid #F1EBE3;text-align:left;font-size:15px}
+button,a.b{font:inherit;padding:8px 14px;border-radius:10px;border:1px solid #E4D8C9;background:#fff;cursor:pointer;color:#3B2A20;text-decoration:none}button.danger{border-color:#C0563B;color:#C0563B}
+input{font:inherit;padding:10px;border-radius:10px;border:1px solid #E4D8C9}.muted{color:#85705F}</style></head><body>
+<h1>Nuvo staff</h1><div id="login"><input id="pin" type="password" inputmode="numeric" placeholder="Staff PIN"> <button onclick="go()">Open</button> <span id="err" class="muted"></span></div>
+<div id="app" hidden><div class="row" id="kpis"></div><div class="row"><button onclick="load()">Refresh</button>
+<button class="danger" onclick="wipe(false)">Delete all visitor sessions</button><button class="danger" onclick="wipe(true)">Delete sessions, stats and sign-ups</button></div>
+<table><thead><tr><th>Pass</th><th>Name</th><th>Tracker</th><th>Status</th><th>AI texts</th><th></th></tr></thead><tbody id="rows"></tbody></table>
+<p class="muted">Press the first button at the end of each expo day: the printed plan promises that answers are deleted then. Waitlist sign-ups are kept until you press the second button.</p></div>
+<script>
+let PIN=sessionStorage.getItem('pin')||'';
+const h=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+async function api(u,o={}){const r=await fetch(u,{...o,headers:{'x-staff-pin':PIN}});if(r.status===403)throw new Error('Wrong PIN');return r.json()}
+async function go(){PIN=document.getElementById('pin').value;try{await load();sessionStorage.setItem('pin',PIN)}catch(e){document.getElementById('err').textContent=e.message}}
+async function load(){const d=await api('/api/staff');document.getElementById('login').hidden=true;document.getElementById('app').hidden=false;
+document.getElementById('kpis').innerHTML=[['Visitors',d.counts.total],['Plans',d.counts.finished||0],['Sign-ups',d.contacts.n],['AI',d.ai?'on':'off'],['Wearables',d.junction?'on':'off']].map(([k,v])=>'<div class="k">'+k+'<b>'+h(v)+'</b></div>').join('');
+document.getElementById('rows').innerHTML=d.recent.map(r=>'<tr><td>'+h(r.pass)+'</td><td>'+h(r.name||'')+'</td><td>'+h(r.tracker||'')+'</td><td>'+(r.finished?'Plan ready':'In progress')+'</td><td>'+(r.ai===null?'':r.ai?'yes':'rules only')+'</td><td>'+(r.finished?'<a class="b" target="_blank" href="/api/session/'+encodeURIComponent(r.pass)+'/plan.pdf">PDF</a> <button onclick="pr(\\''+h(r.pass)+'\\')">Print</button>':'')+'</td></tr>').join('')}
+async function pr(p){const r=await fetch('/api/session/'+encodeURIComponent(p)+'/print',{method:'POST'});alert(r.ok?'Sent to printer':'Printer did not answer')}
+async function wipe(all){if(!confirm(all?'Delete ALL sessions, stats and waitlist sign-ups? This cannot be undone.':'Delete all visitor sessions? This cannot be undone.'))return;const d=await api('/api/admin/wipe'+(all?'?all=1':''),{method:'POST'});alert('Done');load()}
+if(PIN)load().catch(()=>{document.getElementById('login').hidden=false});
+</script></body></html>`;
 
 app.listen({ port: PORT, host: HOST }).then(() => {
   console.log(`Nuvo server on http://localhost:${PORT}  (AI ${AI_ENABLED ? 'on' : 'off'}, Junction ${junction.JUNCTION_ENABLED ? 'on' : 'off'})`);

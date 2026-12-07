@@ -24,7 +24,6 @@ Checked in Junction's docs (Dec 2026): Apple Health works **without our own iOS 
 
 ## 5. Not built yet (on purpose, ask if needed)
 - Sending the plan by email (S2 is stored, nothing is sent).
-- Staff screen UI (the data is at `/api/staff`).
 - Station mode (three devices) is click-tested end to end.
 
 ## 6. Licences of the questionnaires (for later, not for the expo)
@@ -40,3 +39,6 @@ That path is fully supported and tested. Without a tracker the plan uses the bed
 - Plan: the rules build it in under a second. The AI texts have a 20 s limit, then the rule texts are used.
 - Chat: if the AI fails, the right coach answers from the plan with a fixed reply (coffee time, stress tool, protein, first session, pain and crisis lines).
 - Tested: 20 visitors at the same time (about 22 s in total, all with AI texts and PDF), and a full run with `AI_ENABLED=false`.
+
+## 10. Staff page
+`/staff` with a PIN (`STAFF_PIN` in `.env`, default 2580: change it). Shows visitors and plans, reprints a plan, and deletes the day's sessions. Press "Delete all visitor sessions" at the end of each expo day, because the printed plan promises it. The delete button was open to anyone on the Wi-Fi before; it now needs the PIN too.

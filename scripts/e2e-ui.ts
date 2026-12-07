@@ -4,7 +4,7 @@ import { mkdirSync } from 'node:fs';
 const URL = process.env.APP_URL || 'http://localhost:8787/';
 mkdirSync('out/ui', { recursive: true });
 const browser = await chromium.launch({ executablePath: process.env.CHROME_PATH || '/usr/bin/google-chrome' });
-const page = await browser.newPage({ viewport: { width: 1180, height: 820 } });
+const page = await browser.newPage({ viewport: { width: Number(process.env.W || 1180), height: Number(process.env.H || 820) }, deviceScaleFactor: Number(process.env.DPR || 1) });
 const errors: string[] = [];
 page.on('pageerror', (e) => errors.push(e.message));
 page.on('console', (m) => { if (m.type() === 'error') errors.push(m.text()); });
@@ -50,6 +50,12 @@ await page.waitForTimeout(1500);
 await page.screenshot({ path: 'out/ui/99-typing.png' });
 await page.waitForTimeout(9000);
 await page.screenshot({ path: 'out/ui/99-result-chat.png' });
+if (process.env.CHAT2) {
+  await page.fill('.composer input', process.env.CHAT2);
+  await page.click('.composer button');
+  await page.waitForTimeout(9000);
+  await page.screenshot({ path: 'out/ui/99-result-chat2.png' });
+}
 console.log('screens:', seen.length, seen.join(' | '));
 console.log('errors:', errors);
 await browser.close();

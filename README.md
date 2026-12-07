@@ -43,6 +43,7 @@ npm start                   # builds the app and starts http://localhost:8787
 | `ANTHROPIC_MODEL` | default `claude-sonnet-5-5` |
 | `AI_ENABLED` | `false` switches all AI off (rules only) |
 | `PRINTER` | CUPS printer name; empty = default printer |
+| `STAFF_PIN` | PIN for the staff page at `/staff` (default 2580, change it) |
 | `WAITLIST_URL` | URL for the waitlist QR code on the plan |
 | `CHROME_PATH` | only if Chrome is not in the usual place |
 
