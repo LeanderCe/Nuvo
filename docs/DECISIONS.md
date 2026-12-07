@@ -2,6 +2,15 @@
 
 Newest first. Add a line here whenever you change how something works and why.
 
+## 7 Dec 2026 (late night, David's feedback)
+
+- **Lead capture first.** New screen L1 right after age on iPad 1: email is required (the plan is sent there), plus three Yes/No questions that are never pre-set: beta tester, waitlist, more questions later. Under 16 are not asked. Visitors without consent are asked too and get the sample plan by email.
+- **Saved at once.** The email and the three answers go into `contacts` as soon as they are typed, so a visitor who leaves early is still captured. Staff page: "Download sign-ups (CSV)". The daily wipe deletes emails of people who said No to all three (they only wanted the plan); opt-ins stay until the full wipe.
+- **Incentive text** is `"incentive"` on L1 in `content/questions.json`. Empty for now: the team picks the offer (ideas: 1 free month at launch, early access for the first 100, a small reward at the booth, a raffle). Only write what the team will really give.
+- **The end screen "Stay in touch" is gone.** Finish goes straight to "Enjoy your plan".
+- **Plan is emailed automatically** when it is built. **Auto-print** is a switch on the staff page, off by default, so nothing prints on the label printer by mistake.
+- **More visual questions.** Diet and foods to avoid are picture tiles (emoji now; add `"image"` to an option to show a photo or icon instead, for Joshua). Training days, session length, meals a day, cooking time and time outside are sliders (`"ui": "slider"`); the saved values are the same as before, so the rules did not change. Small motion: tiles and chips pop, questions slide in, a progress bar per area. All motion is off when the iPad has Reduce Motion on.
+
 ## 7 Dec 2026 (night, after the team feedback call)
 
 - **Three iPads with a code.** iPad 1 creates a 3-digit code and shows it big (no printed card). iPad 2 and 3 only continue existing codes. iPad 3 builds one plan and holds the chat. Each finished iPad marks its part in `_done`. If a part is missing, the next iPad says so and offers to ask those questions there. Fallback agreed by the team: one iPad per visitor if the split does not work.

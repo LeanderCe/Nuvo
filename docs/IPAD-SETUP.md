@@ -44,3 +44,10 @@ The laptop is the server. The iPads only open the app in Safari. Printing, the A
 4. Try a wrong code on iPad 2. Then try going from iPad 1 straight to iPad 3.
 5. Two or three people at once: does it feel better than one iPad, or do people wait? If it feels worse, use one iPad per visitor (the address without `?station`). Nothing else changes.
 6. On the laptop, without iPads: `npx tsx scripts/e2e-stations.ts` runs the same test in three browser windows.
+
+## Leads, email and printing
+
+- Every visitor (16+) types their email on iPad 1 and answers beta, waitlist and "more questions later".
+- The plan is emailed automatically when it is ready (needs Gmail in `.env`, check with `npm run doctor`).
+- **Auto-print**: staff page, button "Auto-print". Switch it on only after the A4 printer is the default printer (or set `PRINTER=` in `.env`).
+- **Export**: staff page, "Download sign-ups (CSV)". Do this at the end of every day, before you press the delete button.

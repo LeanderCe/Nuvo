@@ -29,7 +29,21 @@ db.exec(`CREATE TABLE IF NOT EXISTS sessions (
 CREATE TABLE IF NOT EXISTS stats (id INTEGER PRIMARY KEY AUTOINCREMENT, goals TEXT, tracker TEXT, price TEXT, flags INTEGER, minutes REAL, at INTEGER);
 CREATE TABLE IF NOT EXISTS contacts (id INTEGER PRIMARY KEY AUTOINCREMENT, email TEXT, waitlist INTEGER, beta INTEGER, phone TEXT, tracker TEXT, research INTEGER, at INTEGER);
 CREATE TABLE IF NOT EXISTS feedback (id INTEGER PRIMARY KEY AUTOINCREMENT, recommend INTEGER, price TEXT, at INTEGER);
-CREATE TABLE IF NOT EXISTS mails (id INTEGER PRIMARY KEY AUTOINCREMENT, pass TEXT, email TEXT, status TEXT, error TEXT, at INTEGER);`);
+CREATE TABLE IF NOT EXISTS mails (id INTEGER PRIMARY KEY AUTOINCREMENT, pass TEXT, email TEXT, status TEXT, error TEXT, at INTEGER);
+CREATE TABLE IF NOT EXISTS settings (key TEXT PRIMARY KEY, value TEXT);`);
+try { db.exec('ALTER TABLE contacts ADD COLUMN pass TEXT'); } catch { /* column exists */ }
+try { db.exec('ALTER TABLE contacts ADD COLUMN name TEXT'); } catch { /* column exists */ }
+const setting = (k: string) => (db.prepare('SELECT value FROM settings WHERE key = ?').get(k) as { value: string } | undefined)?.value;
+const setSetting = (k: string, v: string) => db.prepare('INSERT INTO settings (key, value) VALUES (?, ?) ON CONFLICT(key) DO UPDATE SET value = excluded.value').run(k, v);
+
+/** Lead capture: keep one row per visitor, updated whenever their email or ticks change (also if they leave early). */
+function saveContact(pass: string, a: Answers) {
+  if (!isEmail(a.S1)) return;
+  db.prepare('DELETE FROM contacts WHERE pass = ?').run(pass);
+  db.prepare('INSERT INTO contacts (pass, name, email, waitlist, beta, phone, tracker, research, at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)').run(
+    pass, a.C3 ?? null, a.S1.trim(), a.S3 ? 1 : 0, a.S4 ? 1 : 0, null, a.C9 ?? null, a.S5 ? 1 : 0, Date.now(),
+  );
+}
 
 interface Row { pass: string; answers: string; plan: string | null; chat: string; junction_user: string | null; created_at: number; updated_at: number; finished_at: number | null }
 const getRow = (pass: string) => db.prepare('SELECT * FROM sessions WHERE pass = ?').get(pass) as Row | undefined;
@@ -73,6 +87,7 @@ app.put<{ Params: { pass: string }; Body: Partial<Answers> }>('/api/session/:pas
   if (!r) return reply.code(404).send({ error: 'not found' });
   const merged = { ...JSON.parse(r.answers), ...(req.body ?? {}) };
   save(r.pass, { answers: merged });
+  saveContact(r.pass, merged);
   return { ok: true };
 });
 
@@ -107,7 +122,16 @@ app.post<{ Params: { pass: string } }>('/api/session/:pass/finish', async (req, 
     Object.values(plan.flags).filter((x) => x === true || (Array.isArray(x) && x.length)).length,
     (Date.now() - r.created_at) / 60000, Date.now(),
   );
-  return { plan, chat, sample };
+  // plan ready: email it to the address from the start, and print it if staff switched auto-print on
+  let mailed = false;
+  if (MAIL_ENABLED && isEmail(a.S1) && !db.prepare('SELECT 1 FROM mails WHERE pass = ?').get(r.pass)) {
+    const id = db.prepare('INSERT INTO mails (pass, email, status, at) VALUES (?, ?, ?, ?)').run(r.pass, a.S1.trim(), 'sending', Date.now()).lastInsertRowid;
+    void mailPlan(Number(id));
+    mailed = true;
+  }
+  const autoPrint = setting('autoPrint') === '1';
+  if (autoPrint) void printPlan(r.pass).catch((e) => req.log.warn(`auto-print failed: ${(e as Error).message}`));
+  return { plan, chat, sample, mailed: mailed ? a.S1!.trim() : null, printing: autoPrint };
 });
 
 // "Before you go" (after the plan): anonymous feedback + optional sign-up
@@ -120,12 +144,7 @@ app.post<{ Params: { pass: string }; Body: Partial<Answers> }>('/api/session/:pa
   save(r.pass, { answers: a });
   const recommend = typeof a.S7 === 'number' && a.S7 >= 0 && a.S7 <= 10 ? Math.round(a.S7) : null;
   if (recommend !== null || a.S6) db.prepare('INSERT INTO feedback (recommend, price, at) VALUES (?, ?, ?)').run(recommend, a.S6 ?? null, Date.now());
-  const email = typeof a.S1 === 'string' && /.+@.+\..+/.test(a.S1.trim()) ? a.S1.trim().slice(0, 200) : null;
-  if (email && (a.S3 || a.S4 || a.S5)) {
-    db.prepare('INSERT INTO contacts (email, waitlist, beta, phone, tracker, research, at) VALUES (?, ?, ?, ?, ?, ?, ?)').run(
-      email, a.S3 ? 1 : 0, a.S4 ? 1 : 0, a.S4 ? a.S4phone ?? null : null, a.S4 ? a.C9 ?? null : null, a.S5 ? 1 : 0, Date.now(),
-    );
-  }
+  saveContact(r.pass, a);
   // "Email me my plan": sent in the background; staff page shows failures and can retry
   const sample = a.C2 === 'decline' || a.C4 === 'under16';
   if (a.S2 && isEmail(a.S1) && MAIL_ENABLED && !sample && r.plan) {
@@ -174,14 +193,19 @@ app.get<{ Params: { pass: string } }>('/api/session/:pass/plan.pdf', async (req,
 });
 
 /** Silent print through CUPS (macOS/Linux). Printer name from PRINTER env, else the default printer. */
-app.post<{ Params: { pass: string } }>('/api/session/:pass/print', async (req, reply) => {
-  const { pdf } = await pdfFor(req.params.pass);
-  const file = join(DATA, 'pdf', `plan-${req.params.pass}.pdf`);
+async function printPlan(pass: string): Promise<string> {
+  const { pdf } = await pdfFor(pass);
+  const file = join(DATA, 'pdf', `plan-${pass}.pdf`);
   writeFileSync(file, pdf);
   const args = [...(process.env.PRINTER ? ['-d', process.env.PRINTER] : []), '-o', 'sides=two-sided-long-edge', '-o', 'media=A4', file];
-  return new Promise((resolve) =>
-    execFile('lp', args, (err, stdout) => resolve(err ? reply.code(500).send({ ok: false, error: err.message }) : { ok: true, job: stdout.trim() })),
-  );
+  return new Promise((resolve, reject) => execFile('lp', args, (err, stdout) => (err ? reject(err) : resolve(stdout.trim()))));
+}
+app.post<{ Params: { pass: string } }>('/api/session/:pass/print', async (req, reply) => {
+  try {
+    return { ok: true, job: await printPlan(req.params.pass) };
+  } catch (e) {
+    return reply.code(500).send({ ok: false, error: (e as Error).message });
+  }
 });
 
 app.get('/api/sample.pdf', async (_req, reply) => {
@@ -288,6 +312,8 @@ app.post<{ Querystring: { all?: string } }>('/api/admin/wipe', async (req, reply
   await Promise.allSettled(users.map((u) => junction.deleteUser(u.junction_user)));
   db.exec('DELETE FROM sessions;');
   db.exec("DELETE FROM mails WHERE status != 'failed';");
+  // emails only given to receive the plan go too; people who ticked beta, waitlist or more questions stay
+  db.exec('DELETE FROM contacts WHERE beta = 0 AND waitlist = 0 AND research = 0;');
   if (req.query.all === '1') db.exec('DELETE FROM stats; DELETE FROM contacts; DELETE FROM feedback; DELETE FROM mails;');
   return { ok: true, deletedJunctionUsers: users.length, clearedStats: req.query.all === '1' };
 });
@@ -304,7 +330,20 @@ app.get('/api/staff', async (req, reply) => {
   });
   const mails = db.prepare("SELECT SUM(status = 'sent') AS sent, SUM(status = 'failed') AS failed, SUM(status = 'sending') AS sending FROM mails").get();
   const failedMails = db.prepare("SELECT id, pass, email, error FROM mails WHERE status = 'failed' ORDER BY at DESC LIMIT 20").all();
-  return { counts, stats, contacts, feedback, recent, mails, failedMails, ai: AI_ENABLED, junction: junction.JUNCTION_ENABLED, mail: MAIL_ENABLED };
+  return { counts, stats, contacts, feedback, recent, mails, failedMails, ai: AI_ENABLED, junction: junction.JUNCTION_ENABLED, mail: MAIL_ENABLED, autoPrint: setting('autoPrint') === '1' };
+});
+app.post<{ Body: { on?: boolean } }>('/api/admin/autoprint', async (req, reply) => {
+  if (!pinOk(req)) return reply.code(403).send({ error: 'wrong PIN' });
+  setSetting('autoPrint', req.body?.on ? '1' : '0');
+  return { ok: true, autoPrint: req.body?.on === true };
+});
+app.get('/api/admin/contacts.csv', async (req, reply) => {
+  if (!pinOk(req)) return reply.code(403).send('wrong PIN');
+  const rows = db.prepare('SELECT at, pass, name, email, beta, waitlist, research AS more_questions, tracker FROM contacts ORDER BY at').all() as Record<string, unknown>[];
+  const cols = ['date', 'code', 'name', 'email', 'beta', 'waitlist', 'more_questions', 'tracker'];
+  const cell = (v: unknown) => `"${String(v ?? '').replace(/"/g, '""')}"`;
+  const lines = rows.map((r) => [new Date(Number(r.at)).toISOString().slice(0, 16).replace('T', ' '), r.pass, r.name, r.email, r.beta ? 'yes' : 'no', r.waitlist ? 'yes' : 'no', r.more_questions ? 'yes' : 'no', r.tracker].map(cell).join(','));
+  reply.type('text/csv; charset=utf-8').header('Content-Disposition', 'attachment; filename="nuvo-contacts.csv"').send('\ufeff' + [cols.join(','), ...lines].join('\n'));
 });
 app.post('/api/admin/mail/retry', async (req, reply) => {
   if (!pinOk(req)) return reply.code(403).send({ error: 'wrong PIN' });
@@ -329,19 +368,23 @@ button,a.b{font:inherit;padding:8px 14px;border-radius:10px;border:1px solid #E4
 input{font:inherit;padding:10px;border-radius:10px;border:1px solid #E4D8C9}.muted{color:#85705F}</style></head><body>
 <h1>Nuvo staff</h1><div id="login"><input id="pin" type="password" inputmode="numeric" placeholder="Staff PIN"> <button onclick="go()">Open</button> <span id="err" class="muted"></span></div>
 <div id="app" hidden><div class="row" id="kpis"></div><div class="row"><button onclick="load()">Refresh</button>
+<button id="ap" onclick="autoprint()">Auto-print: …</button><a class="b" id="csv" href="#">Download sign-ups (CSV)</a>
 <button class="danger" onclick="wipe(false)">Delete all visitor sessions</button><button class="danger" onclick="wipe(true)">Delete sessions, stats, feedback and sign-ups</button></div>
 <div id="mailfail"></div><table><thead><tr><th>Pass</th><th>Name</th><th>Tracker</th><th>Status</th><th>AI texts</th><th></th></tr></thead><tbody id="rows"></tbody></table>
-<p class="muted">Press the first button at the end of each expo day: the printed plan promises that answers are deleted then. Waitlist sign-ups are kept until you press the second button.</p></div>
+<p class="muted">Press the first button at the end of each expo day: the printed plan promises that answers are deleted then. Emails of people who ticked beta, waitlist or more questions are kept until you press the second button. Download them as CSV first.</p></div>
 <script>
 let PIN=sessionStorage.getItem('pin')||'';
 const h=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 async function api(u,o={}){const r=await fetch(u,{...o,headers:{'x-staff-pin':PIN}});if(r.status===403)throw new Error('Wrong PIN');return r.json()}
 async function go(){PIN=document.getElementById('pin').value;try{await load();sessionStorage.setItem('pin',PIN)}catch(e){document.getElementById('err').textContent=e.message}}
 async function load(){const d=await api('/api/staff');document.getElementById('login').hidden=true;document.getElementById('app').hidden=false;
-document.getElementById('kpis').innerHTML=[['Visitors',d.counts.total],['Plans',d.counts.finished||0],['Sign-ups',d.contacts.n],['AI',d.ai?'on':'off'],['Wearables',d.junction?'on':'off'],['Emails sent',d.mail?(d.mails.sent||0):'off'],['Emails failed',d.mails.failed||0]].map(([k,v])=>'<div class="k">'+k+'<b>'+h(v)+'</b></div>').join('');
+document.getElementById('kpis').innerHTML=[['Visitors',d.counts.total],['Plans',d.counts.finished||0],['Emails collected',d.contacts.n],['AI',d.ai?'on':'off'],['Wearables',d.junction?'on':'off'],['Emails sent',d.mail?(d.mails.sent||0):'off'],['Emails failed',d.mails.failed||0]].map(([k,v])=>'<div class="k">'+k+'<b>'+h(v)+'</b></div>').join('');
+AP=d.autoPrint;document.getElementById('ap').textContent='Auto-print: '+(AP?'ON':'off');document.getElementById('csv').href='/api/admin/contacts.csv?pin='+encodeURIComponent(PIN);
 document.getElementById('mailfail').innerHTML=d.failedMails.length?'<p><b>Emails that failed</b> (check the internet, then retry): '+d.failedMails.map(m=>h(m.email)+' ('+h(m.pass)+')').join(', ')+' <button onclick="retry()">Retry</button></p>':'';
 document.getElementById('rows').innerHTML=d.recent.map(r=>'<tr><td>'+h(r.pass)+'</td><td>'+h(r.name||'')+'</td><td>'+h(r.tracker||'')+'</td><td>'+(r.finished?'Plan ready':'In progress')+'</td><td>'+(r.ai===null?'':r.ai?'yes':'rules only')+'</td><td>'+(r.finished?'<a class="b" target="_blank" href="/api/session/'+encodeURIComponent(r.pass)+'/plan.pdf">PDF</a> <button onclick="pr(\\''+h(r.pass)+'\\')">Print</button>':'')+'</td></tr>').join('')}
 async function pr(p){const r=await fetch('/api/session/'+encodeURIComponent(p)+'/print',{method:'POST'});alert(r.ok?'Sent to printer':'Printer did not answer')}
+let AP=false;
+async function autoprint(){if(!AP&&!confirm('Print every finished plan automatically on the default printer (A4, double-sided)? Check that the right printer is the default.'))return;await fetch('/api/admin/autoprint',{method:'POST',headers:{'x-staff-pin':PIN,'content-type':'application/json'},body:JSON.stringify({on:!AP})});load()}
 async function retry(){const d=await api('/api/admin/mail/retry',{method:'POST'});alert('Retried '+d.retried);load()}
 async function wipe(all){if(!confirm(all?'Delete ALL sessions, stats and waitlist sign-ups? This cannot be undone.':'Delete all visitor sessions? This cannot be undone.'))return;const d=await api('/api/admin/wipe'+(all?'?all=1':''),{method:'POST'});alert('Done');load()}
 if(PIN)load().catch(()=>{document.getElementById('login').hidden=false});

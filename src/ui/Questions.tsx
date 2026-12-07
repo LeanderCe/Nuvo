@@ -1,6 +1,7 @@
 import type { Answers } from '../types';
 
-export interface Opt { value: string | number; label: string }
+/** emoji now; Joshua can add "image": "/img/foods/eggs.png" later and it is shown instead */
+export interface Opt { value: string | number; label: string; emoji?: string; image?: string }
 export interface Q {
   id: string;
   station: string;
@@ -17,6 +18,8 @@ export interface Q {
   fields?: { key: string; label: string; default: string }[];
   max?: number;
   min?: number;
+  /** "slider": show a single choice or a number as a touch slider */
+  ui?: 'slider';
   showIf?: string;
   /** core = builds the PDF or a safety rule (no skip); detail = fine-tunes one line; unused = not in the PDF */
   plan?: 'core' | 'detail' | 'unused';
@@ -24,12 +27,51 @@ export interface Q {
   skipLabel?: string;
   withText?: string;
   avoidTitle?: string;
+  incentive?: string;
   avoidOptions?: Opt[];
   painTitle?: string;
   painOptions?: Opt[];
 }
 
 type Upd = (p: Partial<Answers>) => void;
+
+/** Big picture tiles. "avoid" tiles get a cross when picked (foods you won't eat). */
+function Tiles({ options, value, onChange, multi, avoid }: { options: Opt[]; value: unknown; onChange: (v: any) => void; multi?: boolean; avoid?: boolean }) {
+  const arr: unknown[] = Array.isArray(value) ? value : [];
+  return (
+    <div className={`tiles ${avoid ? 'avoid' : ''}`}>
+      {options.map((o) => {
+        const on = multi ? arr.includes(o.value) : value === o.value;
+        return (
+          <button key={String(o.value)} className={`tile ${on ? 'on' : ''}`} aria-pressed={on}
+            onClick={() => (multi ? onChange(on ? arr.filter((x) => x !== o.value) : [...arr, o.value]) : onChange(o.value))}>
+            {o.image ? <img src={o.image} alt="" /> : <span className="tile-emoji" aria-hidden="true">{o.emoji}</span>}
+            <span className="tile-label">{o.label}</span>
+            {on && avoid && <span className="tile-x" aria-hidden="true">✕</span>}
+          </button>
+        );
+      })}
+    </div>
+  );
+}
+
+/** Touch slider over ordered steps; nothing counts until the visitor moves or taps it. */
+function StepSlider({ steps, value, onChange }: { steps: Opt[]; value: unknown; onChange: (v: any) => void }) {
+  const i = steps.findIndex((s) => s.value === value);
+  const shown = i >= 0 ? i : Math.floor((steps.length - 1) / 2);
+  return (
+    <div className={`stepslider ${i < 0 ? 'untouched' : ''}`}>
+      <div className="stepslider-val" key={String(value)}>{i >= 0 ? steps[i].label : 'Slide or tap'}</div>
+      <input type="range" min={0} max={steps.length - 1} step={1} value={shown} aria-label="Your answer"
+        onChange={(e) => onChange(steps[Number(e.target.value)].value)} onPointerUp={(e) => onChange(steps[Number((e.target as HTMLInputElement).value)].value)} />
+      <div className="stepslider-ticks">
+        {steps.map((s, k) => (
+          <button key={String(s.value)} className={k === i ? 'on' : ''} onClick={() => onChange(s.value)}>{s.label}</button>
+        ))}
+      </div>
+    </div>
+  );
+}
 
 function Chips({ options, value, onChange, multi, max }: { options: Opt[]; value: unknown; onChange: (v: any) => void; multi?: boolean; max?: number }) {
   const arr: unknown[] = Array.isArray(value) ? value : [];
@@ -121,6 +163,13 @@ export function QuestionView({ q, a, update, onAuto }: { q: Q; a: Answers; updat
     }
 
     case 'single':
+      if (q.ui === 'slider')
+        return (
+          <div>
+            {head}
+            <StepSlider steps={q.options!} value={v} onChange={(x) => update({ [q.id]: x } as any)} />
+          </div>
+        );
       return (
         <div>
           {head}
@@ -139,10 +188,10 @@ export function QuestionView({ q, a, update, onAuto }: { q: Q; a: Answers; updat
       return (
         <div>
           {head}
-          <Chips options={q.options!} value={v} onChange={(x) => update({ N4: x } as any)} />
+          <Tiles options={q.options!} value={v} onChange={(x) => update({ N4: x } as any)} />
           <h2 className="subq">{q.avoidTitle}</h2>
-          <p className="help">Optional. Tap all that apply.</p>
-          <Chips multi options={q.avoidOptions!} value={a.N8} onChange={(x) => update({ N8: x } as any)} />
+          <p className="help">Optional. Tap everything you won't eat.</p>
+          <Tiles multi avoid options={q.avoidOptions!} value={a.N8} onChange={(x) => update({ N8: x } as any)} />
           {q.withText && (
             <>
               <p className="help" style={{ marginTop: 20 }}>{q.withText}</p>
@@ -186,6 +235,15 @@ export function QuestionView({ q, a, update, onAuto }: { q: Q; a: Answers; updat
       );
 
     case 'circles':
+      if (q.ui === 'slider') {
+        const steps = Array.from({ length: (q.max ?? 7) - (q.min ?? 0) + 1 }, (_, k) => k + (q.min ?? 0)).map((n) => ({ value: n, label: `${n} ${n === 1 ? 'day' : 'days'}` }));
+        return (
+          <div>
+            {head}
+            <StepSlider steps={steps} value={v} onChange={(x) => update({ [q.id]: x } as any)} />
+          </div>
+        );
+      }
       return (
         <div>
           {head}

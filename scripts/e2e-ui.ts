@@ -24,7 +24,16 @@ for (let step = 0; step < 70; step++) {
   await page.screenshot({ path: `out/ui/${String(step + 1).padStart(2, '0')}.png` });
   // SKIP=3 skips every third question that has a Skip button
   if (process.env.SKIP && step % Number(process.env.SKIP) === 0 && (await page.locator('button.skip').count())) { await page.click('button.skip'); skipped++; continue; }
-  if (await page.locator('.yn').count()) for (const row of await page.locator('.yn').all()) await row.locator('button:has-text("No")').click();
+  if (await page.locator('input[aria-label="Your email"]').count()) {
+    await page.fill('input[aria-label="Your email"]', 'test@example.com');
+    for (const g of await page.locator('.optin-btns').all()) await g.locator('button').first().click();
+  }
+  else if (await page.locator('.stepslider').count()) await page.locator('.stepslider-ticks button').nth(1).click();
+  else if (await page.locator('.tiles').count()) {
+    await page.locator('.tiles').first().locator('.tile').nth(1).click();
+    if (await page.locator('.tiles.avoid').count()) await page.locator('.tiles.avoid .tile:has-text("Mushrooms")').click();
+  }
+  else if (await page.locator('.yn').count()) for (const row of await page.locator('.yn').all()) await row.locator('button:has-text("No")').click();
   else if (await page.locator('.slider input[type=range]').count()) for (const r of await page.locator('.slider input[type=range]').all()) await r.fill('4');
   else if (await page.locator('.scale').count()) for (const row of await page.locator('.scale').all()) await row.locator('button').nth(1).click();
   else if (await page.locator('.stepper').count()) await page.fill('.stepper input', '24');
@@ -70,14 +79,8 @@ if (process.env.RELOAD) {
   console.log('after reload, result still shown:', (await page.locator('.result').count()) > 0, '| chat messages:', await page.locator('.cmsg, .bubble.me').count());
 }
 if (process.env.GOODBYE !== '0' && (await page.locator('button:has-text("Finish")').count())) {
+  console.log('delivery line:', (await page.locator('.delivered').textContent().catch(() => '')) || 'none');
   await page.click('button:has-text("Finish")');
-  await page.waitForTimeout(400);
-  if (process.env.MAIL === '1' && (await page.locator('text=Email me my plan').count())) {
-    await page.fill('input[type=email]', 'test@example.com');
-    await page.click('text=Email me my plan');
-  }
-  await page.screenshot({ path: 'out/ui/99-goodbye.png', fullPage: true });
-  await page.click('button:has-text("Done")');
   await page.waitForTimeout(400);
   console.log('thanks screen:', (await page.locator('text=Enjoy your plan').count()) > 0);
 }

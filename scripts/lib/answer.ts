@@ -2,7 +2,16 @@
 import type { Page } from 'playwright-core';
 
 export async function answerScreen(page: Page, tracker: 'garmin' | 'none' = 'none') {
-  if (await page.locator('.yn').count()) for (const row of await page.locator('.yn').all()) await row.locator('button:has-text("No")').click();
+  if (await page.locator('input[aria-label="Your email"]').count()) {
+    await page.fill('input[aria-label="Your email"]', 'test@example.com');
+    for (const g of await page.locator('.optin-btns').all()) await g.locator('button').first().click();
+  }
+  else if (await page.locator('.stepslider').count()) await page.locator('.stepslider-ticks button').nth(1).click();
+  else if (await page.locator('.tiles').count()) {
+    await page.locator('.tiles').first().locator('.tile').nth(1).click();
+    if (await page.locator('.tiles.avoid').count()) await page.locator('.tiles.avoid .tile:has-text("Mushrooms")').click();
+  }
+  else if (await page.locator('.yn').count()) for (const row of await page.locator('.yn').all()) await row.locator('button:has-text("No")').click();
   else if (await page.locator('.slider input[type=range]').count()) for (const r of await page.locator('.slider input[type=range]').all()) { await r.fill('4'); }
   else if (await page.locator('.scale').count()) for (const row of await page.locator('.scale').all()) await row.locator('button').nth(1).click();
   else if (await page.locator('.stepper').count()) await page.fill('.stepper input', '24');
@@ -20,7 +29,6 @@ export async function answerScreen(page: Page, tracker: 'garmin' | 'none' = 'non
     const chips = page.locator('.chips').first().locator('button');
     await chips.nth(1 % (await chips.count())).click();
     if (await page.locator('text=Any pain or injury').count()) await page.click('button.chip:has-text("None")');
-    if (await page.locator('text=Anything you won').count()) await page.locator('.chips').nth(1).locator('button:has-text("Mushrooms")').click();
     await page.waitForTimeout(350);
   } else if (await page.locator('.circles').count()) await page.locator('.circle').nth(3).click();
   await page.waitForTimeout(250);

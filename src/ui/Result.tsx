@@ -21,12 +21,12 @@ function Avatar({ who, size = 32 }: { who: string; size?: number }) {
   return <span className="av" style={{ background: c.tint, width: size, height: size, fontSize: size * 0.5 }}>{c.emoji}</span>;
 }
 
-export function Result({ pass, plan, chat, sample, onDone }: { pass: string; plan: PlanData; chat: ChatMsg[]; sample: boolean; onDone: () => void }) {
+export function Result({ pass, plan, chat, sample, onDone, mailed, printing: autoPrinting }: { pass: string; plan: PlanData; chat: ChatMsg[]; sample: boolean; onDone: () => void; mailed?: string | null; printing?: boolean }) {
   const [msgs, setMsgs] = useState<ChatMsg[]>([]);
   const [typing, setTyping] = useState<string | null>(null);
   const [text, setText] = useState('');
   const [to, setTo] = useState<string | null>(null); // coach the visitor picked, or null = the right coach answers
-  const [printing, setPrinting] = useState<'idle' | 'sending' | 'sent' | 'failed'>('idle');
+  const [printing, setPrinting] = useState<'idle' | 'sending' | 'sent' | 'failed'>(autoPrinting ? 'sent' : 'idle');
   const end = useRef<HTMLDivElement>(null);
 
   // reveal welcome messages one by one, like a real group chat
@@ -84,7 +84,13 @@ export function Result({ pass, plan, chat, sample, onDone }: { pass: string; pla
         <div className="planbar">
           <div>
             <h1>{sample ? 'This is what a Nuvo plan looks like' : plan.person.name ? `${plan.person.name}, your plan is ready` : 'Your plan is ready'}</h1>
-            <p className="help">{printing === 'sent' ? 'Collect your plan at the printer.' : sample ? 'A sample made with invented answers. Your own plan needs your answers and your OK to use them.' : 'Two pages: training on the front, sleep, stress and food on the back.'}</p>
+            {(mailed || printing === 'sent') && (
+              <p className="delivered">
+                {printing === 'sent' && <span>🖨️ Printing now: collect it at the printer.</span>}
+                {mailed && <span>✉️ Sent to {mailed}</span>}
+              </p>
+            )}
+            <p className="help">{printing === 'sent' ? 'While it prints, ask Max, Sam or Lena anything.' : sample ? 'A sample made with invented answers. Your own plan needs your answers and your OK to use them.' : 'Two pages: training on the front, sleep, stress and food on the back.'}</p>
           </div>
           <div className="actions">
             <button className="btn primary" onClick={print} disabled={printing === 'sending'}>{printing === 'sending' ? 'Printing…' : printing === 'sent' ? 'Print again' : sample ? 'Print the sample' : 'Print my plan'}</button>

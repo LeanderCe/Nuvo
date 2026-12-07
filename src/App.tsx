@@ -5,7 +5,7 @@ import type { Answers, PlanData } from './types';
 import { api, type ChatMsg } from './api';
 import { QuestionView, type Q } from './ui/Questions';
 import { Wearable } from './ui/Wearable';
-import { Signup } from './ui/Signup';
+import { Signup, isEmail } from './ui/Signup';
 import { Result } from './ui/Result';
 
 const QUESTIONS = content.questions as unknown as Q[];
@@ -43,6 +43,7 @@ const IDLE_MS = 3 * 60 * 1000;
 function visible(q: Q, a: Answers): boolean {
   if (q.showIf === 'notMale') return a.C5 !== 'male';
   if (q.showIf === 'adultNotPregnant') return typeof a.C4 === 'number' && a.C4 >= 18 && a.C6 !== 'yes' && a.C6 !== 'na';
+  if (q.id === 'L1') return a.C4 !== 'under16'; // email for the plan: everyone 16+, also without consent (they get the sample)
   if (a.C2 === 'decline' || a.C4 === 'under16') return q.id === 'C1' || q.id === 'C2' || q.id === 'C4';
   return true;
 }
@@ -53,9 +54,9 @@ export function App() {
   const [pass, setPass] = useState<string | null>(null);
   const [answers, setAnswers] = useState<Answers>({});
   const [idx, setIdx] = useState(0);
-  const [phase, setPhase] = useState<'start' | 'code' | 'missing' | 'flow' | 'handover' | 'building' | 'result' | 'goodbye' | 'thanks'>('start');
+  const [phase, setPhase] = useState<'start' | 'code' | 'missing' | 'flow' | 'handover' | 'building' | 'result' | 'thanks'>('start');
   const [extra, setExtra] = useState<string[]>([]); // sections answered here because they were skipped on their own iPad
-  const [result, setResult] = useState<{ plan: PlanData; chat: ChatMsg[]; sample: boolean } | null>(null);
+  const [result, setResult] = useState<{ plan: PlanData; chat: ChatMsg[]; sample: boolean; mailed?: string | null; printing?: boolean } | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [health, setHealth] = useState<{ ai: boolean; junction: boolean; whoop?: boolean; mail?: boolean } | null>(null);
 
@@ -244,25 +245,7 @@ export function App() {
         </div>
       </Shell>
     );
-  if (phase === 'result' && result && pass) return <Result pass={pass} plan={result.plan} chat={result.chat} sample={result.sample} onDone={() => setPhase('goodbye')} />;
-  if (phase === 'goodbye' && pass)
-    return (
-      <Shell>
-        <header className="top">
-          <div className="brand-sm"><Logo /></div>
-          <div className="pass">Code {pass}</div>
-        </header>
-        <main className="qwrap">
-          <Signup a={answers} update={update} mail={!!health?.mail} />
-        </main>
-        <footer className="nav">
-          <button className="btn ghost" onClick={() => setPhase('result')}>Back to my plan</button>
-          <div className="grow" />
-          <button className="btn ghost" onClick={() => setPhase('thanks')}>Skip</button>
-          <button className="btn primary" onClick={() => { api.feedback(pass, answersRef.current).catch(() => {}); setPhase('thanks'); }}>Done</button>
-        </footer>
-      </Shell>
-    );
+  if (phase === 'result' && result && pass) return <Result pass={pass} plan={result.plan} chat={result.chat} sample={result.sample} onDone={() => setPhase('thanks')} mailed={result.mailed} printing={result.printing} />;
   if (phase === 'thanks')
     return (
       <Shell>
@@ -292,6 +275,7 @@ export function App() {
         </div>
         <div className="pass">Code {pass}</div>
       </header>
+      <div className="qprogress" aria-hidden="true"><i style={{ width: `${Math.round(((idx + 1) / flow.length) * 100)}%`, background: station.color }} /></div>
       {'coach' in station && station.coach && <div className="coach-tag" style={{ color: station.color }}>{station.coach as string}</div>}
       {REVIEW && q.plan && q.type !== 'info' && (
         <div className={`review-tag ${q.plan}`}>
@@ -302,9 +286,9 @@ export function App() {
         {q.type === 'wearable' ? (
           <Wearable q={q} pass={pass!} a={answers} update={update} junction={!!health?.junction} whoop={!!health?.whoop} />
         ) : q.type === 'signup' ? (
-          <Signup a={answers} update={update} mail={!!health?.mail} />
+          <Signup q={q} a={answers} update={update} />
         ) : (
-          <QuestionView q={q} a={answers} update={update} onAuto={next} />
+          <QuestionView key={q.id} q={q} a={answers} update={update} onAuto={next} />
         )}
       </main>
       <footer className="nav">
@@ -356,8 +340,9 @@ export function answered(q: Q, a: Answers): boolean {
   const v = (a as any)[q.id];
   switch (q.type) {
     case 'info':
-    case 'signup':
       return true;
+    case 'signup':
+      return isEmail(a.S1);
     case 'text':
       return !!q.optional || !!v;
     case 'multi':

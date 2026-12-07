@@ -1,35 +1,40 @@
 import type { Answers } from '../types';
+import type { Q } from './Questions';
+
+export const isEmail = (s: unknown): s is string => typeof s === 'string' && /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(s.trim());
 
 /**
- * "Stay in touch": shown after the visitor has their plan and taps Finish.
- * Everything here is optional. The email (S1) is only stored when a box is ticked.
+ * Lead capture, asked early on iPad 1 (question L1).
+ * The email is required: the plan is sent there. The three ticks are optional and never pre-set.
+ * Text for an incentive comes from "incentive" in content/questions.json (empty = not shown).
  */
-export function Signup({ a, update, mail = false }: { a: Answers; update: (p: Partial<Answers>) => void; mail?: boolean }) {
-  const sample = a.C2 === 'decline' || a.C4 === 'under16';
-  const box = (key: 'S2' | 'S3' | 'S4' | 'S5', text: string) => (
-    <label className={`tick ${a[key] ? 'on' : ''}`}>
-      <input type="checkbox" checked={!!a[key]} onChange={(e) => update({ [key]: e.target.checked })} />
-      <span>{text}</span>
-    </label>
+export function Signup({ q, a, update }: { q?: Q; a: Answers; update: (p: Partial<Answers>) => void }) {
+  const ask = (key: 'S4' | 'S3' | 'S5', emoji: string, title: string, sub: string) => (
+    <div className={`optin ${a[key] === true ? 'yes' : a[key] === false ? 'no' : ''}`}>
+      <span className="optin-emoji" aria-hidden="true">{emoji}</span>
+      <div className="optin-text"><b>{title}</b><span>{sub}</span></div>
+      <div className="optin-btns" role="group" aria-label={title}>
+        <button className={`chip ${a[key] === true ? 'on' : ''}`} onClick={() => update({ [key]: true })}>Yes</button>
+        <button className={`chip ${a[key] === false ? 'on' : ''}`} onClick={() => update({ [key]: false })}>No</button>
+      </div>
+    </div>
   );
+  const typed = (a.S1 ?? '').length > 3;
   return (
     <div>
-      <h1 className="qtitle">Stay in touch</h1>
-      <p className="help">Optional. Leave your email only if you want one of these.</p>
-      <input className="text" type="email" placeholder="Email (only needed for the boxes below)" value={a.S1 ?? ''} onChange={(e) => update({ S1: e.target.value })} />
-      <div className="ticks">
-        {mail && !sample && box('S2', 'Email me my plan as a PDF.')}
-        {box('S3', 'Put me on the Nuvo waitlist: tell me when the app launches.')}
-        {box('S4', "I'd like to be a beta tester (1–3 weeks, before launch).")}
-        {a.S4 && (
-          <div className="chips indent">
-            {(['iphone', 'android'] as const).map((p) => (
-              <button key={p} className={`chip sm ${a.S4phone === p ? 'on' : ''}`} onClick={() => update({ S4phone: p })}>{p === 'iphone' ? 'iPhone' : 'Android'}</button>
-            ))}
-          </div>
-        )}
-        {box('S5', 'Join the Nuvo research circle: we may email you a 1–2 minute question, at most twice a month.')}
+      <h1 className="qtitle">{q?.title ?? 'Where should we send your plan?'}</h1>
+      <p className="help">{q?.help ?? 'You get your 8-week plan as a PDF by email when you finish.'}</p>
+      <input className={`text email ${typed && !isEmail(a.S1) ? 'bad' : ''}`} type="email" inputMode="email" autoComplete="email" autoCapitalize="none"
+        placeholder="your@email.com" value={a.S1 ?? ''} onChange={(e) => update({ S1: e.target.value.trim() })} aria-label="Your email" />
+      {typed && !isEmail(a.S1) && <p className="help warn">Please check your email address.</p>}
+      <h2 className="subq">Want more from Nuvo?</h2>
+      {q?.incentive && <p className="incentive">{q.incentive}</p>}
+      <div className="optins">
+        {ask('S4', '🧪', 'Become a beta tester', 'Try the app before launch, 1 to 3 weeks.')}
+        {ask('S3', '📬', 'Join the waitlist', 'We tell you when Nuvo launches.')}
+        {ask('S5', '💬', 'Answer a few more questions later', 'A short question by email, at most twice a month.')}
       </div>
+      <p className="tiny muted">We only use your email to send your plan and for what you say yes to here. You can unsubscribe any time.</p>
     </div>
   );
 }
