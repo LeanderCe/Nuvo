@@ -33,8 +33,6 @@ input { font: inherit; color: inherit; }
 .err { color: #a0522d; }
 h1 { letter-spacing: -0.02em; }
 
-.logo { width: 30px; height: 30px; }
-.logo.big { width: 84px; height: 84px; }
 .brand-sm { display: flex; align-items: center; gap: 8px; font-weight: 700; font-size: 20px; color: var(--brown); letter-spacing: -0.02em; }
 
 /* header + progress */
@@ -205,7 +203,6 @@ h1 { letter-spacing: -0.02em; }
   --card: #fffdf9;
   --sage: #6e7f52;
   --teal: #3f9c86;
-  --serif: 'DM Serif Display', Georgia, serif;
 }
 body {
   background:
@@ -213,15 +210,11 @@ body {
     radial-gradient(700px 500px at 105% 110%, rgba(110, 127, 82, 0.10) 0%, rgba(110, 127, 82, 0) 70%),
     var(--paper);
 }
-.wordmark { font-family: var(--serif); font-weight: 400; font-size: 30px; line-height: 1; letter-spacing: -0.01em; color: var(--ink); }
-.wordmark.big { font-size: 112px; letter-spacing: -0.02em; }
-.brand-sm .wordmark { font-size: 30px; }
 .tagline { font-size: 15px; letter-spacing: 0.22em; text-transform: uppercase; color: var(--sage); font-weight: 600; margin-top: -10px; }
-.hero { font-family: var(--serif); font-weight: 400; font-size: 52px; line-height: 1.12; letter-spacing: -0.01em; }
-.qtitle, .center h1, .planbar h1 { font-family: var(--serif); font-weight: 400; letter-spacing: -0.005em; }
-.qtitle { font-size: 38px; line-height: 1.15; }
-.center h1 { font-size: 40px; line-height: 1.15; }
-.planbar h1 { font-size: 32px; }
+.qtitle, .center h1, .planbar h1 { font-weight: 650; letter-spacing: -0.02em; }
+.qtitle { font-size: 36px; line-height: 1.18; }
+.center h1 { font-size: 38px; line-height: 1.18; }
+.planbar h1 { font-size: 30px; }
 .step, .pass, .chip, .circle, .text, .times input, .stepper input, .btn.round, .row, .wear, .tick, .passbox input, .pill { background: var(--card); }
 .chip { border-radius: 18px; }
 .chip.on, .circle.on { background: var(--ink); border-color: var(--ink); color: #fff; }
@@ -235,3 +228,25 @@ body {
 @keyframes fill { to { stroke-dashoffset: 40; } }
 .chat { background: var(--card); }
 .composer { background: var(--cream); }
+
+/* ---------- Logo and dark start screen (team logo, Dec 2026) ---------- */
+.logo { display: inline-block; flex: none; width: 120px; color: var(--ink); line-height: 0; }
+.logo svg { width: 100%; height: auto; display: block; }
+.logo.big { width: min(520px, 70vw); }
+.brand-sm .logo { width: 104px; }
+.hero-dark {
+  background:
+    radial-gradient(ellipse 75% 60% at 50% 108%, #b98d60 0%, #7a5233 30%, #3a2618 62%, rgba(31, 21, 16, 0) 85%),
+    #1f1510;
+  color: #fff3e6;
+}
+.hero-dark .logo { color: #fff3e6; }
+.hero-dark .tagline { color: #f1e3d2; font-size: 22px; letter-spacing: 0.02em; text-transform: none; font-weight: 400; margin-top: 4px; }
+.hero-dark .topics { display: flex; align-items: center; gap: 14px; font-size: 14px; letter-spacing: 0.24em; text-transform: uppercase; color: #cdb8a3; font-weight: 600; }
+.hero-dark .topics i { width: 4px; height: 4px; border-radius: 50%; background: #8c735e; display: inline-block; }
+.hero-dark .hero { font-family: 'Inter', system-ui, sans-serif; font-weight: 500; font-size: 30px; color: #fff3e6; letter-spacing: -0.01em; margin-top: 18px; }
+.hero-dark .btn.primary { background: #fff3e6; color: #2a1c14; box-shadow: 0 14px 34px -16px rgba(255, 220, 180, 0.6); }
+.hero-dark .tiny.muted, .hero-dark .err { color: #a8927e; }
+.hero-dark .passbox label { color: #cdb8a3; }
+.hero-dark .passbox input { background: #2c1f17; color: #fff3e6; border-color: #4a372b; }
+.shell.hero-dark { max-width: none; margin: 0; min-height: 100vh; }

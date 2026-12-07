@@ -17,7 +17,7 @@ src/ui/Result.tsx  chat ── POST chat ────► server/ai.ts coachReply
 ## One visitor, step by step
 
 1. **Start.** `POST /api/session` creates a 3-digit pass number. The browser remembers it in `sessionStorage`, so a reload does not lose anything.
-2. **Questions.** `content/questions.json` defines every question (ids C1 to C9, F1 to F8, B1 to B9, N1 to N9, S). `src/ui/Questions.tsx` renders them by `input` type. Answers are saved with `PUT /api/session/:pass/answers` after every step.
+2. **Questions.** `content/questions.json` defines every question in visitor order: check-in C1 to C9, Fitness F1 to F8, Nutrition N1 to N9, Wellbeing B1 to B9, sign-up S. `src/ui/Questions.tsx` renders them by `input` type. Answers are saved with `PUT /api/session/:pass/answers` after every step.
 3. **Wearable (optional).** `src/ui/Wearable.tsx` offers: a Junction login popup, a one-time code for Apple Health (Vital Connect app), manual entry of three numbers, or staff demo data. `server/junction.ts` turns 7 days of data into averages (`weekNumbers`).
 4. **Finish.** `POST /api/session/:pass/finish`:
    - `buildPlan(answers)` in `src/rules/plan.ts` makes the full `PlanData` (types in `src/types/index.ts`). This is pure, fast and tested.
@@ -70,5 +70,5 @@ SQLite in `data/nuvo.db` (gitignored):
 ## Modes
 
 - `http://localhost:8787/`: everything on one device.
-- `?station=1|2|3`: three devices; the visitor carries the pass number from one station to the next.
+- `?station=1|2|3`: three devices (1 = check-in + Fitness, 2 = Nutrition, 3 = Wellbeing + sign-up); the visitor carries the pass number from one station to the next.
 - `AI_ENABLED=false`: no AI at all, everything from rules.

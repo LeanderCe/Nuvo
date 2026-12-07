@@ -89,8 +89,8 @@ app.post<{ Params: { pass: string } }>('/api/session/:pass/finish', async (req, 
       plan = applyTexts(plan, texts);
       chat = [
         { from: 'fitness', text: texts.welcome?.fitness ?? chat[0].text },
-        { from: 'wellbeing', text: texts.welcome?.wellbeing ?? chat[1].text },
-        { from: 'nutrition', text: texts.welcome?.nutrition ?? chat[2].text },
+        { from: 'nutrition', text: texts.welcome?.nutrition ?? chat[1].text },
+        { from: 'wellbeing', text: texts.welcome?.wellbeing ?? chat[2].text },
       ];
     } catch (e) {
       req.log.warn(`AI personalisation failed, using rule texts: ${(e as Error).message}`);

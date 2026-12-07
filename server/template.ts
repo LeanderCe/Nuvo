@@ -6,6 +6,7 @@ import type { PlanData, Session } from '../src/types';
 import { toMin } from '../src/rules/wellbeing';
 
 const FONTS = readFileSync(join(process.cwd(), 'server/fonts.css'), 'utf8');
+const LOGO = readFileSync(join(process.cwd(), 'assets/brand/nuvo-logo.svg'), 'utf8');
 const esc = (s: unknown) => String(s ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]!);
 
 const CSS = `
@@ -18,7 +19,7 @@ html,body{font-family:"Inter",sans-serif;color:var(--ink);font-size:9.6pt;line-h
 .muted{color:var(--muted)} .sm{font-size:8.6pt;line-height:1.36} b{font-weight:600}
 .mast{display:flex;justify-content:space-between;align-items:center}
 .brand{display:flex;align-items:center;gap:2.6mm}.brand svg{width:11mm;height:11mm}
-.brand span{font-family:"DM Serif Display",Georgia,serif;font-size:22pt;font-weight:400;line-height:1;letter-spacing:-.01em;color:#33251C}
+.brand .logo{display:block;width:30mm;color:#33251C;line-height:0}.brand .logo svg{width:100%;height:auto;display:block}
 .mast .meta{text-align:right;font-size:8.6pt;color:var(--muted);line-height:1.4}
 .title{font-size:22pt;font-weight:600;letter-spacing:-.025em;line-height:1.12;margin-top:6mm}
 .quote{font-family:"Fraunces",serif;font-style:italic;font-size:12.5pt;line-height:1.35;color:var(--brown);margin-top:2.6mm;max-width:160mm}
@@ -175,7 +176,7 @@ export async function renderPlanHtml(plan: PlanData, opts: RenderOpts = {}): Pro
   const front = `
 <section class="page">
   ${opts.sample ? '<div class="badge">Sample plan made with invented answers. This is not a real person.</div>' : ''}
-  <div class="mast"><div class="brand"><span>Nuvo</span></div>
+  <div class="mast"><div class="brand"><span class="logo">${LOGO}</span></div>
     <div class="meta">8-week plan${name ? ` for ${esc(name)}` : ''}<br>${fmtD(start)} to ${fmtD(end)}</div></div>
   <h1 class="title">${esc(plan.title)}</h1>
   ${plan.vision ? `<p class="quote">“${esc(plan.vision)}”</p>` : ''}

@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
+import LOGO_SVG from './assets/nuvo-logo.svg?raw';
 import content from '../content/questions.json';
 import type { Answers, PlanData } from './types';
 import { api, type ChatMsg } from './api';
@@ -11,10 +12,10 @@ const QUESTIONS = content.questions as unknown as Q[];
 const STATIONS = content.stations;
 type Mode = 'all' | '1' | '2' | '3';
 const STATION_SET: Record<Mode, string[]> = {
-  all: ['checkin', 'fitness', 'wellbeing', 'nutrition', 'signup'],
+  all: ['checkin', 'fitness', 'nutrition', 'wellbeing', 'signup'],
   '1': ['checkin', 'fitness'],
-  '2': ['wellbeing'],
-  '3': ['nutrition', 'signup'],
+  '2': ['nutrition'],
+  '3': ['wellbeing', 'signup'],
 };
 const NEXT_TABLE: Record<Mode, string | null> = { all: null, '1': 'Table 2', '2': 'Table 3', '3': null };
 const IDLE_MS = 3 * 60 * 1000;
@@ -253,10 +254,11 @@ export function answered(q: Q, a: Answers): boolean {
 function Start({ mode, onStart, error, health }: { mode: Mode; onStart: (p?: string) => void; error: string | null; health: { ai: boolean; junction: boolean } | null }) {
   const [p, setP] = useState('');
   return (
-    <Shell>
+    <Shell className="hero-dark">
       <div className="center start">
         <Logo big />
-        <p className="tagline">Track. Improve. Live better.</p>
+        <p className="tagline">A team in your corner, every day.</p>
+        <p className="topics">Fitness <i /> Nutrition <i /> Wellbeing</p>
         <h1 className="hero">Three coaches. 12 minutes.<br />An 8-week plan to take home.</h1>
         {mode === 'all' ? (
           <button className="btn primary xl" onClick={() => onStart()}>Start</button>
@@ -276,10 +278,10 @@ function Start({ mode, onStart, error, health }: { mode: Mode; onStart: (p?: str
   );
 }
 
-export function Shell({ children }: { children: React.ReactNode }) {
-  return <div className="shell">{children}</div>;
+export function Shell({ children, className }: { children: React.ReactNode; className?: string }) {
+  return <div className={className ? `shell ${className}` : 'shell'}>{children}</div>;
 }
 
 export function Logo({ big }: { big?: boolean }) {
-  return <span className={big ? 'wordmark big' : 'wordmark'} aria-label="Nuvo">Nuvo</span>;
+  return <span className={big ? 'logo big' : 'logo'} role="img" aria-label="Nuvo" dangerouslySetInnerHTML={{ __html: LOGO_SVG }} />;
 }

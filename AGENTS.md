@@ -6,17 +6,17 @@ This file tells an AI assistant how to work on this repo. Humans: read `README.m
 
 Nuvo is a health coaching startup idea from a CODE University Berlin team. This repo is the **Expo Day demo** (Friday 11 Dec 2026). It runs locally on one laptop at the stand:
 
-1. A visitor answers about 12 minutes of questions in three stations: fitness, well-being, nutrition.
+1. A visitor answers about 12 minutes of questions in three stations: Fitness, Nutrition, Wellbeing (always in this order).
 2. Optionally they connect a wearable through Junction. Most visitors will not have one.
 3. They get a printed 8-week plan on one double-sided A4 sheet.
-4. They can chat with three AI coaches in one group chat: Max (fitness), Lena (well-being), Sam (nutrition).
+4. They can chat with three AI coaches in one group chat: Max (Fitness), Sam (Nutrition), Lena (Wellbeing). For every message the coach whose topic it is answers.
 
 Long term the product moves to an EU-hosted model (for example Mistral) and a Supabase + MCP data layer. See `docs/ROADMAP.md`.
 
 ## Golden rules (do not break these)
 
 1. **Rules decide, the AI only writes.** Every number in a plan (sets, reps, sleep window, caffeine cut-off, calories, protein) and every safety decision comes from `src/rules/` and `src/safety/`. The AI writes sentences around those numbers. Never let the AI invent a number, dose, calorie target or diagnosis.
-2. **Everything a visitor sees is in English.** Short, plain sentences. No em dashes. No emojis in the printed plan; at most one small emoji per chat message.
+2. **Everything a visitor sees is in English.** Short, plain sentences. No em dashes. Write "Wellbeing" as one word, and name the three areas in the order Fitness, Nutrition, Wellbeing. No emojis in the printed plan; at most one small emoji per chat message.
 3. **The coaches never say they are Claude or made by Anthropic.** They are "Nuvo's AI coaches" and say honestly that they are AI if asked.
 4. **Health topics only.** Off-topic questions get a polite refusal. Crisis messages always get the fixed reply with TelefonSeelsorge 0800 111 0 111 and 112 (`CRISIS_REPLY` in `server/ai.ts`).
 5. **Screening results stay private.** They may print on the plan but never appear on screen or in the chat (the screen is public at the stand).

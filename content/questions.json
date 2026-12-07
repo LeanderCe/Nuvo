@@ -3,12 +3,12 @@
   "stations": [
     { "id": "checkin", "label": "Check-in", "color": "#6B4630" },
     { "id": "fitness", "label": "Fitness", "color": "#E8956B", "coach": "Max, your fitness coach" },
-    { "id": "wellbeing", "label": "Well-being", "color": "#9FB4D6", "coach": "Lena, your well-being coach" },
     { "id": "nutrition", "label": "Nutrition", "color": "#A9C08F", "coach": "Sam, your nutrition coach" },
+    { "id": "wellbeing", "label": "Wellbeing", "color": "#9FB4D6", "coach": "Lena, your wellbeing coach" },
     { "id": "signup", "label": "Your plan", "color": "#6B4630" }
   ],
   "questions": [
-    { "id": "C1", "station": "checkin", "type": "info", "title": "Three coaches. 12 minutes. An 8-week plan to take home.", "body": "A fitness coach, a well-being coach and a nutrition coach look at your answers and your watch data, then print your personal plan.", "button": "Start" },
+    { "id": "C1", "station": "checkin", "type": "info", "title": "Three coaches. 12 minutes. An 8-week plan to take home.", "body": "A fitness coach, a nutrition coach and a wellbeing coach look at your answers, and your tracker data if you have one, then print your personal plan.", "button": "Start" },
     { "id": "C2", "station": "checkin", "type": "consent", "title": "Before we start", "body": "I agree that Nuvo uses my answers, including health information and data from my tracker, to make my plan today. My answers are deleted at the end of the day.", "options": [ { "value": "agree", "label": "I agree" }, { "value": "decline", "label": "No thanks" } ] },
     { "id": "C3", "station": "checkin", "type": "text", "title": "What's your first name?", "help": "It goes on top of your plan.", "optional": true, "placeholder": "First name" },
     { "id": "C4", "station": "checkin", "type": "age", "title": "How old are you?", "min": 16, "max": 99, "under16Label": "I'm under 16" },
@@ -47,38 +47,6 @@
       "painTitle": "Any pain or injury that limits you?", "painOptions": [
       { "value": "back", "label": "Back" }, { "value": "neck", "label": "Neck" }, { "value": "shoulder", "label": "Shoulder" }, { "value": "hip", "label": "Hip" }, { "value": "knee", "label": "Knee" }, { "value": "ankle", "label": "Ankle" }, { "value": "none", "label": "None" } ] },
 
-    { "id": "B1", "station": "wellbeing", "type": "vision", "title": "In 8 weeks, what would feeling better look like for you?", "help": "Pick any. Add your own words if you like.", "options": [
-      { "value": "fall_asleep", "label": "Fall asleep easily" }, { "value": "wake_rested", "label": "Wake up rested" }, { "value": "calmer", "label": "Feel calmer" }, { "value": "switch_off", "label": "Switch off after work" }, { "value": "focus", "label": "Focus better" }, { "value": "mood", "label": "Better mood" } ], "placeholder": "In my own words…" },
-    { "id": "B2", "station": "wellbeing", "type": "times", "title": "On work days, when do you go to bed and wake up? And on free days?", "fields": [ { "key": "workBed", "label": "Work days: lights out", "default": "23:30" }, { "key": "workWake", "label": "Work days: wake up", "default": "07:00" }, { "key": "freeWake", "label": "Free days: wake up", "default": "09:00" } ] },
-    { "id": "B3", "station": "wellbeing", "type": "scale-list", "title": "Sleep check", "help": "Insomnia Severity Index. Think about the last 2 weeks.", "items": [
-      { "text": "Difficulty falling asleep", "anchors": ["None", "Mild", "Moderate", "Severe", "Very severe"] },
-      { "text": "Difficulty staying asleep", "anchors": ["None", "Mild", "Moderate", "Severe", "Very severe"] },
-      { "text": "Problems waking up too early", "anchors": ["None", "Mild", "Moderate", "Severe", "Very severe"] },
-      { "text": "How satisfied/dissatisfied are you with your current sleep pattern?", "anchors": ["Very satisfied", "Satisfied", "Moderately satisfied", "Dissatisfied", "Very dissatisfied"] },
-      { "text": "How noticeable to others do you think your sleep problem is in terms of impairing the quality of your life?", "anchors": ["Not at all", "A little", "Somewhat", "Much", "Very much"] },
-      { "text": "How worried/distressed are you about your current sleep problem?", "anchors": ["Not at all", "A little", "Somewhat", "Much", "Very much"] },
-      { "text": "To what extent do you consider your sleep problem to interfere with your daily functioning currently?", "anchors": ["Not at all", "A little", "Somewhat", "Much", "Very much"] } ] },
-    { "id": "B4", "station": "wellbeing", "type": "single", "title": "When is your last coffee, tea, cola or energy drink on a normal day?", "options": [
-      { "value": "before10", "label": "Before 10:00" }, { "value": "10to12", "label": "10–12" }, { "value": "12to14", "label": "12–14" }, { "value": "14to16", "label": "14–16" }, { "value": "after16", "label": "After 16:00" }, { "value": "none", "label": "None" } ] },
-    { "id": "B5", "station": "wellbeing", "type": "single", "title": "In the last hour before bed you usually…", "options": [
-      { "value": "screen", "label": "Phone or laptop" }, { "value": "tv", "label": "TV" }, { "value": "read", "label": "Read" }, { "value": "noscreen", "label": "Wind down without screens" } ] },
-    { "id": "B6", "station": "wellbeing", "type": "scale-list", "title": "Stress check", "help": "In the last month, how often have you felt…", "items": [
-      { "text": "…that you were unable to control the important things in your life?", "anchors": ["Never", "Almost never", "Sometimes", "Fairly often", "Very often"] },
-      { "text": "…confident about your ability to handle your personal problems?", "anchors": ["Never", "Almost never", "Sometimes", "Fairly often", "Very often"], "reverse": true },
-      { "text": "…that things were going your way?", "anchors": ["Never", "Almost never", "Sometimes", "Fairly often", "Very often"], "reverse": true },
-      { "text": "…difficulties were piling up so high that you could not overcome them?", "anchors": ["Never", "Almost never", "Sometimes", "Fairly often", "Very often"] } ] },
-    { "id": "B7", "station": "wellbeing", "type": "multi", "title": "What usually helps you unwind, or what would you try?", "help": "Pick any.", "options": [
-      { "value": "walk", "label": "Walk outside" }, { "value": "breathing", "label": "Breathing exercise" }, { "value": "meditation", "label": "Guided meditation" }, { "value": "writing", "label": "Writing things down" },
-      { "value": "exercise", "label": "Exercise" }, { "value": "music", "label": "Music" }, { "value": "friends", "label": "Time with friends" }, { "value": "reading", "label": "Reading" } ] },
-    { "id": "B8", "station": "wellbeing", "type": "single", "title": "How much time do you spend in parks, woods or by water in a normal week?", "options": [
-      { "value": "none", "label": "None" }, { "value": "lt1", "label": "Less than 1 h" }, { "value": "1to2", "label": "1–2 h" }, { "value": "2plus", "label": "2 h+" } ] },
-    { "id": "B9", "station": "wellbeing", "type": "scale-list", "title": "Well-being check", "help": "Over the last two weeks…", "items": [
-      { "text": "I have felt cheerful and in good spirits", "anchors": ["At no time", "Some of the time", "Less than half of the time", "More than half of the time", "Most of the time", "All of the time"] },
-      { "text": "I have felt calm and relaxed", "anchors": ["At no time", "Some of the time", "Less than half of the time", "More than half of the time", "Most of the time", "All of the time"] },
-      { "text": "I have felt active and vigorous", "anchors": ["At no time", "Some of the time", "Less than half of the time", "More than half of the time", "Most of the time", "All of the time"] },
-      { "text": "I woke up feeling fresh and rested", "anchors": ["At no time", "Some of the time", "Less than half of the time", "More than half of the time", "Most of the time", "All of the time"] },
-      { "text": "My daily life has been filled with things that interest me", "anchors": ["At no time", "Some of the time", "Less than half of the time", "More than half of the time", "Most of the time", "All of the time"] } ] },
-
     { "id": "N1", "station": "nutrition", "type": "single", "title": "What do you most want food to do for you?", "options": [
       { "value": "lose", "label": "Lose some weight" }, { "value": "gain", "label": "Gain weight or build muscle" }, { "value": "energy", "label": "More steady energy" }, { "value": "healthier", "label": "Eat healthier overall" }, { "value": "focus", "label": "Focus better" }, { "value": "bloating", "label": "Less bloating" } ] },
     { "id": "N2", "station": "nutrition", "type": "height-weight", "title": "Height and weight, for your numbers", "showIf": "adultNotPregnant", "skipLabel": "Skip, I'd rather not see numbers" },
@@ -104,6 +72,38 @@
       "Have you recently lost more than about 6 kg in a 3-month period?",
       "Do you believe yourself to be fat when others say you are too thin?",
       "Would you say that food dominates your life?" ] },
+
+    { "id": "B1", "station": "wellbeing", "type": "vision", "title": "In 8 weeks, what would feeling better look like for you?", "help": "Pick any. Add your own words if you like.", "options": [
+      { "value": "fall_asleep", "label": "Fall asleep easily" }, { "value": "wake_rested", "label": "Wake up rested" }, { "value": "calmer", "label": "Feel calmer" }, { "value": "switch_off", "label": "Switch off after work" }, { "value": "focus", "label": "Focus better" }, { "value": "mood", "label": "Better mood" } ], "placeholder": "In my own words…" },
+    { "id": "B2", "station": "wellbeing", "type": "times", "title": "On work days, when do you go to bed and wake up? And on free days?", "fields": [ { "key": "workBed", "label": "Work days: lights out", "default": "23:30" }, { "key": "workWake", "label": "Work days: wake up", "default": "07:00" }, { "key": "freeWake", "label": "Free days: wake up", "default": "09:00" } ] },
+    { "id": "B3", "station": "wellbeing", "type": "scale-list", "title": "Sleep check", "help": "Insomnia Severity Index. Think about the last 2 weeks.", "items": [
+      { "text": "Difficulty falling asleep", "anchors": ["None", "Mild", "Moderate", "Severe", "Very severe"] },
+      { "text": "Difficulty staying asleep", "anchors": ["None", "Mild", "Moderate", "Severe", "Very severe"] },
+      { "text": "Problems waking up too early", "anchors": ["None", "Mild", "Moderate", "Severe", "Very severe"] },
+      { "text": "How satisfied/dissatisfied are you with your current sleep pattern?", "anchors": ["Very satisfied", "Satisfied", "Moderately satisfied", "Dissatisfied", "Very dissatisfied"] },
+      { "text": "How noticeable to others do you think your sleep problem is in terms of impairing the quality of your life?", "anchors": ["Not at all", "A little", "Somewhat", "Much", "Very much"] },
+      { "text": "How worried/distressed are you about your current sleep problem?", "anchors": ["Not at all", "A little", "Somewhat", "Much", "Very much"] },
+      { "text": "To what extent do you consider your sleep problem to interfere with your daily functioning currently?", "anchors": ["Not at all", "A little", "Somewhat", "Much", "Very much"] } ] },
+    { "id": "B4", "station": "wellbeing", "type": "single", "title": "When is your last coffee, tea, cola or energy drink on a normal day?", "options": [
+      { "value": "before10", "label": "Before 10:00" }, { "value": "10to12", "label": "10–12" }, { "value": "12to14", "label": "12–14" }, { "value": "14to16", "label": "14–16" }, { "value": "after16", "label": "After 16:00" }, { "value": "none", "label": "None" } ] },
+    { "id": "B5", "station": "wellbeing", "type": "single", "title": "In the last hour before bed you usually…", "options": [
+      { "value": "screen", "label": "Phone or laptop" }, { "value": "tv", "label": "TV" }, { "value": "read", "label": "Read" }, { "value": "noscreen", "label": "Wind down without screens" } ] },
+    { "id": "B6", "station": "wellbeing", "type": "scale-list", "title": "Stress check", "help": "In the last month, how often have you felt…", "items": [
+      { "text": "…that you were unable to control the important things in your life?", "anchors": ["Never", "Almost never", "Sometimes", "Fairly often", "Very often"] },
+      { "text": "…confident about your ability to handle your personal problems?", "anchors": ["Never", "Almost never", "Sometimes", "Fairly often", "Very often"], "reverse": true },
+      { "text": "…that things were going your way?", "anchors": ["Never", "Almost never", "Sometimes", "Fairly often", "Very often"], "reverse": true },
+      { "text": "…difficulties were piling up so high that you could not overcome them?", "anchors": ["Never", "Almost never", "Sometimes", "Fairly often", "Very often"] } ] },
+    { "id": "B7", "station": "wellbeing", "type": "multi", "title": "What usually helps you unwind, or what would you try?", "help": "Pick any.", "options": [
+      { "value": "walk", "label": "Walk outside" }, { "value": "breathing", "label": "Breathing exercise" }, { "value": "meditation", "label": "Guided meditation" }, { "value": "writing", "label": "Writing things down" },
+      { "value": "exercise", "label": "Exercise" }, { "value": "music", "label": "Music" }, { "value": "friends", "label": "Time with friends" }, { "value": "reading", "label": "Reading" } ] },
+    { "id": "B8", "station": "wellbeing", "type": "single", "title": "How much time do you spend in parks, woods or by water in a normal week?", "options": [
+      { "value": "none", "label": "None" }, { "value": "lt1", "label": "Less than 1 h" }, { "value": "1to2", "label": "1–2 h" }, { "value": "2plus", "label": "2 h+" } ] },
+    { "id": "B9", "station": "wellbeing", "type": "scale-list", "title": "Wellbeing check", "help": "Over the last two weeks…", "items": [
+      { "text": "I have felt cheerful and in good spirits", "anchors": ["At no time", "Some of the time", "Less than half of the time", "More than half of the time", "Most of the time", "All of the time"] },
+      { "text": "I have felt calm and relaxed", "anchors": ["At no time", "Some of the time", "Less than half of the time", "More than half of the time", "Most of the time", "All of the time"] },
+      { "text": "I have felt active and vigorous", "anchors": ["At no time", "Some of the time", "Less than half of the time", "More than half of the time", "Most of the time", "All of the time"] },
+      { "text": "I woke up feeling fresh and rested", "anchors": ["At no time", "Some of the time", "Less than half of the time", "More than half of the time", "Most of the time", "All of the time"] },
+      { "text": "My daily life has been filled with things that interest me", "anchors": ["At no time", "Some of the time", "Less than half of the time", "More than half of the time", "Most of the time", "All of the time"] } ] },
 
     { "id": "S", "station": "signup", "type": "signup", "title": "Your plan is ready" }
   ]

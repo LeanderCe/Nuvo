@@ -2,9 +2,15 @@
 
 Newest first. Add a line here whenever you change how something works and why.
 
-## 7 Dec 2026
+## 7 Dec 2026 (afternoon)
 
-- **Look follows the team moodboard** (Miro). Serif "Nuvo" wordmark (DM Serif Display), linen, espresso and sage. Details in `docs/DESIGN.md`.
+- **New team logo** (wide sans wordmark with an orange, blue and green line) replaces the serif wordmark. Brand line: "A team in your corner, every day." The start screen is dark like the logo banner. Headings went back to Inter so they match the logo.
+- **Order everywhere: Fitness, Nutrition, Wellbeing.** Stations, chat avatars, welcome messages and texts follow it. Station mode: 1 = check-in + Fitness, 2 = Nutrition, 3 = Wellbeing + sign-up. "Wellbeing" is written as one word.
+- Open question for the team: the logo line runs orange, blue, green. In the spec, blue is Wellbeing and green is Nutrition, so with the new order the coach colours read orange, green, blue. Either swap the two coach colours or the two logo segments.
+
+## 7 Dec 2026 (morning)
+
+- **Look follows the team moodboard** (Miro): linen, espresso and sage. (The serif wordmark from this morning was replaced by the team logo in the afternoon.)
 - **One coach answers per chat message.** The AI picks the coach by topic. Before, up to two coaches answered; that felt noisy.
 - **Small emojis in the chat only.** At most one per message, cut by code. Never on the printed plan.
 - **Offline answers.** If the AI fails, `offlineReply()` answers from the plan (coffee cut-off, stress tool, protein, first session, steps). Crisis and pain always get the fixed safe reply.

@@ -237,8 +237,8 @@ export function fallbackWelcome(plan: PlanData): ChatMsg[] {
   const first = plan.fitness.sessions.find((s) => s.kind === 'strength');
   return [
     { from: 'fitness', text: `Hi${plan.person.name ? ` ${plan.person.name}` : ''}, Max here. Start with ${first?.title ?? 'your first session'} this week and keep 2 or 3 reps in the tank on every set 💪` },
-    { from: 'wellbeing', text: `Your anchor is the wake-up time. ${plan.wellbeing.habits[0]} 🌙` },
     { from: 'nutrition', text: `Easiest first step: ${plan.nutrition.moreOf[0]?.toLowerCase() ?? 'a protein food at every meal'} 🥗` },
+    { from: 'wellbeing', text: `Your anchor is the wake-up time. ${plan.wellbeing.habits[0]} 🌙` },
   ];
 }
 

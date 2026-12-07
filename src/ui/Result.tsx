@@ -4,15 +4,15 @@ import { api, type ChatMsg } from '../api';
 
 const COACH: Record<string, { name: string; role: string; color: string; tint: string; emoji: string }> = {
   fitness: { name: 'Max', role: 'Fitness', color: '#C9693B', tint: '#FBE3D6', emoji: '💪' },
-  wellbeing: { name: 'Lena', role: 'Well-being', color: '#5A77A8', tint: '#E3EAF6', emoji: '🌙' },
   nutrition: { name: 'Sam', role: 'Nutrition', color: '#5F8241', tint: '#E6EFDC', emoji: '🥗' },
+  wellbeing: { name: 'Lena', role: 'Wellbeing', color: '#5A77A8', tint: '#E3EAF6', emoji: '🌙' },
 };
 
 const SUGGESTIONS = [
   { e: '💪', t: 'How do I start my first session?' },
   { e: '⏱️', t: 'I only have 15 minutes today' },
-  { e: '🌙', t: 'I can’t fall asleep, what helps?' },
   { e: '🥗', t: 'What should I eat before training?' },
+  { e: '🌙', t: 'I can’t fall asleep, what helps?' },
   { e: '☕', t: 'When is my last coffee?' },
 ];
 
@@ -100,7 +100,7 @@ export function Result({ pass, plan, chat, sample, onDone }: { pass: string; pla
           <header className="chathead">
             <div className="avatars">{Object.keys(COACH).map((k) => <Avatar key={k} who={k} size={36} />)}</div>
             <div>
-              <b>Max, Lena &amp; Sam</b>
+              <b>Max, Sam &amp; Lena</b>
               <p><i className="live" /> Your Nuvo coaches</p>
             </div>
           </header>

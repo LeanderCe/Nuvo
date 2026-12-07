@@ -1,13 +1,23 @@
 # Design
 
-The look follows the team moodboard on Miro: https://miro.com/app/board/uXjVEHmYuzQ=/
+The look follows the team logo and the moodboard on Miro: https://miro.com/app/board/uXjVEHmYuzQ=/
 
-What the moodboard says, in short: a calm, natural wellness brand. Linen and stone walls, deep espresso brown (the team t-shirts), olive and sage plants, fresh food colours, wood and daylight. The stand renders show a big serif "Nuvo" wordmark, the line "Track. Improve. Live better.", white rounded app cards and a teal-to-green progress ring.
+## Logo and brand line
+
+- Logo: `assets/brand/nuvo-logo.svg` (vector, traced from the team's banner `assets/brand/nuvo-logo-banner.png`). Wide, light sans wordmark with a three-colour line underneath: orange, blue, green. The wordmark uses `currentColor`, so it turns cream on dark and espresso on light backgrounds. The app imports it from `src/assets/nuvo-logo.svg`; the plan reads it from `assets/brand/`.
+- Brand line: **"A team in your corner, every day."**
+- The three areas, always in this order: **Fitness, Nutrition, Wellbeing** (one word).
+- Start screen: dark espresso with a warm glow from below, like the banner. Everything after it is light (linen).
+
+## Moodboard
+
+A calm, natural wellness brand. Linen and stone walls, deep espresso brown (the team t-shirts), olive and sage plants, fresh food colours, wood and daylight. White rounded app cards and a teal-to-green progress ring.
 
 ## Tokens
 
 | Token | Hex | Use |
 |---|---|---|
+| Start screen | `#1F1510` + glow `#B98D60` | dark hero behind the logo |
 | `--paper` | `#F5F0E8` | page background (linen) |
 | `--card` | `#FFFDF9` | cards, chips, inputs |
 | `--cream` | `#EFE7DC` | soft panels, chat input, codes |
@@ -17,26 +27,27 @@ What the moodboard says, in short: a calm, natural wellness brand. Linen and sto
 | `--sage` | `#6E7F52` | tagline, success, accents |
 | `--teal` | `#3F9C86` | start of the progress ring gradient |
 | Fitness / Max | `#E8956B` | coach colour (from the team spec) |
-| Well-being / Lena | `#9FB4D6` | coach colour |
 | Nutrition / Sam | `#A9C08F` | coach colour |
+| Wellbeing / Lena | `#9FB4D6` | coach colour |
+| Logo line | `#E5865E` `#91A9D7` `#9BB786` | the three segments under the wordmark |
 
 All tokens are CSS variables at the end of `src/styles.css`. The printed plan uses its own copy in `server/template.ts` (from the Jonas sample).
 
 ## Type
 
-- **DM Serif Display** (OFL, embedded as base64 in `src/fonts.css` and `server/fonts.css`, licence in `docs/licenses/`): the "Nuvo" wordmark, the start screen, question titles, big headings.
-- **Inter**: everything else.
+- The logo is an SVG, not a font.
+- **Inter** for all text. Headings at weight 650 with tight letter spacing.
 - **Fraunces italic**: only the visitor's quote on the plan.
 
 Fonts are embedded so the kiosk works offline. Do not switch to Google Fonts links in the app.
 
 ## Components
 
-- Start screen: wordmark, sage tagline, serif headline, one round espresso button.
-- Questions: serif title, white rounded chips; selected chip turns espresso.
+- Start screen: dark hero, logo, brand line, "Fitness · Nutrition · Wellbeing", one cream pill button.
+- Questions: bold sans title, white rounded chips; selected chip turns espresso.
 - Waiting screen: progress ring with the teal-to-sage gradient (no fake score).
 - Result: plan preview on the left, chat card on the right.
-- Chat: one chat, three emoji avatars (Max 💪, Lena 🌙, Sam 🥗), coach name in the coach colour, rounded bubbles, visitor bubbles in espresso, prompt-box style input.
+- Chat: one chat, three emoji avatars in the order Max 💪, Sam 🥗, Lena 🌙, coach name in the coach colour, rounded bubbles, visitor bubbles in espresso, prompt-box style input.
 
 ## designs.here pieces that fit
 
