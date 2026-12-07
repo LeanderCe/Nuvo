@@ -1,0 +1,643 @@
+{
+ "_note": "Exercise library. slot = movement pattern. equip = where it works (gym, dumbbell, band, bodyweight). avoid = body areas it can bother; alt = the gentler swap. doseType: reps | each | time | distance. Cues max ~55 characters.",
+ "exercises": [
+  {
+   "id": "goblet_squat",
+   "name": "Goblet squat",
+   "slot": "squat",
+   "equip": [
+    "gym",
+    "dumbbell"
+   ],
+   "avoid": [
+    "knee"
+   ],
+   "alt": "box_squat_db",
+   "doseType": "reps",
+   "cue": "Dumbbell at your chest, sit down between your heels.",
+   "adv": false
+  },
+  {
+   "id": "leg_press",
+   "name": "Leg press",
+   "slot": "squat",
+   "equip": [
+    "gym"
+   ],
+   "avoid": [
+    "knee"
+   ],
+   "alt": "box_squat_db",
+   "doseType": "reps",
+   "cue": "Knees follow your toes; don't lock them out.",
+   "adv": false
+  },
+  {
+   "id": "back_squat",
+   "name": "Barbell back squat",
+   "slot": "squat",
+   "equip": [
+    "gym"
+   ],
+   "avoid": [
+    "knee",
+    "back"
+   ],
+   "alt": "leg_press",
+   "doseType": "reps",
+   "cue": "Brace, sit down and back, drive the floor away.",
+   "adv": true
+  },
+  {
+   "id": "box_squat_db",
+   "name": "Box squat to a bench",
+   "slot": "squat",
+   "equip": [
+    "gym",
+    "dumbbell",
+    "bodyweight"
+   ],
+   "avoid": [],
+   "alt": null,
+   "doseType": "reps",
+   "cue": "Sit back to the bench, stand up without bouncing.",
+   "adv": false
+  },
+  {
+   "id": "bw_squat",
+   "name": "Bodyweight squat",
+   "slot": "squat",
+   "equip": [
+    "bodyweight",
+    "band"
+   ],
+   "avoid": [
+    "knee"
+   ],
+   "alt": "box_squat_bw",
+   "doseType": "reps",
+   "cue": "Arms forward, hips back, chest up.",
+   "adv": false
+  },
+  {
+   "id": "box_squat_bw",
+   "name": "Squat to a chair",
+   "slot": "squat",
+   "equip": [
+    "bodyweight",
+    "band"
+   ],
+   "avoid": [],
+   "alt": null,
+   "doseType": "reps",
+   "cue": "Touch the chair lightly, then stand tall.",
+   "adv": false
+  },
+  {
+   "id": "rdl_db",
+   "name": "Romanian deadlift",
+   "slot": "hinge",
+   "equip": [
+    "gym",
+    "dumbbell"
+   ],
+   "avoid": [
+    "back"
+   ],
+   "alt": "glute_bridge",
+   "doseType": "reps",
+   "cue": "Hips back, flat back, feel the hamstrings.",
+   "adv": false
+  },
+  {
+   "id": "trap_bar_dl",
+   "name": "Trap bar deadlift",
+   "slot": "hinge",
+   "equip": [
+    "gym"
+   ],
+   "avoid": [
+    "back"
+   ],
+   "alt": "hip_thrust",
+   "doseType": "reps",
+   "cue": "Push the floor away, stand tall, lower slowly.",
+   "adv": true
+  },
+  {
+   "id": "hip_thrust",
+   "name": "Hip thrust",
+   "slot": "hinge",
+   "equip": [
+    "gym",
+    "dumbbell"
+   ],
+   "avoid": [],
+   "alt": null,
+   "doseType": "reps",
+   "cue": "Upper back on a bench, squeeze your glutes at the top.",
+   "adv": false
+  },
+  {
+   "id": "glute_bridge",
+   "name": "Glute bridge",
+   "slot": "hinge",
+   "equip": [
+    "bodyweight",
+    "band",
+    "dumbbell",
+    "gym"
+   ],
+   "avoid": [],
+   "alt": null,
+   "doseType": "reps",
+   "cue": "Feet flat, lift your hips, hold one second.",
+   "adv": false
+  },
+  {
+   "id": "band_good_morning",
+   "name": "Band good morning",
+   "slot": "hinge",
+   "equip": [
+    "band"
+   ],
+   "avoid": [
+    "back"
+   ],
+   "alt": "glute_bridge",
+   "doseType": "reps",
+   "cue": "Band under feet and behind neck, hinge at the hips.",
+   "adv": false
+  },
+  {
+   "id": "db_bench",
+   "name": "Dumbbell bench press",
+   "slot": "hpush",
+   "equip": [
+    "gym",
+    "dumbbell"
+   ],
+   "avoid": [
+    "shoulder"
+   ],
+   "alt": "db_floor_press",
+   "doseType": "reps",
+   "cue": "Lower slowly to your chest, press up.",
+   "adv": false
+  },
+  {
+   "id": "machine_chest",
+   "name": "Machine chest press",
+   "slot": "hpush",
+   "equip": [
+    "gym"
+   ],
+   "avoid": [],
+   "alt": null,
+   "doseType": "reps",
+   "cue": "Handles at chest height, press out smoothly.",
+   "adv": false
+  },
+  {
+   "id": "db_floor_press",
+   "name": "Dumbbell floor press",
+   "slot": "hpush",
+   "equip": [
+    "gym",
+    "dumbbell"
+   ],
+   "avoid": [],
+   "alt": null,
+   "doseType": "reps",
+   "cue": "Elbows touch the floor gently, press up.",
+   "adv": false
+  },
+  {
+   "id": "pushup",
+   "name": "Push-up",
+   "slot": "hpush",
+   "equip": [
+    "bodyweight",
+    "band"
+   ],
+   "avoid": [
+    "shoulder"
+   ],
+   "alt": "incline_pushup",
+   "doseType": "reps",
+   "cue": "Body in one line, chest to the floor.",
+   "adv": false
+  },
+  {
+   "id": "incline_pushup",
+   "name": "Incline push-up",
+   "slot": "hpush",
+   "equip": [
+    "bodyweight",
+    "band",
+    "dumbbell"
+   ],
+   "avoid": [],
+   "alt": null,
+   "doseType": "reps",
+   "cue": "Hands on a table or bench, body in one line.",
+   "adv": false
+  },
+  {
+   "id": "db_shoulder_press",
+   "name": "Dumbbell shoulder press",
+   "slot": "vpush",
+   "equip": [
+    "gym",
+    "dumbbell"
+   ],
+   "avoid": [
+    "shoulder",
+    "neck"
+   ],
+   "alt": "landmine_press",
+   "doseType": "reps",
+   "cue": "Brace, press up without arching your back.",
+   "adv": false
+  },
+  {
+   "id": "landmine_press",
+   "name": "Half-kneeling landmine press",
+   "slot": "vpush",
+   "equip": [
+    "gym"
+   ],
+   "avoid": [],
+   "alt": null,
+   "doseType": "each",
+   "cue": "Press up and forward, ribs down.",
+   "adv": true
+  },
+  {
+   "id": "pike_pushup",
+   "name": "Pike push-up",
+   "slot": "vpush",
+   "equip": [
+    "bodyweight"
+   ],
+   "avoid": [
+    "shoulder",
+    "neck"
+   ],
+   "alt": "incline_pushup",
+   "doseType": "reps",
+   "cue": "Hips high, lower your head between your hands.",
+   "adv": true
+  },
+  {
+   "id": "band_press",
+   "name": "Band overhead press",
+   "slot": "vpush",
+   "equip": [
+    "band"
+   ],
+   "avoid": [
+    "shoulder"
+   ],
+   "alt": "incline_pushup",
+   "doseType": "reps",
+   "cue": "Stand on the band, press up, slow down.",
+   "adv": false
+  },
+  {
+   "id": "cable_row",
+   "name": "Seated cable row",
+   "slot": "hpull",
+   "equip": [
+    "gym"
+   ],
+   "avoid": [],
+   "alt": null,
+   "doseType": "reps",
+   "cue": "Pull your elbows back and squeeze.",
+   "adv": false
+  },
+  {
+   "id": "db_row",
+   "name": "One-arm dumbbell row",
+   "slot": "hpull",
+   "equip": [
+    "gym",
+    "dumbbell"
+   ],
+   "avoid": [],
+   "alt": null,
+   "doseType": "each",
+   "cue": "Hand on a bench, pull the weight to your hip.",
+   "adv": false
+  },
+  {
+   "id": "band_row",
+   "name": "Band row",
+   "slot": "hpull",
+   "equip": [
+    "band"
+   ],
+   "avoid": [],
+   "alt": null,
+   "doseType": "reps",
+   "cue": "Band around a post, pull to your ribs.",
+   "adv": false
+  },
+  {
+   "id": "table_row",
+   "name": "Table row",
+   "slot": "hpull",
+   "equip": [
+    "bodyweight"
+   ],
+   "avoid": [
+    "shoulder"
+   ],
+   "alt": "prone_ytw",
+   "doseType": "reps",
+   "cue": "Lie under a sturdy table, pull your chest up.",
+   "adv": false
+  },
+  {
+   "id": "prone_ytw",
+   "name": "Lying Y-T-W raise",
+   "slot": "hpull",
+   "equip": [
+    "bodyweight",
+    "band",
+    "dumbbell"
+   ],
+   "avoid": [],
+   "alt": null,
+   "doseType": "reps",
+   "cue": "Face down, lift your arms in Y, T and W shapes.",
+   "adv": false
+  },
+  {
+   "id": "lat_pulldown",
+   "name": "Lat pulldown",
+   "slot": "vpull",
+   "equip": [
+    "gym"
+   ],
+   "avoid": [],
+   "alt": null,
+   "doseType": "reps",
+   "cue": "Pull the bar to your upper chest.",
+   "adv": false
+  },
+  {
+   "id": "assisted_pullup",
+   "name": "Assisted pull-up",
+   "slot": "vpull",
+   "equip": [
+    "gym"
+   ],
+   "avoid": [
+    "shoulder"
+   ],
+   "alt": "lat_pulldown",
+   "doseType": "reps",
+   "cue": "Chest up, pull your elbows down to your sides.",
+   "adv": true
+  },
+  {
+   "id": "band_pulldown",
+   "name": "Band pulldown",
+   "slot": "vpull",
+   "equip": [
+    "band"
+   ],
+   "avoid": [],
+   "alt": null,
+   "doseType": "reps",
+   "cue": "Band over a door, pull down to your chest.",
+   "adv": false
+  },
+  {
+   "id": "db_pullover",
+   "name": "Dumbbell pullover",
+   "slot": "vpull",
+   "equip": [
+    "dumbbell"
+   ],
+   "avoid": [
+    "shoulder"
+   ],
+   "alt": "db_row",
+   "doseType": "reps",
+   "cue": "Arms long, lower behind your head, pull back.",
+   "adv": false
+  },
+  {
+   "id": "superman_pull",
+   "name": "Superman pull",
+   "slot": "vpull",
+   "equip": [
+    "bodyweight"
+   ],
+   "avoid": [
+    "back"
+   ],
+   "alt": "prone_ytw",
+   "doseType": "reps",
+   "cue": "Face down, arms up, pull elbows to your ribs.",
+   "adv": false
+  },
+  {
+   "id": "reverse_lunge",
+   "name": "Reverse lunge",
+   "slot": "single",
+   "equip": [
+    "gym",
+    "dumbbell",
+    "bodyweight",
+    "band"
+   ],
+   "avoid": [
+    "knee"
+   ],
+   "alt": "step_up_low",
+   "doseType": "each",
+   "cue": "Step back, lower the back knee.",
+   "adv": false
+  },
+  {
+   "id": "split_squat",
+   "name": "Split squat",
+   "slot": "single",
+   "equip": [
+    "gym",
+    "dumbbell",
+    "bodyweight"
+   ],
+   "avoid": [
+    "knee"
+   ],
+   "alt": "step_up_low",
+   "doseType": "each",
+   "cue": "Long stance, go straight down and up.",
+   "adv": false
+  },
+  {
+   "id": "step_up_low",
+   "name": "Low step-up",
+   "slot": "single",
+   "equip": [
+    "gym",
+    "dumbbell",
+    "bodyweight",
+    "band"
+   ],
+   "avoid": [],
+   "alt": null,
+   "doseType": "each",
+   "cue": "Low step, push through the whole foot.",
+   "adv": false
+  },
+  {
+   "id": "single_leg_rdl",
+   "name": "Single-leg Romanian deadlift",
+   "slot": "single",
+   "equip": [
+    "gym",
+    "dumbbell",
+    "bodyweight"
+   ],
+   "avoid": [
+    "back",
+    "ankle"
+   ],
+   "alt": "glute_bridge",
+   "doseType": "each",
+   "cue": "Hold a wall if needed, hinge and reach back.",
+   "adv": true
+  },
+  {
+   "id": "plank",
+   "name": "Plank",
+   "slot": "core",
+   "equip": [
+    "gym",
+    "dumbbell",
+    "band",
+    "bodyweight"
+   ],
+   "avoid": [
+    "shoulder"
+   ],
+   "alt": "dead_bug",
+   "doseType": "time",
+   "cue": "Squeeze your glutes, ribs down.",
+   "adv": false
+  },
+  {
+   "id": "dead_bug",
+   "name": "Dead bug",
+   "slot": "core",
+   "equip": [
+    "gym",
+    "dumbbell",
+    "band",
+    "bodyweight"
+   ],
+   "avoid": [],
+   "alt": null,
+   "doseType": "each",
+   "cue": "Low back on the floor, move slowly.",
+   "adv": false
+  },
+  {
+   "id": "side_plank",
+   "name": "Side plank",
+   "slot": "core",
+   "equip": [
+    "gym",
+    "dumbbell",
+    "band",
+    "bodyweight"
+   ],
+   "avoid": [
+    "shoulder"
+   ],
+   "alt": "dead_bug",
+   "doseType": "time",
+   "cue": "Hips high, body in one line.",
+   "adv": false
+  },
+  {
+   "id": "pallof_press",
+   "name": "Pallof press",
+   "slot": "core",
+   "equip": [
+    "gym",
+    "band"
+   ],
+   "avoid": [],
+   "alt": null,
+   "doseType": "each",
+   "cue": "Press the handle out, don't let it turn you.",
+   "adv": false
+  },
+  {
+   "id": "farmer_carry",
+   "name": "Farmer carry",
+   "slot": "carry",
+   "equip": [
+    "gym",
+    "dumbbell"
+   ],
+   "avoid": [],
+   "alt": null,
+   "doseType": "distance",
+   "cue": "Heavy dumbbells, walk tall.",
+   "adv": false
+  },
+  {
+   "id": "suitcase_carry",
+   "name": "Suitcase carry",
+   "slot": "carry",
+   "equip": [
+    "gym",
+    "dumbbell"
+   ],
+   "avoid": [],
+   "alt": null,
+   "doseType": "distance",
+   "cue": "One heavy weight, don't lean.",
+   "adv": false
+  },
+  {
+   "id": "bear_crawl",
+   "name": "Bear crawl",
+   "slot": "carry",
+   "equip": [
+    "bodyweight",
+    "band"
+   ],
+   "avoid": [
+    "shoulder",
+    "knee"
+   ],
+   "alt": "marching_hold",
+   "doseType": "time",
+   "cue": "Knees just off the floor, small steps.",
+   "adv": true
+  },
+  {
+   "id": "marching_hold",
+   "name": "Wall march",
+   "slot": "carry",
+   "equip": [
+    "bodyweight",
+    "band"
+   ],
+   "avoid": [],
+   "alt": null,
+   "doseType": "time",
+   "cue": "Lean into a wall, drive one knee up at a time.",
+   "adv": false
+  }
+ ]
+}

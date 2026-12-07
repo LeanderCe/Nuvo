@@ -1,10 +1,11 @@
+!.env.example
+*.log
+*.pyc
+.DS_Store
 .env
 .env.*
-!.env.example
-node_modules/
-__pycache__/
-*.pyc
 .venv/
+__pycache__/
 data/
-*.log
-.DS_Store
+node_modules/
+out/

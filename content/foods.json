@@ -1,0 +1,38 @@
+{
+  "_note": "Plate examples. tags: meat, fish, dairy, egg, gluten, pulses, soy, nuts, pork. avoidKey matches N8 tiles.",
+  "protein": [
+    { "name": "chicken", "tags": ["meat"], "avoidKey": "chicken" },
+    { "name": "eggs", "tags": ["egg"], "avoidKey": "eggs" },
+    { "name": "Greek yogurt or quark", "tags": ["dairy"], "avoidKey": "yogurt" },
+    { "name": "tofu", "tags": ["soy"], "avoidKey": "tofu" },
+    { "name": "salmon or tuna", "tags": ["fish"], "avoidKey": "fish" },
+    { "name": "lentils or chickpeas", "tags": ["pulses"], "avoidKey": "pulses" },
+    { "name": "lean beef", "tags": ["meat"], "avoidKey": "redmeat" },
+    { "name": "tempeh", "tags": ["soy"], "avoidKey": "tofu" },
+    { "name": "cottage cheese", "tags": ["dairy"], "avoidKey": "yogurt" }
+  ],
+  "grains": [
+    { "name": "wholegrain bread", "tags": ["gluten"] },
+    { "name": "oats", "tags": [], "avoidKey": "oats" },
+    { "name": "brown rice", "tags": [], "avoidKey": "rice" },
+    { "name": "wholegrain pasta", "tags": ["gluten"] },
+    { "name": "potatoes with skin", "tags": [], "note": "counts as a carb, not a vegetable" },
+    { "name": "quinoa", "tags": [] },
+    { "name": "buckwheat", "tags": [] }
+  ],
+  "veg": [
+    { "name": "broccoli", "tags": [], "avoidKey": "broccoli" },
+    { "name": "peppers and tomatoes", "tags": [] },
+    { "name": "carrots", "tags": [] },
+    { "name": "mushrooms", "tags": [], "avoidKey": "mushrooms" },
+    { "name": "frozen mixed veg", "tags": [] },
+    { "name": "apples or berries", "tags": [] },
+    { "name": "spinach", "tags": [] }
+  ],
+  "fats": [
+    { "name": "olive oil", "tags": [] },
+    { "name": "nuts", "tags": ["nuts"], "avoidKey": "nuts" },
+    { "name": "avocado", "tags": [] },
+    { "name": "seeds", "tags": [] }
+  ]
+}

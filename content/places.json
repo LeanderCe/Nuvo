@@ -1,0 +1,10 @@
+{
+  "_note": "Berlin green spaces for the nature target.",
+  "places": [
+    { "name": "Tempelhofer Feld", "url": "https://www.openstreetmap.org/?mlat=52.4733&mlon=13.4017#map=15/52.4733/13.4017" },
+    { "name": "Tiergarten", "url": "https://www.openstreetmap.org/?mlat=52.5145&mlon=13.3501#map=15/52.5145/13.3501" },
+    { "name": "Volkspark Friedrichshain", "url": "https://www.openstreetmap.org/?mlat=52.5279&mlon=13.4364#map=16/52.5279/13.4364" },
+    { "name": "Treptower Park", "url": "https://www.openstreetmap.org/?mlat=52.4882&mlon=13.4699#map=15/52.4882/13.4699" },
+    { "name": "Park am Gleisdreieck", "url": "https://www.openstreetmap.org/?mlat=52.4963&mlon=13.3744#map=16/52.4963/13.3744" }
+  ]
+}

@@ -1,0 +1,95 @@
+import { describe, it, expect } from 'vitest';
+import { buildPlan } from '../src/rules/plan';
+import { personas } from '../fixtures/personas';
+import { isiScore, pss4Score, who5Score, scoffScore, computeFlags } from '../src/safety';
+import { mifflin } from '../src/rules/nutrition';
+import type { Answers } from '../src/types';
+
+describe('scales', () => {
+  it('scores ISI, PSS-4 (reverse), WHO-5 and SCOFF', () => {
+    expect(isiScore([4, 4, 4, 4, 4, 4, 4])).toBe(28);
+    expect(pss4Score([4, 0, 0, 4])).toBe(16);
+    expect(pss4Score([0, 4, 4, 0])).toBe(0);
+    expect(who5Score([5, 5, 5, 5, 5])).toBe(100);
+    expect(scoffScore([true, true, false, false, false])).toBe(2);
+  });
+});
+
+describe('Mifflin–St Jeor', () => {
+  it('matches hand-worked examples', () => {
+    expect(mifflin({ N2: { heightCm: 180, weightKg: 80 }, C4: 30, C5: 'male' })).toBeCloseTo(10 * 80 + 6.25 * 180 - 150 + 5);
+    expect(mifflin({ N2: { heightCm: 165, weightKg: 60 }, C4: 25, C5: 'female' })).toBeCloseTo(600 + 1031.25 - 125 - 161);
+    expect(mifflin({ N2: { heightCm: 170, weightKg: 70 }, C4: 40, C5: 'na' })).toBeCloseTo(700 + 1062.5 - 200 - 78);
+  });
+});
+
+describe('personas', () => {
+  it('student: no flags, no calories, 3 sessions capped at 30 min with minimum version', () => {
+    const p = buildPlan(personas.student);
+    expect(p.safetyLines).toHaveLength(0);
+    expect(p.nutrition.targets.kcal).toBeUndefined();
+    expect(p.fitness.sessions.filter((s) => s.kind === 'strength').every((s) => s.minutes <= 30)).toBe(true);
+    expect(p.fitness.minimumVersion).toBeTruthy();
+    expect(p.wellbeing.sleepBar.find((x) => x.kind === 'lights_out')!.time).toBe('23:45');
+  });
+
+  it('gym-goer: surplus shown, knee exercises swapped', () => {
+    const p = buildPlan(personas.gymgoer);
+    expect(p.nutrition.targets.kcal?.change).toContain('+200');
+    expect(p.safetyLines.some((l) => l.includes('knee'))).toBe(true);
+    const names = p.fitness.sessions.flatMap((s) => s.exercises.map((e) => e.name));
+    expect(names).not.toContain('Goblet squat');
+    expect(names).not.toContain('Reverse lunge');
+  });
+
+  it('teen: no calories and no protein grams', () => {
+    const p = buildPlan(personas.teen);
+    expect(p.flags.u18).toBe(true);
+    expect(p.nutrition.targets.kcal).toBeUndefined();
+    expect(p.nutrition.targets.protein.g).toBeUndefined();
+  });
+
+  it('flagged: all referral lines, no calories', () => {
+    const p = buildPlan(personas.flagged);
+    expect(p.nutrition.targets.kcal).toBeUndefined();
+    expect(p.flags.scoff && p.flags.isi15 && p.flags.who5low && p.flags.parq).toBe(true);
+    expect(p.safetyLines.length).toBeGreaterThanOrEqual(5);
+    expect(p.fitness.orderText).toContain('in order');
+  });
+
+  it('deficit never below 1,200 kcal or RMR', () => {
+    const a: Answers = { ...personas.teen, C4: 30, C3: 'X', N2: { heightCm: 150, weightKg: 48 }, C5: 'female', F2: 0, F4: 1 };
+    const p = buildPlan(a);
+    const t = p.nutrition.targets.kcal ? Number(p.nutrition.targets.kcal.target.replace(/[^0-9]/g, '')) : 9999;
+    expect(t).toBeGreaterThanOrEqual(1200);
+  });
+
+  it('calories only for lose or gain goals', () => {
+    for (const goal of ['energy', 'healthier', 'focus', 'bloating']) {
+      const p = buildPlan({ ...personas.gymgoer, N1: goal, C7: ['energy'] });
+      expect(p.nutrition.targets.kcal).toBeUndefined();
+    }
+  });
+
+  it('caffeine cut-off across midnight bedtimes', () => {
+    const p = buildPlan({ ...personas.flagged, B2: { workBed: '01:00', workWake: '08:30', freeWake: '09:00' } });
+    expect(p.wellbeing.sleepBar.find((x) => x.kind === 'caffeine')!.time).toBe('16:00');
+  });
+
+  it('every strength-day / level / barrier combination builds', () => {
+    for (const F3 of ['never', 'lt6m', '6to24m', '2y'] as const)
+      for (let F4 = 1; F4 <= 6; F4++)
+        for (const F6 of ['gym', 'home_equipment', 'home_none', 'outdoors', 'classes'] as const)
+          for (const b of [[], ['time'], ['irregular'], ['expensive'], ['bored', 'energy']])
+            for (const pain of [['none'], ['knee', 'back'], ['shoulder', 'neck']]) {
+              const p = buildPlan({ ...personas.student, F3, F4, F6, F8barriers: b, F8pain: pain });
+              expect(p.fitness.sessions.length).toBeGreaterThan(0);
+              for (const s of p.fitness.sessions.filter((x) => x.kind === 'strength')) expect(s.exercises.length).toBeGreaterThanOrEqual(3);
+            }
+  });
+
+  it('flags', () => {
+    expect(computeFlags({ C2: 'decline' }).noConsent).toBe(true);
+    expect(computeFlags({ C6: 'na' }).pregnant).toBe(true);
+  });
+});
