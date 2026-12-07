@@ -15,8 +15,9 @@
 - Weg 2 (Fallback): Handeingabe von 4 bis 5 Werten.
 
 ## Modell
-- Demo: Claude API. Läuft vom Laptop aus.
-- Später: EU-gehostetes Modell.
+- Demo: Claude API (Leander, 7.12.: Team-Spec "no AI" ist überholt, Legal ist für den Expo Day zweitrangig).
+- Claude schreibt nur Texte und Chat. Alle Zahlen und Sicherheitsregeln kommen aus dem Regel-Code nach Spec.
+- Später: EU-gehostetes Modell, gleiche Wissensdateien.
 
 ## Nutzer-Budget (50 in der Sandbox)
 - Für interne Tests 2 bis 3 feste Testnutzer verwenden, keine neuen pro Durchlauf.
@@ -37,3 +38,6 @@
 
 ## Repo
 - Privates GitHub-Repo `LeanderCe/Nuvo`. Später Übergabe ans Team.
+
+## WHOOP
+- WHOOP geht bei Junction nur mit eigener WHOOP-App (BYOO), laut Doku in bezahlten Plänen. Fallback: Zahlen von Hand oder Demo-Daten.

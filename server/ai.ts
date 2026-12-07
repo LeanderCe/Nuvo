@@ -140,7 +140,7 @@ export async function personalisePlan(plan: PlanData, a: Answers): Promise<PlanT
   const schema = {
     type: 'object',
     properties: {
-      intro: { type: 'string', description: 'One or two sentences under the title, max 210 characters. Mention their goals in plain words and, if given, echo their own words.' },
+      intro: { type: 'string', description: 'One or two sentences under the title, max 210 characters. Mention their goals in plain words and what the plan does about them. Their own words are already printed right above as a quote, so do not repeat them.' },
       fitnessBecause: { type: 'string', description: 'Why this training plan fits them, max 200 characters. Reference their days, session length, level, barriers or pain.' },
       wellbeingBecause: { type: 'string', description: 'Why this sleep and stress plan fits them, max 180 characters.' },
       nutritionBecause: { type: 'string', description: 'Why this food plan fits them, max 180 characters. No calorie numbers unless calories are in the facts.' },
