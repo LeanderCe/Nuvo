@@ -8,7 +8,7 @@ import { execFile } from 'node:child_process';
 import type { Answers, PlanData } from '../src/types';
 import { buildPlan } from '../src/rules/plan';
 import { sampleAlex } from '../fixtures/personas';
-import { AI_ENABLED, personalisePlan, applyTexts, coachReply, fallbackWelcome, type ChatMsg } from './ai';
+import { AI_ENABLED, personalisePlan, applyTexts, coachReply, fallbackWelcome, offlineReply, type ChatMsg } from './ai';
 import * as junction from './junction';
 import { renderPlanHtml } from './template';
 import { renderFitted } from './pdf';
@@ -161,7 +161,7 @@ app.post<{ Params: { pass: string }; Body: { message: string } }>('/api/session/
   const plan: PlanData = JSON.parse(r.plan);
   const replies = AI_ENABLED
     ? await coachReply(plan, JSON.parse(r.answers), history, message)
-    : [{ from: 'wellbeing' as const, text: 'The coaches are offline right now. Ask the team at the stand, they know your plan.' }];
+    : [offlineReply(plan, message)];
   const next = [...history, { from: 'user' as const, text: message }, ...replies];
   save(r.pass, { chat: next });
   return { replies };

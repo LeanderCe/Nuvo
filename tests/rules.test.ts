@@ -93,3 +93,24 @@ describe('personas', () => {
     expect(computeFlags({ C6: 'na' }).pregnant).toBe(true);
   });
 });
+
+describe('no tracker and offline chat', () => {
+  it('uses bed and wake times as a sleep baseline without a tracker', async () => {
+    const { personas } = await import('../fixtures/personas');
+    const { buildPlan } = await import('../src/rules/plan');
+    const plan = buildPlan(personas.noWatch);
+    expect(plan.watchLine).toBeUndefined();
+    expect(plan.numbersToBeat.find((n) => n.label.startsWith('Time in bed'))?.now).toBe('7 h 15');
+  });
+  it('offline chat routes to the right coach and handles crisis and pain', async () => {
+    const { personas } = await import('../fixtures/personas');
+    const { buildPlan } = await import('../src/rules/plan');
+    const { offlineReply, CRISIS_REPLY } = await import('../server/ai');
+    const plan = buildPlan(personas.noWatch);
+    expect(offlineReply(plan, 'is coffee at 6pm ok?').from).toBe('wellbeing');
+    expect(offlineReply(plan, 'how much protein?').from).toBe('nutrition');
+    expect(offlineReply(plan, 'I only have 15 minutes').text).toMatch(/^Do the 15-minute/);
+    expect(offlineReply(plan, 'I want to kill myself')).toEqual(CRISIS_REPLY);
+    expect(offlineReply(plan, 'my knee hurts').text).toMatch(/physio/);
+  });
+});

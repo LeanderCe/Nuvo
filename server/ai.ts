@@ -156,8 +156,8 @@ export async function personalisePlan(plan: PlanData, a: Answers): Promise<PlanT
       wellbeingBecause: { type: 'string', description: 'Why this sleep and stress plan fits them, max 180 characters.' },
       nutritionBecause: { type: 'string', description: 'Why this food plan fits them, max 180 characters. No calorie numbers unless calories are in the facts.' },
       welcome_fitness: { type: 'string', description: 'Max, first chat message. Start with "Hi NAME, Max here." (skip the name if unknown), then one specific first step from their training plan. Max 170 characters. May end with one fitting emoji.' },
-      welcome_wellbeing: { type: 'string', description: 'Lena, first chat message. Start with "Lena here." then one specific first step for sleep or stress from their plan. Max 170 characters. May end with one fitting emoji.' },
-      welcome_nutrition: { type: 'string', description: 'Sam, first chat message. Start with "Sam here." then one specific first step from their food plan. Max 170 characters. May end with one fitting emoji.' },
+      welcome_wellbeing: { type: 'string', description: 'Lena, first chat message. Her name is shown above the bubble, so do not introduce herself. One specific first step for sleep or stress from their plan. Max 170 characters. May end with one fitting emoji.' },
+      welcome_nutrition: { type: 'string', description: 'Sam, first chat message. His name is shown above the bubble, so do not introduce himself. One specific first step from their food plan. Max 170 characters. May end with one fitting emoji.' },
     },
     required: ['intro', 'fitnessBecause', 'wellbeingBecause', 'nutritionBecause', 'welcome_fitness', 'welcome_wellbeing', 'welcome_nutrition'],
   };
@@ -191,7 +191,6 @@ export function applyTexts(plan: PlanData, t: PlanTexts): PlanData {
 // ---------- 2. coach group chat ----------
 export interface ChatMsg { from: 'user' | 'fitness' | 'wellbeing' | 'nutrition'; text: string }
 
-const FALLBACK_REPLY: ChatMsg = { from: 'wellbeing', text: 'Sorry, we lost the connection for a moment. Ask again, or talk to the team at the stand.' };
 
 const CRISIS_RE = /(suicid|kill myself|end (it|my life)|(don'?t|do not) want to (be here|live|go on)|self[- ]?harm|hurt myself|cut myself|no reason to live|better off dead|want to die|nicht mehr leben|umbringen|selbstmord|ritzen)/i;
 export const CRISIS_REPLY: ChatMsg = {
@@ -223,7 +222,7 @@ export async function coachReply(plan: PlanData, a: Answers, history: ChatMsg[],
     if (text) return [{ from, text }];
     return [{ from, text: "Good question for the team at the stand, they're happy to talk it through. Anything about your plan I can help with?" }];
   } catch {
-    return [FALLBACK_REPLY];
+    return [offlineReply(plan, message)];
   }
 }
 
@@ -231,7 +230,37 @@ export function fallbackWelcome(plan: PlanData): ChatMsg[] {
   const first = plan.fitness.sessions.find((s) => s.kind === 'strength');
   return [
     { from: 'fitness', text: `Hi${plan.person.name ? ` ${plan.person.name}` : ''}, Max here. Start with ${first?.title ?? 'your first session'} this week and keep 2 or 3 reps in the tank on every set 💪` },
-    { from: 'wellbeing', text: `Lena here. Your anchor is the wake-up time. ${plan.wellbeing.habits[0]} 🌙` },
-    { from: 'nutrition', text: `Sam here. Easiest first step: ${plan.nutrition.moreOf[0]?.toLowerCase() ?? 'a protein food at every meal'} 🥗` },
+    { from: 'wellbeing', text: `Your anchor is the wake-up time. ${plan.wellbeing.habits[0]} 🌙` },
+    { from: 'nutrition', text: `Easiest first step: ${plan.nutrition.moreOf[0]?.toLowerCase() ?? 'a protein food at every meal'} 🥗` },
   ];
+}
+
+// ---------- offline chat: used when the AI is off or unreachable ----------
+const TOPICS: { coach: ChatMsg['from']; re: RegExp }[] = [
+  { coach: 'wellbeing', re: /sleep|tired|bed|wake|insomn|stress|anx|calm|relax|focus|exam|nap|screen|phone|coffee|caffeine|mood|recover/i },
+  { coach: 'nutrition', re: /eat|food|meal|lunch|dinner|breakfast|snack|protein|fibre|fiber|calor|diet|drink|water|vegan|vegetarian|cook|hungry|sugar|weight/i },
+  { coach: 'fitness', re: /train|session|workout|exercise|gym|run|walk|step|muscle|sore|squat|push|cardio|minutes|sit|desk|strong|fit/i },
+];
+const OFFTOPIC_RE = /code|python|homework|politic|weather|football|bitcoin|crypto|joke|essay|song/i;
+
+export function offlineReply(plan: PlanData, message: string): ChatMsg {
+  if (CRISIS_RE.test(message)) return CRISIS_REPLY;
+  if (/pain|hurt|injur|chest|dizz|faint/i.test(message))
+    return { from: 'fitness', text: 'Skip any move that hurts. If the pain stays or keeps coming back, please see a doctor or physio before you train on.' };
+  if (OFFTOPIC_RE.test(message)) return { from: 'fitness', text: "That's outside what I can help with here. Want to look at your training week instead? 💪" };
+  const t = TOPICS.find((x) => x.re.test(message))?.coach ?? 'fitness';
+  if (t === 'wellbeing') {
+    const caffeine = /coffee|caffeine/i.test(message) ? plan.wellbeing.sleepBar.find((p) => p.kind === 'caffeine') : undefined;
+    if (caffeine) return { from: 'wellbeing', text: `Your last coffee is ${caffeine.time}. After that, switch to decaf or herbal tea 🌙` };
+    if (/stress|calm|anx|exam|relax/i.test(message)) return { from: 'wellbeing', text: `${plan.wellbeing.stressTool.name}: ${plan.wellbeing.stressTool.how} 🌿` };
+    return { from: 'wellbeing', text: `${plan.wellbeing.habits[0]} 🌙` };
+  }
+  if (t === 'nutrition') {
+    if (/protein/i.test(message)) return { from: 'nutrition', text: `Aim for ${plan.nutrition.targets.protein.palms}. Easy wins: eggs, yoghurt, beans or tofu 🥗` };
+    const swap = plan.nutrition.swaps[0];
+    return { from: 'nutrition', text: swap ? `${swap.title}: ${swap.text} 🥗` : `Start here: ${plan.nutrition.moreOf[0]?.toLowerCase() ?? 'a protein food at every meal'} 🥗` };
+  }
+  if (/minutes|short|quick|busy|no time/i.test(message) && plan.fitness.minimumVersion) return { from: 'fitness', text: `${plan.fitness.minimumVersion.replace(/^[^?]*\?\s*/, '').replace(/^\w/, (c) => c.toUpperCase())} ⏱️` };
+  const first = plan.fitness.sessions.find((s) => s.kind === 'strength');
+  return { from: 'fitness', text: `Start with ${first?.title.replace(/\s*\(.*\)/, '') ?? 'your first session'}: ${first?.exercises.slice(0, 3).map((e) => e.name.toLowerCase()).join(', ')}. Stop each set with 2 or 3 reps left 💪` };
 }

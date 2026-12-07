@@ -111,7 +111,7 @@ export function Result({ pass, plan, chat, sample, onDone }: { pass: string; pla
               const prev = msgs[i - 1];
               const grouped = prev && prev.from === m.from;
               return (
-                <div key={i} className={`row ${grouped ? 'grouped' : ''}`}>
+                <div key={i} className={`cmsg ${grouped ? 'grouped' : ''}`}>
                   {grouped ? <span className="av ghost" /> : <Avatar who={m.from} />}
                   <div className="them">
                     {!grouped && <div className="who"><b style={{ color: c.color }}>{c.name}</b><span>{c.role}</span></div>}
@@ -121,7 +121,7 @@ export function Result({ pass, plan, chat, sample, onDone }: { pass: string; pla
               );
             })}
             {typing && (
-              <div className="row">
+              <div className="cmsg">
                 {COACH[typing] ? <Avatar who={typing} /> : <span className="av stack">{Object.keys(COACH).map((k) => <Avatar key={k} who={k} size={18} />)}</span>}
                 <div className="them">
                   <div className="who"><span>{COACH[typing] ? `${COACH[typing].name} is typing` : 'Reading your question'}</span></div>
