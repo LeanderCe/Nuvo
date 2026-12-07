@@ -30,7 +30,13 @@ This file is sent with every request to the Nuvo coaches. It holds the evidence 
 
 **Caffeine (Drake 2013; Gardiner 2023 meta-analysis).** Caffeine 6 hours before bed still cut sleep by over an hour. A normal coffee should be at least about 9 hours before bed; a pre-workout or energy drink dose about 13 hours. Rule: last caffeine about 9 hours before lights-out.
 
-**Wind-down (NHS).** Relax for an hour before bed, screens away (the light keeps you alert), dark and quiet bedroom, no big late meal, no hard exercise in the last 4 hours, no alcohol to fall asleep. Naps: about 20 minutes, never longer than 30, not late in the day; skip naps if sleep at night is a problem.
+**Wind-down (NHS).** Relax for an hour before bed, screens away (the light keeps you alert), dark and quiet bedroom, no big late meal, no alcohol to fall asleep. Naps: about 20 minutes, never longer than 30, not late in the day; skip naps if sleep at night is a problem.
+
+**Evening training (Stutz 2019, Sports Medicine; Frimpong 2021, Sleep Medicine Reviews; Leota 2025, Nature Communications).** Training in the evening is fine for most healthy people and does not harm sleep on average. Only very hard sessions that end within about 1 hour of bedtime can make falling asleep harder. If you can, finish intense sessions 2 or more hours before bed. Easy movement like a walk or yoga is fine any time.
+
+**Alcohol (NHS; Sleep Foundation).** Alcohol can make you drowsy, but it breaks up sleep in the second half of the night and you wake less rested. Not as a sleep aid. Keep it small and early, and have water too.
+
+**Waking up in the night (NHS; AASM guideline on CBT-I).** Waking briefly at night is normal. If you lie awake for what feels like about 20 minutes, get up, do something calm in dim light, and go back to bed when sleepy. Don't check the time or the phone. Keep the same wake-up time the next morning. If it happens most nights for weeks, see a GP: CBT-I is the first treatment for insomnia.
 
 **Stress tool: cyclic sighing (Balban 2023, Cell Reports Medicine, randomised trial).** 5 minutes a day improved mood more than mindfulness meditation and lowered breathing rate. How: breathe in slowly through the nose, take a second short breath in to fill the lungs, then breathe out slowly and fully through the mouth. Repeat for 5 minutes.
 

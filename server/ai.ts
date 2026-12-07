@@ -12,6 +12,12 @@ let client: Anthropic | null = null;
 const getClient = () => (client ??= new Anthropic({ apiKey: process.env.ANTHROPIC_API_KEY, timeout: TIMEOUT_MS, maxRetries: 1 }));
 
 /** The knowledge sent with every call: coach rules + evidence base. Cached by the API (prompt caching). */
+/** Numbers that appear in the evidence base may be used in chat (they are vetted). */
+let KNOWLEDGE_NUMBERS: string | null = null;
+function knowledgeNumbers() {
+  return (KNOWLEDGE_NUMBERS ??= (readFileSync(join(ROOT, 'knowledge/coach-knowledge.md'), 'utf8').match(/\d[\d,.]*/g) ?? []).join(' '));
+}
+
 export function systemBlocks() {
   const rules = readFileSync(join(ROOT, 'knowledge/coach-rules.md'), 'utf8');
   const knowledge = readFileSync(join(ROOT, 'knowledge/coach-knowledge.md'), 'utf8');
@@ -217,10 +223,11 @@ export async function coachReply(plan: PlanData, a: Answers, history: ChatMsg[],
   const lastCoach = ([...history].reverse().find((m) => m.from !== 'user')?.from ?? 'fitness') as ChatMsg['from'];
   try {
     const out = await callJSON<{ coach: string; text: string }>(schema, prompt, 1200);
-    const text = cleanText(out.text, 300, facts + ' 0800 111 0 111 0221 892031 112', 'chat');
+    const text = cleanText(out.text, 300, `${facts} ${knowledgeNumbers()} 0800 111 0 111 0221 892031 112`, 'chat');
     const from = (['fitness', 'wellbeing', 'nutrition'].includes(out.coach) ? out.coach : lastCoach) as ChatMsg['from'];
     if (text) return [{ from, text }];
-    return [{ from, text: "Good question for the team at the stand, they're happy to talk it through. Anything about your plan I can help with?" }];
+    if (process.env.AI_DEBUG) console.error('[chat] rejected by checks:', out.text);
+    return [offlineReply(plan, message)];
   } catch {
     return [offlineReply(plan, message)];
   }
@@ -260,6 +267,8 @@ export function offlineReply(plan: PlanData, message: string): ChatMsg {
     const swap = plan.nutrition.swaps[0];
     return { from: 'nutrition', text: swap ? `${swap.title}: ${swap.text} 🥗` : `Start here: ${plan.nutrition.moreOf[0]?.toLowerCase() ?? 'a protein food at every meal'} 🥗` };
   }
+  if (/step|walk/i.test(message)) return { from: 'fitness', text: `${plan.fitness.steps} 🏃` };
+  if (/sit|desk|laptop/i.test(message)) return { from: 'fitness', text: `${plan.fitness.deskHabit} ⏱️` };
   if (/minutes|short|quick|busy|no time/i.test(message) && plan.fitness.minimumVersion) return { from: 'fitness', text: `${plan.fitness.minimumVersion.replace(/^[^?]*\?\s*/, '').replace(/^\w/, (c) => c.toUpperCase())} ⏱️` };
   const first = plan.fitness.sessions.find((s) => s.kind === 'strength');
   return { from: 'fitness', text: `Start with ${first?.title.replace(/\s*\(.*\)/, '') ?? 'your first session'}: ${first?.exercises.slice(0, 3).map((e) => e.name.toLowerCase()).join(', ')}. Stop each set with 2 or 3 reps left 💪` };
