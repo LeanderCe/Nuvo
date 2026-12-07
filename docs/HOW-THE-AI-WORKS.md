@@ -51,7 +51,16 @@ The chat is on a screen at a public stand, so the coaches never bring up the saf
 
 Edit `knowledge/coach-rules.md` (tone, names, scope) or `knowledge/coach-knowledge.md` (facts). No code change needed. Restart the server. Then run `npm run ai:check -- student chat` to see the effect.
 
-## Group chat (updated 7 Dec)
-- One chat, three avatars (Max 💪, Lena 🌙, Sam 🥗). For every question Claude picks **one** coach, the one whose topic it is, and writes one or two short sentences. The rules file has example replies so the tone stays the same.
+## Group chat (updated 7 Dec, evening)
+- One chat, three avatars in the order Max 💪 (Fitness), Sam 🥗 (Nutrition), Lena 🌙 (Wellbeing). Exactly **one** coach answers each message, in one or two short sentences.
+- **Who answers is decided in code first**, in this order:
+  1. The visitor tapped a coach in the "Ask" row above the input (`to` in the request). That coach answers, always.
+  2. The message names a coach ("Sam, …" or "@Lena"). That coach answers.
+  3. `routeCoach()` counts topic words in English and German (food, vegetarian, abnehmen → Sam; training, sets, keine Zeit → Max; sleep, stress, müde → Lena). A clear winner answers.
+  4. Only if nothing is clear, Claude picks the coach.
+  The prompt then tells Claude which coach must answer. Tested with `npx tsx scripts/chat-routing.ts` (16 cases).
+- **Personal answers.** Every chat call gets a `<visitor_profile>`: name, age, why they came, their own words, the goal per area (Fitness, Nutrition, Wellbeing), diet, training days, where they train, what they enjoy, barriers, tracker. Answer codes are turned into readable labels from `content/questions.json`. The coach must tie the answer to the visitor's goal, for example weight loss or more energy. Facts come from `knowledge/coach-knowledge.md` (WHO, NHS, DGE and the other sources).
+- German messages are understood; the answer is always English.
+- If a draft fails the checks, Claude gets one retry with the reason. If that fails too, `offlineReply()` answers with the same coach.
 - Chat messages may end with one small emoji. More than one is cut by code. The printed plan never has emojis.
-- Offline mode: if the AI is off or does not answer, `offlineReply()` in `server/ai.ts` picks the coach by keywords and answers from the plan (for example the caffeine cut-off time). Crisis and pain messages always get the fixed safe reply.
+- Offline mode: if the AI is off or does not answer, `offlineReply()` in `server/ai.ts` uses the same routing and answers from the plan (for example the caffeine cut-off time). If the topic is unclear it asks whether the question is about training, food, or sleep and stress. Crisis and pain messages always get the fixed safe reply.

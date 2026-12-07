@@ -18,7 +18,8 @@ export interface Q {
   max?: number;
   min?: number;
   showIf?: string;
-  required?: boolean;
+  /** core = builds the PDF or a safety rule (no skip); detail = fine-tunes one line; unused = not in the PDF */
+  plan?: 'core' | 'detail' | 'unused';
   under16Label?: string;
   skipLabel?: string;
   withText?: string;

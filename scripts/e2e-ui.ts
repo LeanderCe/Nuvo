@@ -72,8 +72,6 @@ if (process.env.GOODBYE !== '0' && (await page.locator('button:has-text("Finish"
   await page.click('button:has-text("Finish")');
   await page.waitForTimeout(400);
   await page.screenshot({ path: 'out/ui/99-goodbye.png', fullPage: true });
-  await page.locator('.scale11 button').nth(9).click();
-  await page.click('button.chip:has-text("€10")');
   await page.click('button:has-text("Done")');
   await page.waitForTimeout(400);
   console.log('thanks screen:', (await page.locator('text=Enjoy your plan').count()) > 0);

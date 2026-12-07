@@ -10,6 +10,10 @@ The build machine could not reach Junction, so `server/junction.ts` is written f
 Tested on 7 Dec: the WHOOP link page from Junction stays white. Junction's provider list (docs.junction.com/wearables/providers/introduction) says WHOOP has **no Junction default app**: it needs our own WHOOP developer app, entered in Junction as custom credentials, and Bring Your Own OAuth is only on the Grow and Scale plans. Garmin, Oura, Fitbit (Google Health) and Polar work with Junction's default app.
 - The app now hides the "Connect" button for WHOOP and asks WHOOP users for the three numbers instead.
 - To get WHOOP later: create a WHOOP developer app (up to 10 users without review) and a Junction plan with BYOO.
+- Second option: call the WHOOP API directly from `server/` with our own WHOOP app (OAuth). Not built yet.
+
+## Questions not used in the plan
+N7 and B6 are tagged `unused`; C3, F7, N3, N5, N8, B7, B8 only fine-tune one line. Open the kiosk with `?review=1` to see the tags. The team decides whether to keep them for research or cut them to save time.
 
 ## 3. Apple Watch / Apple Health
 Checked in Junction's docs (Dec 2026): Apple Health works **without our own iOS app**. The visitor installs Junction's free iOS app "Vital Connect", allows Health access and types a one-time code that our app shows. Data then syncs to Junction.

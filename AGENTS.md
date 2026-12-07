@@ -28,7 +28,7 @@ Long term the product moves to an EU-hosted model (for example Mistral) and a Su
 
 | You want to change | Edit | Then |
 |---|---|---|
-| A question or answer option | `content/questions.json` | `npm run check`, click through once |
+| A question or answer option | `content/questions.json` (set `"plan": core/detail/unused`) | `npm run check`, click through once with `?review=1` |
 | Exercises, foods, parks | `content/*.json` | `npm run pdf:personas`, look at `out/*.pdf` |
 | How plans are calculated | `src/rules/*.ts`, `src/safety/index.ts` | add or update a test in `tests/rules.test.ts` |
 | What the coaches know | `knowledge/coach-knowledge.md` (+ source in `research-notes.md`) | `npx tsx scripts/chat-battery.ts` |

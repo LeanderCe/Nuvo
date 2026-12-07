@@ -176,16 +176,17 @@ app.get<{ Params: { id: string } }>('/api/qr/:id', async (req, reply) => {
 });
 
 // ---------- coach chat ----------
-app.post<{ Params: { pass: string }; Body: { message: string } }>('/api/session/:pass/chat', async (req, reply) => {
+app.post<{ Params: { pass: string }; Body: { message: string; to?: string } }>('/api/session/:pass/chat', async (req, reply) => {
   const r = getRow(req.params.pass);
   if (!r?.plan) return reply.code(404).send({ error: 'no plan yet' });
   const message = String(req.body?.message ?? '').trim().slice(0, 600);
   if (!message) return reply.code(400).send({ error: 'empty' });
   const history: ChatMsg[] = JSON.parse(r.chat);
   const plan: PlanData = JSON.parse(r.plan);
+  const to = (['fitness', 'nutrition', 'wellbeing'] as const).find((c) => c === req.body?.to);
   const replies = AI_ENABLED
-    ? await coachReply(plan, JSON.parse(r.answers), history, message)
-    : [offlineReply(plan, message)];
+    ? await coachReply(plan, JSON.parse(r.answers), history, message, to)
+    : [offlineReply(plan, message, to)];
   const next = [...history, { from: 'user' as const, text: message }, ...replies];
   save(r.pass, { chat: next });
   return { replies };
@@ -304,7 +305,7 @@ const h=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt
 async function api(u,o={}){const r=await fetch(u,{...o,headers:{'x-staff-pin':PIN}});if(r.status===403)throw new Error('Wrong PIN');return r.json()}
 async function go(){PIN=document.getElementById('pin').value;try{await load();sessionStorage.setItem('pin',PIN)}catch(e){document.getElementById('err').textContent=e.message}}
 async function load(){const d=await api('/api/staff');document.getElementById('login').hidden=true;document.getElementById('app').hidden=false;
-document.getElementById('kpis').innerHTML=[['Visitors',d.counts.total],['Plans',d.counts.finished||0],['Sign-ups',d.contacts.n],['Recommend (0-10)',d.feedback.n?d.feedback.avg+' ('+d.feedback.n+')':'-'],['AI',d.ai?'on':'off'],['Wearables',d.junction?'on':'off']].map(([k,v])=>'<div class="k">'+k+'<b>'+h(v)+'</b></div>').join('');
+document.getElementById('kpis').innerHTML=[['Visitors',d.counts.total],['Plans',d.counts.finished||0],['Sign-ups',d.contacts.n],['AI',d.ai?'on':'off'],['Wearables',d.junction?'on':'off']].map(([k,v])=>'<div class="k">'+k+'<b>'+h(v)+'</b></div>').join('');
 document.getElementById('rows').innerHTML=d.recent.map(r=>'<tr><td>'+h(r.pass)+'</td><td>'+h(r.name||'')+'</td><td>'+h(r.tracker||'')+'</td><td>'+(r.finished?'Plan ready':'In progress')+'</td><td>'+(r.ai===null?'':r.ai?'yes':'rules only')+'</td><td>'+(r.finished?'<a class="b" target="_blank" href="/api/session/'+encodeURIComponent(r.pass)+'/plan.pdf">PDF</a> <button onclick="pr(\\''+h(r.pass)+'\\')">Print</button>':'')+'</td></tr>').join('')}
 async function pr(p){const r=await fetch('/api/session/'+encodeURIComponent(p)+'/print',{method:'POST'});alert(r.ok?'Sent to printer':'Printer did not answer')}
 async function wipe(all){if(!confirm(all?'Delete ALL sessions, stats and waitlist sign-ups? This cannot be undone.':'Delete all visitor sessions? This cannot be undone.'))return;const d=await api('/api/admin/wipe'+(all?'?all=1':''),{method:'POST'});alert('Done');load()}

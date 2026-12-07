@@ -11,6 +11,9 @@ import { Result } from './ui/Result';
 const QUESTIONS = content.questions as unknown as Q[];
 const STATIONS = content.stations;
 type Mode = 'all' | '1' | '2' | '3';
+// ?review=1 shows for every question whether the PDF uses it (for the team review)
+const REVIEW = typeof location !== 'undefined' && new URLSearchParams(location.search).get('review') === '1';
+
 const STATION_SET: Record<Mode, string[]> = {
   all: ['checkin', 'fitness', 'nutrition', 'wellbeing'],
   '1': ['checkin', 'fitness'],
@@ -155,7 +158,7 @@ export function App() {
     update(cleared as Partial<Answers>);
     next();
   }
-  const canSkip = !q.required && q.type !== 'info' && q.type !== 'signup';
+  const canSkip = (q.plan === 'detail' || q.plan === 'unused') && q.type !== 'info';
 
   const back = () => { const i = Math.max(0, idx - 1); setIdx(i); if (pass) remember(pass, i); };
 
@@ -234,6 +237,11 @@ export function App() {
         <div className="pass">Pass {pass}</div>
       </header>
       {'coach' in station && station.coach && <div className="coach-tag" style={{ color: station.color }}>{station.coach as string}</div>}
+      {REVIEW && q.plan && q.type !== 'info' && (
+        <div className={`review-tag ${q.plan}`}>
+          {q.id}: {q.plan === 'core' ? 'Builds the PDF or a safety rule (no skip)' : q.plan === 'detail' ? 'Only fine-tunes one line in the PDF (can skip)' : 'Not used in the PDF at all (can skip)'}
+        </div>
+      )}
       <main className="qwrap">
         {q.type === 'wearable' ? (
           <Wearable q={q} pass={pass!} a={answers} update={update} junction={!!health?.junction} />

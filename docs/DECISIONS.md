@@ -2,11 +2,19 @@
 
 Newest first. Add a line here whenever you change how something works and why.
 
+## 7 Dec 2026 (night, after the team call prep)
+
+- **Feedback questions removed.** No "would you recommend Nuvo" score and no price question. The end screen is only "Stay in touch".
+- **Skip only where the plan does not need the answer.** Each question is tagged `core`, `detail` or `unused`. Only `detail` and `unused` show "Skip". Unused today: N7 and B6. Detail only: C3, F7, N3, N5, N8, B7, B8. Open `?review=1` to see the tags. The team decides whether to keep the unused ones.
+- **The right coach answers.** A tapped coach or a named coach always answers. Otherwise topic words in English and German decide, and only then the AI. Reason: a vegetarian food question was answered by Max with a strength exercise.
+- **Chat answers are personal.** The coaches get the visitor's goals, diet and barriers, so a weight-loss visitor gets a weight-loss answer.
+- **Vegetarian and vegan knowledge added** (DGE 2024 position, Harvard plate, NHS iron).
+
 ## 7 Dec 2026 (evening, after Leander's first test)
 
-- **Skip button** on every question except consent (C2), age (C4) and the PAR-Q safety check (C8), marked `"required": true` in `content/questions.json`. Skipping clears a half-given answer. The rules build a plan with any single answer missing (tested).
+- **Skip button** on every question except consent (C2), age (C4) and the PAR-Q safety check (C8). (Replaced later the same day by the `plan` tags, see above.) Skipping clears a half-given answer. The rules build a plan with any single answer missing (tested).
 - **A skipped eating screen (SCOFF) means no calorie numbers.** Calories need all five SCOFF answers and a negative result.
-- **Feedback and sign-up moved to the end.** After the plan, "Finish" opens "Before you go": recommend score 0 to 10, price question, waitlist, beta, research circle. Then a thank-you screen. The "email me my plan" box was removed because email sending is not built.
+- **Feedback and sign-up moved to the end.** After the plan, "Finish" opens "Before you go": recommend score 0 to 10, price question, waitlist, beta, research circle (score and price removed later the same day). Then a thank-you screen. The "email me my plan" box was removed because email sending is not built.
 - **Wearable login note.** Under "Connect" the app says visitors sign in on the brand's own page and Nuvo never sees their password.
 - **Plan:** the week 8 box says "Write your numbers on the lines with a pen." The empty lines are on purpose.
 

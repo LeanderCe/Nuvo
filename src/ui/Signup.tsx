@@ -1,9 +1,8 @@
 import type { Answers } from '../types';
 
 /**
- * "Before you go": shown after the visitor has their plan and taps Finish.
- * Everything here is optional. Feedback (S7 recommend score, S6 price) is anonymous;
- * the email (S1) is only stored when a box below it is ticked.
+ * "Stay in touch": shown after the visitor has their plan and taps Finish.
+ * Everything here is optional. The email (S1) is only stored when a box is ticked.
  */
 export function Signup({ a, update }: { a: Answers; update: (p: Partial<Answers>) => void }) {
   const box = (key: 'S2' | 'S3' | 'S4' | 'S5', text: string) => (
@@ -14,25 +13,8 @@ export function Signup({ a, update }: { a: Answers; update: (p: Partial<Answers>
   );
   return (
     <div>
-      <h1 className="qtitle">Before you go</h1>
-      <p className="help">Three quick questions. All optional.</p>
-
-      <h2 className="sub">How likely are you to recommend Nuvo to a friend?</h2>
-      <div className="scale11">
-        {Array.from({ length: 11 }, (_, n) => (
-          <button key={n} className={`chip ${a.S7 === n ? 'on' : ''}`} onClick={() => update({ S7: a.S7 === n ? undefined : n })}>{n}</button>
-        ))}
-      </div>
-      <div className="scale11-legend"><span>Not likely</span><span>Very likely</span></div>
-
-      <h2 className="sub">If Nuvo cost this per month, would you reserve a founding membership?</h2>
-      <div className="chips">
-        {['€5', '€10', '€15', '€20', "I wouldn't pay"].map((p) => (
-          <button key={p} className={`chip ${a.S6 === p ? 'on' : ''}`} onClick={() => update({ S6: a.S6 === p ? undefined : p })}>{p}</button>
-        ))}
-      </div>
-
-      <h2 className="sub">Stay in touch</h2>
+      <h1 className="qtitle">Stay in touch</h1>
+      <p className="help">Optional. Leave your email only if you want one of these.</p>
       <input className="text" type="email" placeholder="Email (only needed for the boxes below)" value={a.S1 ?? ''} onChange={(e) => update({ S1: e.target.value })} />
       <div className="ticks">
         {box('S3', 'Put me on the Nuvo waitlist: tell me when the app launches.')}

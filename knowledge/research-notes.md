@@ -374,6 +374,12 @@ Sources:
 - Dunstan DW et al. Breaking Up Prolonged Sitting Reduces Postprandial Glucose and Insulin Responses. Diabetes Care 2012. https://doi.org/10.2337/dc11-1931
 - Interrupting prolonged sitting with repeated chair stands or short walks reduces postprandial insulinemia in healthy adults. J Appl Physiol 2021. https://journals.physiology.org/doi/full/10.1152/japplphysiol.00796.2020
 
+## Added 7 Dec 2026: vegetarian and vegan eating
+
+- DGE (German Nutrition Society), Update of the DGE position on vegan diet, Ernaehrungs Umschau international 7/2024 (Klug A et al.). Key line: for the general population a vegan diet can be health-promoting, provided that vitamin B12 is supplemented, the food selection is balanced and well planned, and critical nutrients are covered. https://www.dge.de/wissenschaft/stellungnahmen-und-positionspapiere/positionen/update-of-the-dge-position-on-vegan-diet/
+- Harvard Healthy Eating Plate: beans, nuts, tofu, eggs and dairy as protein options. https://nutritionsource.hsph.harvard.edu/healthy-eating-plate/
+- Iron from plants with vitamin C: general nutrition guidance (DGE, NHS "Iron" page). https://www.nhs.uk/conditions/vitamins-and-minerals/iron/
+
 ---
 
 ## Summary of corrections

@@ -25,6 +25,7 @@ export function Result({ pass, plan, chat, sample, onDone }: { pass: string; pla
   const [msgs, setMsgs] = useState<ChatMsg[]>([]);
   const [typing, setTyping] = useState<string | null>(null);
   const [text, setText] = useState('');
+  const [to, setTo] = useState<string | null>(null); // coach the visitor picked, or null = the right coach answers
   const [printing, setPrinting] = useState<'idle' | 'sending' | 'sent' | 'failed'>('idle');
   const end = useRef<HTMLDivElement>(null);
 
@@ -55,7 +56,7 @@ export function Result({ pass, plan, chat, sample, onDone }: { pass: string; pla
     setMsgs((x) => [...x, { from: 'user', text: message }]);
     setTyping('team');
     try {
-      const r = await api.chat(pass, message);
+      const r = await api.chat(pass, message, to ?? undefined);
       for (const m of r.replies) {
         setTyping(m.from);
         await new Promise((res) => setTimeout(res, 450 + Math.min(900, m.text.length * 4)));
@@ -104,6 +105,13 @@ export function Result({ pass, plan, chat, sample, onDone }: { pass: string; pla
               <p><i className="live" /> Your Nuvo coaches</p>
             </div>
           </header>
+          <div className="askto">
+            <span>Ask</span>
+            <button className={`pill ${to === null ? 'on' : ''}`} onClick={() => setTo(null)}>All three</button>
+            {Object.entries(COACH).map(([k, c]) => (
+              <button key={k} className={`pill ${to === k ? 'on' : ''}`} onClick={() => setTo(to === k ? null : k)}><span>{c.emoji}</span>{c.name}</button>
+            ))}
+          </div>
           <div className="msgs">
             <div className="sys">They have read your answers{plan.watchLine ? ' and your watch data' : ''}. Ask anything about your plan, the right coach answers.</div>
             {msgs.map((m, i) => {
@@ -136,7 +144,7 @@ export function Result({ pass, plan, chat, sample, onDone }: { pass: string; pla
             <div className="sugg">{SUGGESTIONS.map((s) => <button key={s.t} className="pill" onClick={() => send(s.t)}><span>{s.e}</span>{s.t}</button>)}</div>
           )}
           <form className="composer" onSubmit={(e) => { e.preventDefault(); send(text); }}>
-            <input value={text} onChange={(e) => setText(e.target.value)} placeholder="Ask your coaches…" maxLength={500} />
+            <input value={text} onChange={(e) => setText(e.target.value)} placeholder={to ? `Ask ${COACH[to].name}…` : 'Ask your coaches…'} maxLength={500} />
             <button className="send" aria-label="Send" disabled={!text.trim() || !!typing}>
               <svg viewBox="0 0 24 24" width="20" height="20"><path d="M12 19V5M5 12l7-7 7 7" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" /></svg>
             </button>

@@ -1,5 +1,5 @@
 {
-  "_note": "All visitor-facing questions. Edit texts here, not in code. type decides the input. Scale wording must match the official forms (see content/scales-official.md).",
+  "_note": "plan: core = builds the PDF or a safety rule, cannot be skipped; detail = fine-tunes one line, can be skipped; unused = not used in the PDF, can be skipped (shown with ?review=1). All visitor-facing questions. Edit texts here, not in code. type decides the input. Scale wording must match the official forms (see content/scales-official.md).",
   "stations": [
     { "id": "checkin", "label": "Check-in", "color": "#6B4630" },
     { "id": "fitness", "label": "Fitness", "color": "#E8956B", "coach": "Max, your fitness coach" },
@@ -8,15 +8,15 @@
   ],
   "questions": [
     { "id": "C1", "station": "checkin", "type": "info", "title": "Three coaches. 12 minutes. An 8-week plan to take home.", "body": "A fitness coach, a nutrition coach and a wellbeing coach look at your answers, and your tracker data if you have one, then print your personal plan.", "button": "Start" },
-    { "id": "C2", "required": true, "station": "checkin", "type": "consent", "title": "Before we start", "body": "I agree that Nuvo uses my answers, including health information and data from my tracker, to make my plan today. My answers are deleted at the end of the day.", "options": [ { "value": "agree", "label": "I agree" }, { "value": "decline", "label": "No thanks" } ] },
-    { "id": "C3", "station": "checkin", "type": "text", "title": "What's your first name?", "help": "It goes on top of your plan.", "optional": true, "placeholder": "First name" },
-    { "id": "C4", "required": true, "station": "checkin", "type": "age", "title": "How old are you?", "min": 16, "max": 99, "under16Label": "I'm under 16" },
-    { "id": "C5", "station": "checkin", "type": "single", "title": "Which sex should we use for the estimates?", "help": "Only used for energy and portion estimates.", "options": [ { "value": "female", "label": "Female" }, { "value": "male", "label": "Male" }, { "value": "na", "label": "Prefer not to say" } ] },
-    { "id": "C6", "station": "checkin", "type": "single", "title": "Are you pregnant, or have you had a baby in the last 6 months?", "showIf": "notMale", "options": [ { "value": "no", "label": "No" }, { "value": "yes", "label": "Yes" }, { "value": "na", "label": "Prefer not to say" } ] },
-    { "id": "C7", "station": "checkin", "type": "multi", "max": 3, "title": "What do you want from the next 8 weeks?", "help": "Pick up to 3. Your first pick is your main goal.", "options": [
+    { "id": "C2", "plan": "core", "station": "checkin", "type": "consent", "title": "Before we start", "body": "I agree that Nuvo uses my answers, including health information and data from my tracker, to make my plan today. My answers are deleted at the end of the day.", "options": [ { "value": "agree", "label": "I agree" }, { "value": "decline", "label": "No thanks" } ] },
+    { "id": "C3", "plan": "detail", "station": "checkin", "type": "text", "title": "What's your first name?", "help": "It goes on top of your plan.", "optional": true, "placeholder": "First name" },
+    { "id": "C4", "plan": "core", "station": "checkin", "type": "age", "title": "How old are you?", "min": 16, "max": 99, "under16Label": "I'm under 16" },
+    { "id": "C5", "plan": "core", "station": "checkin", "type": "single", "title": "Which sex should we use for the estimates?", "help": "Only used for energy and portion estimates.", "options": [ { "value": "female", "label": "Female" }, { "value": "male", "label": "Male" }, { "value": "na", "label": "Prefer not to say" } ] },
+    { "id": "C6", "plan": "core", "station": "checkin", "type": "single", "title": "Are you pregnant, or have you had a baby in the last 6 months?", "showIf": "notMale", "options": [ { "value": "no", "label": "No" }, { "value": "yes", "label": "Yes" }, { "value": "na", "label": "Prefer not to say" } ] },
+    { "id": "C7", "plan": "core", "station": "checkin", "type": "multi", "max": 3, "title": "What do you want from the next 8 weeks?", "help": "Pick up to 3. Your first pick is your main goal.", "options": [
       { "value": "stronger", "label": "Get stronger" }, { "value": "lose", "label": "Lose some weight" }, { "value": "fitter", "label": "Get fitter" }, { "value": "energy", "label": "More energy" },
       { "value": "sleep", "label": "Sleep better" }, { "value": "stress", "label": "Less stress" }, { "value": "eat", "label": "Eat healthier" }, { "value": "focus", "label": "Focus better" } ] },
-    { "id": "C8", "required": true, "station": "checkin", "type": "yesno-list", "title": "Quick safety check", "help": "Seven questions from the PAR-Q+, the standard check trainers use.", "items": [
+    { "id": "C8", "plan": "core", "station": "checkin", "type": "yesno-list", "title": "Quick safety check", "help": "Seven questions from the PAR-Q+, the standard check trainers use.", "items": [
       "Has your doctor ever said that you have a heart condition OR high blood pressure?",
       "Do you feel pain in your chest at rest, during your daily activities of living, OR when you do physical activity?",
       "Do you lose balance because of dizziness OR have you lost consciousness in the last 12 months? Please answer NO if your dizziness was associated with over-breathing (including during vigorous exercise).",
@@ -24,58 +24,58 @@
       "Are you currently taking prescribed medications for a chronic medical condition?",
       "Do you currently have (or have had within the past 12 months) a bone, joint, or soft tissue (muscle, ligament, or tendon) problem that could be made worse by becoming more physically active? Please answer NO if you had a problem in the past, but it does not limit your current ability to be physically active.",
       "Has your doctor ever said that you should only do medically supervised physical activity?" ] },
-    { "id": "C9", "station": "checkin", "type": "wearable", "title": "Do you wear a tracker?", "help": "Connect it and your coaches read your sleep, steps and heart rate directly.", "options": [
+    { "id": "C9", "plan": "core", "station": "checkin", "type": "wearable", "title": "Do you wear a tracker?", "help": "Connect it and your coaches read your sleep, steps and heart rate directly.", "options": [
       { "value": "apple", "label": "Apple Watch" }, { "value": "garmin", "label": "Garmin" }, { "value": "oura", "label": "Oura" }, { "value": "whoop", "label": "WHOOP" },
       { "value": "fitbit", "label": "Fitbit / Google" }, { "value": "samsung", "label": "Samsung" }, { "value": "polar", "label": "Polar" }, { "value": "other", "label": "Other" }, { "value": "none", "label": "None" } ] },
 
-    { "id": "F1", "station": "fitness", "type": "single", "title": "Which fitness result matters most to you?", "options": [
+    { "id": "F1", "plan": "core", "station": "fitness", "type": "single", "title": "Which fitness result matters most to you?", "options": [
       { "value": "strength", "label": "Get stronger / build muscle" }, { "value": "lean", "label": "Get leaner" }, { "value": "stamina", "label": "Better stamina" }, { "value": "mobility", "label": "Move more, feel less stiff" }, { "value": "healthy", "label": "Stay healthy" } ] },
-    { "id": "F2", "station": "fitness", "type": "circles", "min": 0, "max": 7, "title": "In a normal week, on how many days do you exercise for 20+ minutes hard enough to breathe faster?" },
-    { "id": "F3", "station": "fitness", "type": "single", "title": "How long have you done strength training regularly?", "options": [
+    { "id": "F2", "plan": "core", "station": "fitness", "type": "circles", "min": 0, "max": 7, "title": "In a normal week, on how many days do you exercise for 20+ minutes hard enough to breathe faster?" },
+    { "id": "F3", "plan": "core", "station": "fitness", "type": "single", "title": "How long have you done strength training regularly?", "options": [
       { "value": "never", "label": "Never" }, { "value": "lt6m", "label": "Less than 6 months" }, { "value": "6to24m", "label": "6–24 months" }, { "value": "2y", "label": "2+ years" } ] },
-    { "id": "F4", "station": "fitness", "type": "circles", "min": 1, "max": 6, "title": "How many days a week can you realistically train for the next 8 weeks?" },
-    { "id": "F5", "station": "fitness", "type": "single", "title": "How long do you like a session to be?", "options": [
+    { "id": "F4", "plan": "core", "station": "fitness", "type": "circles", "min": 1, "max": 6, "title": "How many days a week can you realistically train for the next 8 weeks?" },
+    { "id": "F5", "plan": "core", "station": "fitness", "type": "single", "title": "How long do you like a session to be?", "options": [
       { "value": 20, "label": "20 min" }, { "value": 30, "label": "30 min" }, { "value": 45, "label": "45 min" }, { "value": 60, "label": "60 min" }, { "value": 75, "label": "75+ min" } ] },
-    { "id": "F6", "station": "fitness", "type": "single", "title": "Where will you train?", "options": [
+    { "id": "F6", "plan": "core", "station": "fitness", "type": "single", "title": "Where will you train?", "options": [
       { "value": "gym", "label": "Gym" }, { "value": "home_equipment", "label": "Home with dumbbells or bands" }, { "value": "home_none", "label": "Home, no equipment" }, { "value": "outdoors", "label": "Outdoors" }, { "value": "classes", "label": "Classes" } ] },
-    { "id": "F7", "station": "fitness", "type": "multi", "title": "What do you enjoy?", "help": "Pick any.", "options": [
+    { "id": "F7", "plan": "detail", "station": "fitness", "type": "multi", "title": "What do you enjoy?", "help": "Pick any.", "options": [
       { "value": "lifting", "label": "Lifting" }, { "value": "running", "label": "Running" }, { "value": "cycling", "label": "Cycling" }, { "value": "swimming", "label": "Swimming" }, { "value": "hiit", "label": "HIIT / classes" },
       { "value": "yoga", "label": "Yoga / Pilates" }, { "value": "team", "label": "Team sport" }, { "value": "walking", "label": "Walking" }, { "value": "climbing", "label": "Climbing" } ] },
-    { "id": "F8", "station": "fitness", "type": "barriers", "title": "What usually gets in the way of training?", "help": "Pick up to 2. Then tell us about any pain.", "max": 2, "options": [
+    { "id": "F8", "plan": "core", "station": "fitness", "type": "barriers", "title": "What usually gets in the way of training?", "help": "Pick up to 2. Then tell us about any pain.", "max": 2, "options": [
       { "value": "time", "label": "No time (deadlines, exams)" }, { "value": "irregular", "label": "Irregular schedule" }, { "value": "dontknow", "label": "Don't know what to do" }, { "value": "energy", "label": "Low energy" }, { "value": "bored", "label": "Get bored" }, { "value": "expensive", "label": "Gym is too expensive" } ],
       "painTitle": "Any pain or injury that limits you?", "painOptions": [
       { "value": "back", "label": "Back" }, { "value": "neck", "label": "Neck" }, { "value": "shoulder", "label": "Shoulder" }, { "value": "hip", "label": "Hip" }, { "value": "knee", "label": "Knee" }, { "value": "ankle", "label": "Ankle" }, { "value": "none", "label": "None" } ] },
 
-    { "id": "N1", "station": "nutrition", "type": "single", "title": "What do you most want food to do for you?", "options": [
+    { "id": "N1", "plan": "core", "station": "nutrition", "type": "single", "title": "What do you most want food to do for you?", "options": [
       { "value": "lose", "label": "Lose some weight" }, { "value": "gain", "label": "Gain weight or build muscle" }, { "value": "energy", "label": "More steady energy" }, { "value": "healthier", "label": "Eat healthier overall" }, { "value": "focus", "label": "Focus better" }, { "value": "bloating", "label": "Less bloating" } ] },
-    { "id": "N2", "station": "nutrition", "type": "height-weight", "title": "Height and weight, for your numbers", "showIf": "adultNotPregnant", "skipLabel": "Skip, I'd rather not see numbers" },
-    { "id": "N3", "station": "nutrition", "type": "single", "title": "How many times do you eat on a normal day?", "options": [ { "value": "1-2", "label": "1–2" }, { "value": "3", "label": "3" }, { "value": "4", "label": "4" }, { "value": "5+", "label": "5+" } ] },
-    { "id": "N4", "station": "nutrition", "type": "single", "title": "How do you eat?", "withText": "Any allergies or foods you must avoid?", "options": [
+    { "id": "N2", "plan": "core", "station": "nutrition", "type": "height-weight", "title": "Height and weight, for your numbers", "showIf": "adultNotPregnant", "skipLabel": "Skip, I'd rather not see numbers" },
+    { "id": "N3", "plan": "detail", "station": "nutrition", "type": "single", "title": "How many times do you eat on a normal day?", "options": [ { "value": "1-2", "label": "1–2" }, { "value": "3", "label": "3" }, { "value": "4", "label": "4" }, { "value": "5+", "label": "5+" } ] },
+    { "id": "N4", "plan": "core", "station": "nutrition", "type": "single", "title": "How do you eat?", "withText": "Any allergies or foods you must avoid?", "options": [
       { "value": "everything", "label": "Everything" }, { "value": "vegetarian", "label": "Vegetarian" }, { "value": "vegan", "label": "Vegan" }, { "value": "pescatarian", "label": "Pescatarian" }, { "value": "halal", "label": "Halal" }, { "value": "kosher", "label": "Kosher" }, { "value": "nodairy", "label": "No dairy" }, { "value": "nogluten", "label": "No gluten" } ] },
-    { "id": "N5", "station": "nutrition", "type": "multi", "title": "How do you usually feel during the day?", "help": "Pick any.", "options": [
+    { "id": "N5", "plan": "detail", "station": "nutrition", "type": "multi", "title": "How do you usually feel during the day?", "help": "Pick any.", "options": [
       { "value": "dip", "label": "Afternoon energy dip" }, { "value": "tired_morning", "label": "Tired mornings" }, { "value": "hungry", "label": "Hungry between meals" }, { "value": "cravings", "label": "Sweet cravings" }, { "value": "bloated", "label": "Bloated after meals" }, { "value": "focus", "label": "Hard to focus" }, { "value": "fine", "label": "I feel fine" } ] },
-    { "id": "N6", "station": "nutrition", "type": "habits", "title": "Quick habits", "rows": [
+    { "id": "N6", "plan": "core", "station": "nutrition", "type": "habits", "title": "Quick habits", "rows": [
       { "key": "fv", "label": "Fruit and veg portions a day", "options": [ { "value": "0-1", "label": "0–1" }, { "value": "2-3", "label": "2–3" }, { "value": "4-5", "label": "4–5" }, { "value": "5+", "label": "5+" } ] },
       { "key": "grains", "label": "Bread, pasta and rice are mostly", "options": [ { "value": "white", "label": "White" }, { "value": "mixed", "label": "Mixed" }, { "value": "wholegrain", "label": "Wholegrain" } ] },
       { "key": "pulses", "label": "Beans, lentils or chickpeas a week", "options": [ { "value": "0", "label": "0" }, { "value": "1-2", "label": "1–2" }, { "value": "3+", "label": "3+" } ] },
       { "key": "drinks", "label": "Drinks", "options": [ { "value": "water", "label": "Mostly water" }, { "value": "sugary", "label": "Sugary drinks daily" }, { "value": "caffeine", "label": "Lots of coffee or energy drinks" } ] },
       { "key": "protein", "label": "Protein at most meals", "options": [ { "value": "yes", "label": "Yes" }, { "value": "sometimes", "label": "Sometimes" }, { "value": "rarely", "label": "Rarely" } ] },
       { "key": "takeaway", "label": "Takeaway or ready meals a week", "options": [ { "value": "0-1", "label": "0–1" }, { "value": "2-3", "label": "2–3" }, { "value": "4+", "label": "4+" } ] } ] },
-    { "id": "N7", "station": "nutrition", "type": "single", "title": "How much time do you have to cook on a weekday?", "options": [ { "value": "none", "label": "None" }, { "value": "15", "label": "About 15 min" }, { "value": "30", "label": "About 30 min" }, { "value": "45", "label": "45 min+" } ] },
-    { "id": "N8", "station": "nutrition", "type": "multi", "title": "Tap anything you won't eat.", "optional": true, "options": [
+    { "id": "N7", "plan": "unused", "station": "nutrition", "type": "single", "title": "How much time do you have to cook on a weekday?", "options": [ { "value": "none", "label": "None" }, { "value": "15", "label": "About 15 min" }, { "value": "30", "label": "About 30 min" }, { "value": "45", "label": "45 min+" } ] },
+    { "id": "N8", "plan": "detail", "station": "nutrition", "type": "multi", "title": "Tap anything you won't eat.", "optional": true, "options": [
       { "value": "eggs", "label": "Eggs" }, { "value": "fish", "label": "Fish" }, { "value": "chicken", "label": "Chicken" }, { "value": "redmeat", "label": "Red meat" }, { "value": "tofu", "label": "Tofu" }, { "value": "pulses", "label": "Beans and lentils" },
       { "value": "yogurt", "label": "Greek yogurt or quark" }, { "value": "oats", "label": "Oats" }, { "value": "rice", "label": "Rice" }, { "value": "broccoli", "label": "Broccoli" }, { "value": "mushrooms", "label": "Mushrooms" }, { "value": "nuts", "label": "Nuts" } ] },
-    { "id": "N9", "station": "nutrition", "type": "yesno-list", "title": "A few questions about how you relate to food", "help": "Five quick questions (SCOFF). They help us decide which numbers are useful for you.", "items": [
+    { "id": "N9", "plan": "core", "station": "nutrition", "type": "yesno-list", "title": "A few questions about how you relate to food", "help": "Five quick questions (SCOFF). They help us decide which numbers are useful for you.", "items": [
       "Do you make yourself sick because you feel uncomfortably full?",
       "Do you worry you have lost control over how much you eat?",
       "Have you recently lost more than about 6 kg in a 3-month period?",
       "Do you believe yourself to be fat when others say you are too thin?",
       "Would you say that food dominates your life?" ] },
 
-    { "id": "B1", "station": "wellbeing", "type": "vision", "title": "In 8 weeks, what would feeling better look like for you?", "help": "Pick any. Add your own words if you like.", "options": [
+    { "id": "B1", "plan": "core", "station": "wellbeing", "type": "vision", "title": "In 8 weeks, what would feeling better look like for you?", "help": "Pick any. Add your own words if you like.", "options": [
       { "value": "fall_asleep", "label": "Fall asleep easily" }, { "value": "wake_rested", "label": "Wake up rested" }, { "value": "calmer", "label": "Feel calmer" }, { "value": "switch_off", "label": "Switch off after work" }, { "value": "focus", "label": "Focus better" }, { "value": "mood", "label": "Better mood" } ], "placeholder": "In my own words…" },
-    { "id": "B2", "station": "wellbeing", "type": "times", "title": "On work days, when do you go to bed and wake up? And on free days?", "fields": [ { "key": "workBed", "label": "Work days: lights out", "default": "23:30" }, { "key": "workWake", "label": "Work days: wake up", "default": "07:00" }, { "key": "freeWake", "label": "Free days: wake up", "default": "09:00" } ] },
-    { "id": "B3", "station": "wellbeing", "type": "scale-list", "title": "Sleep check", "help": "Insomnia Severity Index. Think about the last 2 weeks.", "items": [
+    { "id": "B2", "plan": "core", "station": "wellbeing", "type": "times", "title": "On work days, when do you go to bed and wake up? And on free days?", "fields": [ { "key": "workBed", "label": "Work days: lights out", "default": "23:30" }, { "key": "workWake", "label": "Work days: wake up", "default": "07:00" }, { "key": "freeWake", "label": "Free days: wake up", "default": "09:00" } ] },
+    { "id": "B3", "plan": "core", "station": "wellbeing", "type": "scale-list", "title": "Sleep check", "help": "Insomnia Severity Index. Think about the last 2 weeks.", "items": [
       { "text": "Difficulty falling asleep", "anchors": ["None", "Mild", "Moderate", "Severe", "Very severe"] },
       { "text": "Difficulty staying asleep", "anchors": ["None", "Mild", "Moderate", "Severe", "Very severe"] },
       { "text": "Problems waking up too early", "anchors": ["None", "Mild", "Moderate", "Severe", "Very severe"] },
@@ -83,21 +83,21 @@
       { "text": "How noticeable to others do you think your sleep problem is in terms of impairing the quality of your life?", "anchors": ["Not at all", "A little", "Somewhat", "Much", "Very much"] },
       { "text": "How worried/distressed are you about your current sleep problem?", "anchors": ["Not at all", "A little", "Somewhat", "Much", "Very much"] },
       { "text": "To what extent do you consider your sleep problem to interfere with your daily functioning currently?", "anchors": ["Not at all", "A little", "Somewhat", "Much", "Very much"] } ] },
-    { "id": "B4", "station": "wellbeing", "type": "single", "title": "When is your last coffee, tea, cola or energy drink on a normal day?", "options": [
+    { "id": "B4", "plan": "core", "station": "wellbeing", "type": "single", "title": "When is your last coffee, tea, cola or energy drink on a normal day?", "options": [
       { "value": "before10", "label": "Before 10:00" }, { "value": "10to12", "label": "10–12" }, { "value": "12to14", "label": "12–14" }, { "value": "14to16", "label": "14–16" }, { "value": "after16", "label": "After 16:00" }, { "value": "none", "label": "None" } ] },
-    { "id": "B5", "station": "wellbeing", "type": "single", "title": "In the last hour before bed you usually…", "options": [
+    { "id": "B5", "plan": "core", "station": "wellbeing", "type": "single", "title": "In the last hour before bed you usually…", "options": [
       { "value": "screen", "label": "Phone or laptop" }, { "value": "tv", "label": "TV" }, { "value": "read", "label": "Read" }, { "value": "noscreen", "label": "Wind down without screens" } ] },
-    { "id": "B6", "station": "wellbeing", "type": "scale-list", "title": "Stress check", "help": "In the last month, how often have you felt…", "items": [
+    { "id": "B6", "plan": "unused", "station": "wellbeing", "type": "scale-list", "title": "Stress check", "help": "In the last month, how often have you felt…", "items": [
       { "text": "…that you were unable to control the important things in your life?", "anchors": ["Never", "Almost never", "Sometimes", "Fairly often", "Very often"] },
       { "text": "…confident about your ability to handle your personal problems?", "anchors": ["Never", "Almost never", "Sometimes", "Fairly often", "Very often"], "reverse": true },
       { "text": "…that things were going your way?", "anchors": ["Never", "Almost never", "Sometimes", "Fairly often", "Very often"], "reverse": true },
       { "text": "…difficulties were piling up so high that you could not overcome them?", "anchors": ["Never", "Almost never", "Sometimes", "Fairly often", "Very often"] } ] },
-    { "id": "B7", "station": "wellbeing", "type": "multi", "title": "What usually helps you unwind, or what would you try?", "help": "Pick any.", "options": [
+    { "id": "B7", "plan": "detail", "station": "wellbeing", "type": "multi", "title": "What usually helps you unwind, or what would you try?", "help": "Pick any.", "options": [
       { "value": "walk", "label": "Walk outside" }, { "value": "breathing", "label": "Breathing exercise" }, { "value": "meditation", "label": "Guided meditation" }, { "value": "writing", "label": "Writing things down" },
       { "value": "exercise", "label": "Exercise" }, { "value": "music", "label": "Music" }, { "value": "friends", "label": "Time with friends" }, { "value": "reading", "label": "Reading" } ] },
-    { "id": "B8", "station": "wellbeing", "type": "single", "title": "How much time do you spend in parks, woods or by water in a normal week?", "options": [
+    { "id": "B8", "plan": "detail", "station": "wellbeing", "type": "single", "title": "How much time do you spend in parks, woods or by water in a normal week?", "options": [
       { "value": "none", "label": "None" }, { "value": "lt1", "label": "Less than 1 h" }, { "value": "1to2", "label": "1–2 h" }, { "value": "2plus", "label": "2 h+" } ] },
-    { "id": "B9", "station": "wellbeing", "type": "scale-list", "title": "Wellbeing check", "help": "Over the last two weeks…", "items": [
+    { "id": "B9", "plan": "core", "station": "wellbeing", "type": "scale-list", "title": "Wellbeing check", "help": "Over the last two weeks…", "items": [
       { "text": "I have felt cheerful and in good spirits", "anchors": ["At no time", "Some of the time", "Less than half of the time", "More than half of the time", "Most of the time", "All of the time"] },
       { "text": "I have felt calm and relaxed", "anchors": ["At no time", "Some of the time", "Less than half of the time", "More than half of the time", "Most of the time", "All of the time"] },
       { "text": "I have felt active and vigorous", "anchors": ["At no time", "Some of the time", "Less than half of the time", "More than half of the time", "Most of the time", "All of the time"] },

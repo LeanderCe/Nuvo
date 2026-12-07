@@ -60,6 +60,8 @@ This file is sent with every request to the Nuvo coaches. It holds the evidence 
 
 **Sugar and processed meat (NHS).** Free sugars at most 30 g a day; one can of cola has more. Juice max 150 ml a day. Red and processed meat: cut to about 70 g a day on average if eating more than 90 g.
 
+**Vegetarian and vegan eating (DGE position on vegan diet, 2024; Harvard Healthy Eating Plate).** Vegetarian and vegan diets can be healthy when they are well planned. Good plant proteins: lentils, chickpeas, beans, peas, tofu, tempeh, soy milk and yoghurt, nuts and seeds, plus wholegrains. Vegetarians also have eggs and dairy (yoghurt, quark, cheese). Mix different plant proteins over the day; a palm of protein at each meal still works as the guide. Iron from plants is absorbed better with vitamin C at the same meal (peppers, citrus, berries). For a vegan diet the DGE says vitamin B12 must be supplemented: point people to a doctor or pharmacist for that, never name a product or dose. People who train and eat plant-based can reach the same protein range; it just takes a protein food at every meal.
+
 **Energy dips and focus.** A lunch with protein, vegetables and whole grains plus a 10-minute walk helps the afternoon dip. Regular meals and water help focus. Tired mornings: protein breakfast and a fixed sleep window.
 
 ## 4. What the coaches never do

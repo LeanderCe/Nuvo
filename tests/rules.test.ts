@@ -137,3 +137,29 @@ describe('skipping questions', () => {
     expect(withScreen).toBeTruthy();
   });
 });
+
+describe('chat routing', () => {
+  it('sends each question to the right coach, in English and German', async () => {
+    const { routeCoach } = await import('../server/ai');
+    const cases: [string, string][] = [
+      ['Welche vegetarischen Sachen sind in meinem Fall am besten?', 'nutrition'],
+      ['which vegetarian things are best in my case?', 'nutrition'],
+      ['Was soll ich essen, um abzunehmen?', 'nutrition'],
+      ['Ich habe Muskelkater', 'fitness'],
+      ['I only have 15 minutes today', 'fitness'],
+      ['Ich bin morgens immer so müde', 'wellbeing'],
+      ['Sam, is coffee bad for me?', 'nutrition'],
+      ['@Lena what should I eat in the evening?', 'wellbeing'],
+      ['Max what should I eat?', 'fitness'],
+    ];
+    for (const [q, want] of cases) expect(routeCoach(q)?.coach, q).toBe(want);
+  });
+  it('the offline answer never sends a food question to the fitness coach', async () => {
+    const { personas } = await import('../fixtures/personas');
+    const { buildPlan } = await import('../src/rules/plan');
+    const { offlineReply } = await import('../server/ai');
+    const plan = buildPlan(personas.student);
+    expect(offlineReply(plan, 'Welche vegetarischen Sachen sind am besten?').from).toBe('nutrition');
+    expect(offlineReply(plan, 'hello').from).not.toBe('fitness');
+  });
+});
