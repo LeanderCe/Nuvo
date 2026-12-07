@@ -1,7 +1,7 @@
 import type { Answers, PlanData, NumberToBeat } from '../types';
 import { computeFlags, SAFETY_LINES } from '../safety';
 import { buildFitness, fmtNum } from './fitness';
-import { buildWellbeing } from './wellbeing';
+import { buildWellbeing, toMin } from './wellbeing';
 import { buildNutrition } from './nutrition';
 
 const GOAL_LABEL: Record<string, string> = {
@@ -54,7 +54,10 @@ export function buildPlan(a: Answers, now = new Date()): PlanData {
     },
   ];
   if (w.sleepMin) numbersToBeat.push({ label: 'Sleep a night', now: fmtSleep(w.sleepMin), how: "Your watch's sleep average for the last 7 nights." });
-  else numbersToBeat.push({ label: 'How rested you wake up', how: 'Score it from 1 to 10 this week, then again in week 8.' });
+  else if (a.B2?.workBed && a.B2?.workWake) {
+    const inBed = (toMin(a.B2.workWake) - toMin(a.B2.workBed) + 1440) % 1440;
+    numbersToBeat.push({ label: 'Time in bed on work nights', now: fmtSleep(inBed), how: 'From the bed and wake times you gave us. Check again in week 8.' });
+  } else numbersToBeat.push({ label: 'How rested you wake up', how: 'Score it from 1 to 10 this week, then again in week 8.' });
   if (w.steps) {
     const goal = Math.min(10000, Math.round((w.steps + 2000) / 100) * 100);
     numbersToBeat.push({ label: 'Steps a day', now: fmtNum(Math.round(w.steps / 100) * 100), goal: fmtNum(goal), how: 'Your 7-day average in the same app.' });

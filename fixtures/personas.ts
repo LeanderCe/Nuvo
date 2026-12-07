@@ -59,4 +59,14 @@ export const sampleAlex: Answers = {
   N6: { fv: '2-3', grains: 'white', pulses: '0', drinks: 'caffeine', protein: 'sometimes', takeaway: '2-3' }, N7: '15', N8: [], N9: SCOFF_NO,
 };
 
-export const personas = { student, gymgoer, teen, flagged, sampleAlex };
+/** Persona 5: the most common expo visitor. No tracker, onboarding only. */
+export const noWatch: Answers = {
+  C2: 'agree', C3: 'Ben', C4: 24, C5: 'male', C6: 'no', C7: ['fitter', 'stress'], C8: PARQ_NO, C9: 'none',
+  F1: 'stamina', F2: 1, F3: 'lt6m', F4: 4, F5: 20, F6: 'home_none', F7: ['running', 'team'], F8barriers: ['time', 'irregular'], F8pain: ['none'],
+  B1: ['calmer', 'focus'], B2: { workBed: '00:15', workWake: '07:30', freeWake: '10:00' }, B3: [1, 2, 1, 2, 1, 2, 1], B4: 'after16', B5: 'screen',
+  B6: [3, 2, 2, 2], B7: ['music', 'friends'], B8: 'lt1', B9: [3, 3, 3, 3, 3],
+  N1: 'energy', N2: { heightCm: 181, weightKg: 75 }, N3: '1-2', N4: 'everything', N5: ['dip'],
+  N6: { fv: '0-1', grains: 'white', pulses: '0', drinks: 'caffeine', protein: 'sometimes', takeaway: '4+' }, N7: 'none', N8: [], N9: SCOFF_NO,
+};
+
+export const personas = { student, gymgoer, teen, flagged, noWatch, sampleAlex };

@@ -2,13 +2,24 @@ import { useEffect, useRef, useState } from 'react';
 import type { PlanData } from '../types';
 import { api, type ChatMsg } from '../api';
 
-const COACH: Record<string, { name: string; role: string; color: string; initial: string }> = {
-  fitness: { name: 'Max', role: 'Fitness coach', color: '#E8956B', initial: 'M' },
-  wellbeing: { name: 'Lena', role: 'Well-being coach', color: '#9FB4D6', initial: 'L' },
-  nutrition: { name: 'Sam', role: 'Nutrition coach', color: '#A9C08F', initial: 'S' },
+const COACH: Record<string, { name: string; role: string; color: string; tint: string; emoji: string }> = {
+  fitness: { name: 'Max', role: 'Fitness', color: '#C9693B', tint: '#FBE3D6', emoji: '💪' },
+  wellbeing: { name: 'Lena', role: 'Well-being', color: '#5A77A8', tint: '#E3EAF6', emoji: '🌙' },
+  nutrition: { name: 'Sam', role: 'Nutrition', color: '#5F8241', tint: '#E6EFDC', emoji: '🥗' },
 };
 
-const SUGGESTIONS = ['How do I start my first session?', 'What should I eat before training?', 'I can’t fall asleep, what helps?', 'I only have 15 minutes today'];
+const SUGGESTIONS = [
+  { e: '💪', t: 'How do I start my first session?' },
+  { e: '⏱️', t: 'I only have 15 minutes today' },
+  { e: '🌙', t: 'I can’t fall asleep, what helps?' },
+  { e: '🥗', t: 'What should I eat before training?' },
+  { e: '☕', t: 'When is my last coffee?' },
+];
+
+function Avatar({ who, size = 32 }: { who: string; size?: number }) {
+  const c = COACH[who];
+  return <span className="av" style={{ background: c.tint, width: size, height: size, fontSize: size * 0.5 }}>{c.emoji}</span>;
+}
 
 export function Result({ pass, plan, chat, sample, onDone }: { pass: string; plan: PlanData; chat: ChatMsg[]; sample: boolean; onDone: () => void }) {
   const [msgs, setMsgs] = useState<ChatMsg[]>([]);
@@ -46,7 +57,7 @@ export function Result({ pass, plan, chat, sample, onDone }: { pass: string; pla
       const r = await api.chat(pass, message);
       for (const m of r.replies) {
         setTyping(m.from);
-        await new Promise((res) => setTimeout(res, 500));
+        await new Promise((res) => setTimeout(res, 450 + Math.min(900, m.text.length * 4)));
         setMsgs((x) => [...x, m]);
       }
     } catch {
@@ -86,38 +97,48 @@ export function Result({ pass, plan, chat, sample, onDone }: { pass: string; pla
       {!sample && (
         <section className="chat">
           <header className="chathead">
-            <div className="avatars">{Object.values(COACH).map((c) => <span key={c.name} style={{ background: c.color }}>{c.initial}</span>)}</div>
+            <div className="avatars">{Object.keys(COACH).map((k) => <Avatar key={k} who={k} size={36} />)}</div>
             <div>
-              <b>Your Nuvo coaches</b>
-              <p>Max, Lena, Sam and you</p>
+              <b>Max, Lena &amp; Sam</b>
+              <p><i className="live" /> Your Nuvo coaches</p>
             </div>
           </header>
           <div className="msgs">
-            <div className="sys">Your coaches have read your answers{plan.watchLine ? ' and your watch data' : ''}. Ask them anything about your plan.</div>
-            {msgs.map((m, i) =>
-              m.from === 'user' ? (
-                <div key={i} className="bubble me">{m.text}</div>
-              ) : (
-                <div key={i} className="bubble them">
-                  <b style={{ color: COACH[m.from].color }}>{COACH[m.from].name} · {COACH[m.from].role}</b>
-                  {m.text}
+            <div className="sys">They have read your answers{plan.watchLine ? ' and your watch data' : ''}. Ask anything about your plan, the right coach answers.</div>
+            {msgs.map((m, i) => {
+              if (m.from === 'user') return <div key={i} className="bubble me">{m.text}</div>;
+              const c = COACH[m.from];
+              const prev = msgs[i - 1];
+              const grouped = prev && prev.from === m.from;
+              return (
+                <div key={i} className={`row ${grouped ? 'grouped' : ''}`}>
+                  {grouped ? <span className="av ghost" /> : <Avatar who={m.from} />}
+                  <div className="them">
+                    {!grouped && <div className="who"><b style={{ color: c.color }}>{c.name}</b><span>{c.role}</span></div>}
+                    <div className="bubble">{m.text}</div>
+                  </div>
                 </div>
-              ),
-            )}
+              );
+            })}
             {typing && (
-              <div className="bubble them typing">
-                <b style={{ color: COACH[typing]?.color ?? '#85705F' }}>{COACH[typing]?.name ?? 'Your coaches'}</b>
-                <span className="dots3"><i /><i /><i /></span>
+              <div className="row">
+                {COACH[typing] ? <Avatar who={typing} /> : <span className="av stack">{Object.keys(COACH).map((k) => <Avatar key={k} who={k} size={18} />)}</span>}
+                <div className="them">
+                  <div className="who"><span>{COACH[typing] ? `${COACH[typing].name} is typing` : 'Reading your question'}</span></div>
+                  <div className="bubble typing"><span className="dots3"><i /><i /><i /></span></div>
+                </div>
               </div>
             )}
             <div ref={end} />
           </div>
           {msgs.length >= Math.min(chat.length, 3) && (
-            <div className="sugg">{SUGGESTIONS.map((s) => <button key={s} className="chip sm" onClick={() => send(s)}>{s}</button>)}</div>
+            <div className="sugg">{SUGGESTIONS.map((s) => <button key={s.t} className="pill" onClick={() => send(s.t)}><span>{s.e}</span>{s.t}</button>)}</div>
           )}
           <form className="composer" onSubmit={(e) => { e.preventDefault(); send(text); }}>
-            <input value={text} onChange={(e) => setText(e.target.value)} placeholder="Message your coaches" maxLength={500} />
-            <button className="btn primary" disabled={!text.trim() || !!typing}>Send</button>
+            <input value={text} onChange={(e) => setText(e.target.value)} placeholder="Ask your coaches…" maxLength={500} />
+            <button className="send" aria-label="Send" disabled={!text.trim() || !!typing}>
+              <svg viewBox="0 0 24 24" width="20" height="20"><path d="M12 19V5M5 12l7-7 7 7" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" /></svg>
+            </button>
           </form>
         </section>
       )}

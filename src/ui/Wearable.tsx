@@ -97,6 +97,7 @@ export function Wearable({ q, pass, a, update, junction }: { q: Q; pass: string;
         ))}
       </div>
 
+      {tracker === 'none' && <p className="help ok">No problem. Your plan is built from your answers, and the coaches work with those too.</p>}
       {tracker && tracker !== 'none' && (
         <div className="wear">
           {state === 'connected' ? (
