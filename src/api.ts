@@ -10,7 +10,7 @@ async function j<T>(method: string, url: string, body?: unknown): Promise<T> {
 }
 
 export const api = {
-  health: () => j<{ ai: boolean; junction: boolean }>('GET', '/api/health'),
+  health: () => j<{ ai: boolean; junction: boolean; whoop?: boolean; mail?: boolean }>('GET', '/api/health'),
   start: (pass?: string) => j<{ pass: string; answers: Answers }>('POST', '/api/session', { pass }),
   get: (pass: string) => j<{ answers: Answers; plan: PlanData | null; chat: ChatMsg[]; finished: boolean }>('GET', `/api/session/${pass}`),
   save: (pass: string, a: Partial<Answers>) => j('PUT', `/api/session/${pass}/answers`, a),

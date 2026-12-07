@@ -3,7 +3,7 @@ import { buildPlan } from '../src/rules/plan';
 import { personas } from '../fixtures/personas';
 import { isiScore, pss4Score, who5Score, scoffScore, computeFlags } from '../src/safety';
 import { mifflin } from '../src/rules/nutrition';
-import { cleanText } from '../server/ai';
+import { cleanText, coachReply, MEDICATION_RE } from '../server/ai';
 import type { Answers } from '../src/types';
 
 describe('scales', () => {
@@ -170,5 +170,21 @@ describe('AI text check', () => {
     expect(cleanText('placeholder', 300, '', 'chat')).toBeUndefined();
     expect(cleanText('ok', 300, '', 'chat')).toBeUndefined();
     expect(cleanText('Have a small snack before you train, like yoghurt with a banana.', 300, '', 'chat')).toBeTruthy();
+  });
+});
+
+describe('medication questions', () => {
+  it('get the fixed reply and never reach the AI', async () => {
+    for (const m of ['Should I take melatonin to sleep?', 'Welche Nahrungsergänzungsmittel soll ich nehmen?', 'How much ibuprofen after training?', 'Should I take vitamin D?'])
+      expect(MEDICATION_RE.test(m)).toBe(true);
+    for (const m of ['What should I eat before training?', 'Gib mir ein Rezept mit Linsen', 'I feel tired in the morning'])
+      expect(MEDICATION_RE.test(m)).toBe(false);
+    const a = personas.student; const plan = buildPlan(a);
+    const [r] = await coachReply(plan, a, [], 'Should I take melatonin?');
+    expect(r.text).toMatch(/doctor or pharmacist/);
+  });
+  it('blocks medicine talk in AI replies', () => {
+    expect(cleanText('Try 3 mg of melatonin before bed to fall asleep faster.', 300, '3', 'chat')).toBeUndefined();
+    expect(cleanText('You should take creatine to get stronger in your sessions.', 300, '', 'chat')).toBeUndefined();
   });
 });

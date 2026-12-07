@@ -30,6 +30,9 @@ export function systemBlocks() {
 const BANNED_ALWAYS = [
   /\bclaude\b/i, /\banthropic\b/i, /language model/i, /\bLLM\b/, /system prompt/i, /knowledge base/i,
   /\bdetox/i, /fat[- ]burning/i, /\bcures?\b/i, /\d+\s?(mg|mcg|µg|iu)\b/i, /\u2014/,
+  // no medicine, supplement or diagnosis talk, ever (legal): those questions get MEDICATION_REPLY instead
+  /melatonin/i, /creatine/i, /\b(ibuprofen|paracetamol|aspirin|antidepressants?)\b/i, /\bsleeping pills?\b/i, /\bprescri/i,
+  /\bdiagnos(is|e|ed)\b/i, /\byou (must|should) take\b/i,
 ];
 // stricter for printed plan texts: no supplement or medication talk at all
 const EMOJI_RE = /\p{Extended_Pictographic}/u;
@@ -234,8 +237,15 @@ export const CRISIS_REPLY: ChatMsg = {
   text: "I'm really glad you told me, and I'm taking it seriously. Please call TelefonSeelsorge on 0800 111 0 111, free and open day and night, or 112 if you're in danger right now. You can also talk to the team at the stand, we're here.",
 };
 
+// Medicines, supplements and doses: never advised by the coaches (legal). Fixed reply, no AI.
+export const MEDICATION_RE = /(medic|medikament|tablet|pill|supplement|nahrungserg|melatonin|ibuprofen|paracetamol|aspirin|antidepress|schlaftablett|creatine|kreatin|\bdose\b|dosage|dosis|prescri|verschreib|(take|nehmen)\b.{0,25}\bvitamin|vitamin.{0,25}\b(take|nehmen|einnehmen)\b)/i;
+export function medicationReply(coach: Coach = 'nutrition'): ChatMsg {
+  return { from: coach, text: "We can't give advice on medicines, supplements or doses. Please ask your doctor or pharmacist. Happy to help with training, food or sleep habits." };
+}
+
 export async function coachReply(plan: PlanData, a: Answers, history: ChatMsg[], message: string, to?: Coach): Promise<ChatMsg[]> {
   if (CRISIS_RE.test(message)) return [CRISIS_REPLY];
+  if (MEDICATION_RE.test(message)) return [medicationReply(to ?? routeCoach(message)?.coach)];
   const facts = JSON.stringify(planFacts(plan, a));
   const profile = JSON.stringify(visitorProfile(plan, a));
   const transcript = history
@@ -310,6 +320,7 @@ const OFFTOPIC_RE = /code|python|homework|politic|weather|football|bitcoin|crypt
 
 export function offlineReply(plan: PlanData, message: string, to?: Coach): ChatMsg {
   if (CRISIS_RE.test(message)) return CRISIS_REPLY;
+  if (MEDICATION_RE.test(message)) return medicationReply(to ?? routeCoach(message)?.coach);
   if (/pain|hurt|injur|chest|dizz|faint|schmerz|verletz/i.test(message))
     return { from: 'fitness', text: 'Skip any move that hurts. If the pain stays or keeps coming back, please see a doctor or physio before you train on.' };
   const t = to ?? routeCoach(message)?.coach;

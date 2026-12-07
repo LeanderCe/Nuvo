@@ -26,7 +26,7 @@ src/ui/Result.tsx  chat ── POST chat ────► server/ai.ts coachReply
    - Every question except consent, age and the PAR-Q check can be skipped.
 5. **Plan.** `GET plan.html` (preview), `GET plan.pdf`, `POST print`. `server/pdf.ts` renders with Chrome and tries cut levels 0 to 4 until both A4 pages fit.
 6. **Chat.** `POST /api/session/:pass/chat` with `{ message, to? }`. `to` is the coach the visitor tapped (fitness, nutrition, wellbeing). Exactly one coach answers. See `docs/HOW-THE-AI-WORKS.md`.
-7. **Stay in touch.** "Finish" on the result opens the optional waitlist, beta and research sign-ups (no rating or price questions). `POST /api/session/:pass/feedback` stores the email only if a box is ticked.
+7. **Stay in touch.** "Finish" on the result opens "Email me my plan as a PDF" and the optional waitlist, beta and research sign-ups. `POST /api/session/:pass/feedback` stores the email only if a box is ticked. The plan email goes out in the background through `server/mail.ts` (Gmail SMTP); the `mails` table tracks sent and failed.
 8. **End of day.** Staff press "Delete all visitor sessions" on `/staff` (PIN). This also deletes the visitors' Junction users.
 
 ## Folders

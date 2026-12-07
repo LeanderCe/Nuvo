@@ -71,6 +71,10 @@ if (process.env.RELOAD) {
 if (process.env.GOODBYE !== '0' && (await page.locator('button:has-text("Finish")').count())) {
   await page.click('button:has-text("Finish")');
   await page.waitForTimeout(400);
+  if (process.env.MAIL === '1' && (await page.locator('text=Email me my plan').count())) {
+    await page.fill('input[type=email]', 'test@example.com');
+    await page.click('text=Email me my plan');
+  }
   await page.screenshot({ path: 'out/ui/99-goodbye.png', fullPage: true });
   await page.click('button:has-text("Done")');
   await page.waitForTimeout(400);

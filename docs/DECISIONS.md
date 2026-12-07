@@ -2,6 +2,12 @@
 
 Newest first. Add a line here whenever you change how something works and why.
 
+## 7 Dec 2026 (late evening)
+
+- **Plan by email is back.** "Email me my plan as a PDF" on the "Stay in touch" screen. Sent from the team Gmail (`GMAIL_USER`, app password) in the background. Not offered for sample plans (no consent, under 16). Failed emails show on the staff page with a Retry button. Email rows are deleted with the daily wipe, failed ones stay until sent or the full wipe.
+- **No medicine talk, ever.** Questions about medicines, supplements or doses get a fixed reply ("ask your doctor or pharmacist") from code, without the AI. AI chat texts that name medicines, supplements, prescriptions or diagnoses are blocked.
+- **WHOOP switch.** `JUNCTION_WHOOP=1` shows "Connect WHOOP" again, once our own WHOOP app is set up in Junction under Custom Credentials.
+
 ## 7 Dec 2026 (night, after the team call prep)
 
 - **Feedback questions removed.** No "would you recommend Nuvo" score and no price question. The end screen is only "Stay in touch".

@@ -10,6 +10,7 @@ import { buildPlan } from '../src/rules/plan';
 import { sampleAlex } from '../fixtures/personas';
 import { AI_ENABLED, personalisePlan, applyTexts, coachReply, fallbackWelcome, offlineReply, type ChatMsg } from './ai';
 import * as junction from './junction';
+import { MAIL_ENABLED, isEmail, sendPlanMail } from './mail';
 import { renderPlanHtml } from './template';
 import { renderFitted } from './pdf';
 
@@ -27,7 +28,8 @@ db.exec(`CREATE TABLE IF NOT EXISTS sessions (
 );
 CREATE TABLE IF NOT EXISTS stats (id INTEGER PRIMARY KEY AUTOINCREMENT, goals TEXT, tracker TEXT, price TEXT, flags INTEGER, minutes REAL, at INTEGER);
 CREATE TABLE IF NOT EXISTS contacts (id INTEGER PRIMARY KEY AUTOINCREMENT, email TEXT, waitlist INTEGER, beta INTEGER, phone TEXT, tracker TEXT, research INTEGER, at INTEGER);
-CREATE TABLE IF NOT EXISTS feedback (id INTEGER PRIMARY KEY AUTOINCREMENT, recommend INTEGER, price TEXT, at INTEGER);`);
+CREATE TABLE IF NOT EXISTS feedback (id INTEGER PRIMARY KEY AUTOINCREMENT, recommend INTEGER, price TEXT, at INTEGER);
+CREATE TABLE IF NOT EXISTS mails (id INTEGER PRIMARY KEY AUTOINCREMENT, pass TEXT, email TEXT, status TEXT, error TEXT, at INTEGER);`);
 
 interface Row { pass: string; answers: string; plan: string | null; chat: string; junction_user: string | null; created_at: number; updated_at: number; finished_at: number | null }
 const getRow = (pass: string) => db.prepare('SELECT * FROM sessions WHERE pass = ?').get(pass) as Row | undefined;
@@ -43,7 +45,7 @@ const save = (pass: string, fields: Partial<Record<'answers' | 'plan' | 'chat' |
 const app = Fastify({ logger: { level: 'warn' }, bodyLimit: 1_000_000 });
 
 // ---------- health ----------
-app.get('/api/health', async () => ({ ok: true, ai: AI_ENABLED, junction: junction.JUNCTION_ENABLED, whoop: process.env.JUNCTION_WHOOP === '1', model: process.env.ANTHROPIC_MODEL || 'claude-sonnet-5-5' }));
+app.get('/api/health', async () => ({ ok: true, ai: AI_ENABLED, junction: junction.JUNCTION_ENABLED, whoop: process.env.JUNCTION_WHOOP === '1', mail: MAIL_ENABLED, model: process.env.ANTHROPIC_MODEL || 'claude-sonnet-5-5' }));
 
 // ---------- sessions ----------
 app.post<{ Body: { pass?: string } }>('/api/session', async (req, reply) => {
@@ -112,7 +114,7 @@ app.post<{ Params: { pass: string }; Body: Partial<Answers> }>('/api/session/:pa
   const r = getRow(req.params.pass);
   if (!r) return reply.code(404).send({ error: 'unknown pass' });
   const b = req.body ?? {};
-  const pick: Partial<Answers> = { S1: b.S1, S3: b.S3, S4: b.S4, S4phone: b.S4phone, S5: b.S5, S6: b.S6, S7: b.S7 };
+  const pick: Partial<Answers> = { S1: b.S1, S2: b.S2, S3: b.S3, S4: b.S4, S4phone: b.S4phone, S5: b.S5, S6: b.S6, S7: b.S7 };
   const a = { ...(JSON.parse(r.answers || '{}') as Answers), ...pick };
   save(r.pass, { answers: a });
   const recommend = typeof a.S7 === 'number' && a.S7 >= 0 && a.S7 <= 10 ? Math.round(a.S7) : null;
@@ -123,8 +125,29 @@ app.post<{ Params: { pass: string }; Body: Partial<Answers> }>('/api/session/:pa
       email, a.S3 ? 1 : 0, a.S4 ? 1 : 0, a.S4 ? a.S4phone ?? null : null, a.S4 ? a.C9 ?? null : null, a.S5 ? 1 : 0, Date.now(),
     );
   }
+  // "Email me my plan": sent in the background; staff page shows failures and can retry
+  const sample = a.C2 === 'decline' || a.C4 === 'under16';
+  if (a.S2 && isEmail(a.S1) && MAIL_ENABLED && !sample && r.plan) {
+    const id = db.prepare('INSERT INTO mails (pass, email, status, at) VALUES (?, ?, ?, ?)').run(r.pass, a.S1.trim(), 'sending', Date.now()).lastInsertRowid;
+    void mailPlan(Number(id));
+    return { ok: true, mail: 'sending' };
+  }
   return { ok: true };
 });
+
+async function mailPlan(id: number) {
+  const m = db.prepare('SELECT * FROM mails WHERE id = ?').get(id) as { pass: string; email: string } | undefined;
+  if (!m) return;
+  try {
+    const r = getRow(m.pass);
+    const { pdf } = await pdfFor(m.pass);
+    await sendPlanMail(m.email, r ? (JSON.parse(r.answers || '{}') as Answers).C3 : undefined, pdf, DATA);
+    db.prepare("UPDATE mails SET status = 'sent', error = NULL, at = ? WHERE id = ?").run(Date.now(), id);
+  } catch (e) {
+    db.prepare("UPDATE mails SET status = 'failed', error = ?, at = ? WHERE id = ?").run(String((e as Error).message).slice(0, 200), Date.now(), id);
+    console.warn('mail failed', id, (e as Error).message);
+  }
+}
 
 // ---------- plan output ----------
 async function pdfFor(pass: string, preview = false) {
@@ -263,7 +286,8 @@ app.post<{ Querystring: { all?: string } }>('/api/admin/wipe', async (req, reply
   const users = db.prepare('SELECT junction_user FROM sessions WHERE junction_user IS NOT NULL').all() as { junction_user: string }[];
   await Promise.allSettled(users.map((u) => junction.deleteUser(u.junction_user)));
   db.exec('DELETE FROM sessions;');
-  if (req.query.all === '1') db.exec('DELETE FROM stats; DELETE FROM contacts; DELETE FROM feedback;');
+  db.exec("DELETE FROM mails WHERE status != 'failed';");
+  if (req.query.all === '1') db.exec('DELETE FROM stats; DELETE FROM contacts; DELETE FROM feedback; DELETE FROM mails;');
   return { ok: true, deletedJunctionUsers: users.length, clearedStats: req.query.all === '1' };
 });
 app.get('/api/staff', async (req, reply) => {
@@ -277,7 +301,15 @@ app.get('/api/staff', async (req, reply) => {
     const plan = r.plan ? JSON.parse(r.plan) : null;
     return { pass: r.pass, name: a.C3 ?? null, tracker: a.C9 ?? null, started: r.created_at, finished: r.finished_at, ai: plan?.ai?.used ?? null };
   });
-  return { counts, stats, contacts, feedback, recent, ai: AI_ENABLED, junction: junction.JUNCTION_ENABLED };
+  const mails = db.prepare("SELECT SUM(status = 'sent') AS sent, SUM(status = 'failed') AS failed, SUM(status = 'sending') AS sending FROM mails").get();
+  const failedMails = db.prepare("SELECT id, pass, email, error FROM mails WHERE status = 'failed' ORDER BY at DESC LIMIT 20").all();
+  return { counts, stats, contacts, feedback, recent, mails, failedMails, ai: AI_ENABLED, junction: junction.JUNCTION_ENABLED, mail: MAIL_ENABLED };
+});
+app.post('/api/admin/mail/retry', async (req, reply) => {
+  if (!pinOk(req)) return reply.code(403).send({ error: 'wrong PIN' });
+  const ids = (db.prepare("SELECT id FROM mails WHERE status = 'failed'").all() as { id: number }[]).map((x) => x.id);
+  for (const id of ids) { db.prepare("UPDATE mails SET status = 'sending' WHERE id = ?").run(id); await mailPlan(id); }
+  return { ok: true, retried: ids.length };
 });
 app.get('/staff', async (_req, reply) => reply.type('text/html').send(STAFF_HTML));
 
@@ -297,7 +329,7 @@ input{font:inherit;padding:10px;border-radius:10px;border:1px solid #E4D8C9}.mut
 <h1>Nuvo staff</h1><div id="login"><input id="pin" type="password" inputmode="numeric" placeholder="Staff PIN"> <button onclick="go()">Open</button> <span id="err" class="muted"></span></div>
 <div id="app" hidden><div class="row" id="kpis"></div><div class="row"><button onclick="load()">Refresh</button>
 <button class="danger" onclick="wipe(false)">Delete all visitor sessions</button><button class="danger" onclick="wipe(true)">Delete sessions, stats, feedback and sign-ups</button></div>
-<table><thead><tr><th>Pass</th><th>Name</th><th>Tracker</th><th>Status</th><th>AI texts</th><th></th></tr></thead><tbody id="rows"></tbody></table>
+<div id="mailfail"></div><table><thead><tr><th>Pass</th><th>Name</th><th>Tracker</th><th>Status</th><th>AI texts</th><th></th></tr></thead><tbody id="rows"></tbody></table>
 <p class="muted">Press the first button at the end of each expo day: the printed plan promises that answers are deleted then. Waitlist sign-ups are kept until you press the second button.</p></div>
 <script>
 let PIN=sessionStorage.getItem('pin')||'';
@@ -305,15 +337,17 @@ const h=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt
 async function api(u,o={}){const r=await fetch(u,{...o,headers:{'x-staff-pin':PIN}});if(r.status===403)throw new Error('Wrong PIN');return r.json()}
 async function go(){PIN=document.getElementById('pin').value;try{await load();sessionStorage.setItem('pin',PIN)}catch(e){document.getElementById('err').textContent=e.message}}
 async function load(){const d=await api('/api/staff');document.getElementById('login').hidden=true;document.getElementById('app').hidden=false;
-document.getElementById('kpis').innerHTML=[['Visitors',d.counts.total],['Plans',d.counts.finished||0],['Sign-ups',d.contacts.n],['AI',d.ai?'on':'off'],['Wearables',d.junction?'on':'off']].map(([k,v])=>'<div class="k">'+k+'<b>'+h(v)+'</b></div>').join('');
+document.getElementById('kpis').innerHTML=[['Visitors',d.counts.total],['Plans',d.counts.finished||0],['Sign-ups',d.contacts.n],['AI',d.ai?'on':'off'],['Wearables',d.junction?'on':'off'],['Emails sent',d.mail?(d.mails.sent||0):'off'],['Emails failed',d.mails.failed||0]].map(([k,v])=>'<div class="k">'+k+'<b>'+h(v)+'</b></div>').join('');
+document.getElementById('mailfail').innerHTML=d.failedMails.length?'<p><b>Emails that failed</b> (check the internet, then retry): '+d.failedMails.map(m=>h(m.email)+' ('+h(m.pass)+')').join(', ')+' <button onclick="retry()">Retry</button></p>':'';
 document.getElementById('rows').innerHTML=d.recent.map(r=>'<tr><td>'+h(r.pass)+'</td><td>'+h(r.name||'')+'</td><td>'+h(r.tracker||'')+'</td><td>'+(r.finished?'Plan ready':'In progress')+'</td><td>'+(r.ai===null?'':r.ai?'yes':'rules only')+'</td><td>'+(r.finished?'<a class="b" target="_blank" href="/api/session/'+encodeURIComponent(r.pass)+'/plan.pdf">PDF</a> <button onclick="pr(\\''+h(r.pass)+'\\')">Print</button>':'')+'</td></tr>').join('')}
 async function pr(p){const r=await fetch('/api/session/'+encodeURIComponent(p)+'/print',{method:'POST'});alert(r.ok?'Sent to printer':'Printer did not answer')}
+async function retry(){const d=await api('/api/admin/mail/retry',{method:'POST'});alert('Retried '+d.retried);load()}
 async function wipe(all){if(!confirm(all?'Delete ALL sessions, stats and waitlist sign-ups? This cannot be undone.':'Delete all visitor sessions? This cannot be undone.'))return;const d=await api('/api/admin/wipe'+(all?'?all=1':''),{method:'POST'});alert('Done');load()}
 if(PIN)load().catch(()=>{document.getElementById('login').hidden=false});
 </script></body></html>`;
 
 app.listen({ port: PORT, host: HOST }).then(async () => {
-  console.log(`Nuvo server on http://localhost:${PORT}  (AI ${AI_ENABLED ? 'on' : 'off'}, Junction ${junction.JUNCTION_ENABLED ? 'on' : 'off'})`);
+  console.log(`Nuvo server on http://localhost:${PORT}  (AI ${AI_ENABLED ? 'on' : 'off'}, Junction ${junction.JUNCTION_ENABLED ? 'on' : 'off'}, Email ${MAIL_ENABLED ? 'on' : 'off'})`);
   // print the addresses the iPads need (same Wi-Fi as this laptop)
   const { networkInterfaces } = await import('node:os');
   const ips = Object.values(networkInterfaces()).flat().filter((n) => n && n.family === 'IPv4' && !n.internal).map((n) => n!.address);

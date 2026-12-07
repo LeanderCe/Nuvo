@@ -39,7 +39,7 @@ export function App() {
   const [phase, setPhase] = useState<'start' | 'flow' | 'handover' | 'building' | 'result' | 'goodbye' | 'thanks'>('start');
   const [result, setResult] = useState<{ plan: PlanData; chat: ChatMsg[]; sample: boolean } | null>(null);
   const [error, setError] = useState<string | null>(null);
-  const [health, setHealth] = useState<{ ai: boolean; junction: boolean; whoop?: boolean } | null>(null);
+  const [health, setHealth] = useState<{ ai: boolean; junction: boolean; whoop?: boolean; mail?: boolean } | null>(null);
 
   const flow = useMemo(() => QUESTIONS.filter((q) => STATION_SET[mode].includes(q.station) && visible(q, answers)), [mode, answers]);
   const q = flow[Math.min(idx, flow.length - 1)];
@@ -198,7 +198,7 @@ export function App() {
           <div className="pass">Pass {pass}</div>
         </header>
         <main className="qwrap">
-          <Signup a={answers} update={update} />
+          <Signup a={answers} update={update} mail={!!health?.mail} />
         </main>
         <footer className="nav">
           <button className="btn ghost" onClick={() => setPhase('result')}>Back to my plan</button>
@@ -246,7 +246,7 @@ export function App() {
         {q.type === 'wearable' ? (
           <Wearable q={q} pass={pass!} a={answers} update={update} junction={!!health?.junction} whoop={!!health?.whoop} />
         ) : q.type === 'signup' ? (
-          <Signup a={answers} update={update} />
+          <Signup a={answers} update={update} mail={!!health?.mail} />
         ) : (
           <QuestionView q={q} a={answers} update={update} onAuto={next} />
         )}
