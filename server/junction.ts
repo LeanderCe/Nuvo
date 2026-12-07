@@ -56,6 +56,7 @@ export async function deleteUser(userId: string): Promise<void> {
   }
 }
 
+const PRETTY: Record<string, string> = { oura: 'Oura', garmin: 'Garmin', whoop_v2: 'WHOOP', whoop: 'WHOOP', fitbit: 'Fitbit', google_health: 'Fitbit', polar: 'Polar', apple_health_kit: 'Apple Watch', withings: 'Withings', ultrahuman: 'Ultrahuman' };
 const day = (d: Date) => d.toISOString().slice(0, 10);
 const avg = (xs: number[]) => (xs.length ? xs.reduce((s, x) => s + x, 0) / xs.length : undefined);
 const nums = (xs: unknown[]) => xs.map(Number).filter((x) => Number.isFinite(x) && x > 0);
@@ -74,11 +75,12 @@ export async function weekNumbers(userId: string): Promise<WearableNumbers & { d
   // keep only main sleeps (not naps) where the type is given
   const mainSleep = sleep.filter((s) => !s.type || s.type === 'long_sleep' || s.type === 'sleep');
   const sleepSec = avg(nums(mainSleep.map((s) => s.total ?? s.duration)));
-  const rhrSleep = avg(nums(mainSleep.map((s) => s.hr_lowest ?? s.hr_resting)));
+  const rhrSleep = avg(nums(mainSleep.map((s) => s.hr_resting ?? s.hr_lowest)));
   const hrv = avg(nums(mainSleep.map((s) => s.average_hrv ?? s.hrv_rmssd_average)));
   const steps = avg(nums(act.map((a) => a.steps)));
   const rhrAct = avg(nums(act.map((a) => a.heart_rate?.resting_bpm ?? a.resting_heart_rate)));
-  const provider = mainSleep[0]?.source?.name ?? act[0]?.source?.name;
+  const slug = mainSleep[0]?.source?.provider ?? act[0]?.source?.provider;
+  const provider = mainSleep[0]?.source?.name ?? act[0]?.source?.name ?? PRETTY[slug] ?? slug;
   return {
     sleepMin: sleepSec ? Math.round(sleepSec / 60) : undefined,
     steps: steps ? Math.round(steps) : undefined,

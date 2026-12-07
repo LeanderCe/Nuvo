@@ -10,11 +10,13 @@ page.on('pageerror', (e) => errors.push(e.message));
 page.on('console', (m) => { if (m.type() === 'error') errors.push(m.text()); });
 await page.goto(URL);
 await page.screenshot({ path: 'out/ui/00-start.png' });
-await page.click('text=Start');
+if (await page.locator('input[placeholder="123"]').count()) await page.fill('input[placeholder="123"]', process.env.PASS || '777');
+await page.click('button:has-text("Start")');
 const seen: string[] = [];
 for (let step = 0; step < 70; step++) {
   await page.waitForTimeout(250);
   if (await page.locator('.result').count()) break;
+  if (await page.locator('text=Please go to').count()) { console.log('handover reached'); await page.screenshot({ path: 'out/ui/handover.png' }); await browser.close(); console.log('screens:', seen.length, 'errors:', errors); process.exit(0); }
   if (await page.locator('text=putting your plan together').count()) { try { await page.waitForSelector('.result', { timeout: 60000 }); } catch { await page.screenshot({ path: 'out/ui/fail.png' }); console.log('errors', errors); throw new Error('no result'); } break; }
   const title = (await page.locator('.qtitle, .hero').first().textContent().catch(() => '')) ?? '';
   seen.push(title.trim());
