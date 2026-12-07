@@ -43,7 +43,7 @@ const save = (pass: string, fields: Partial<Record<'answers' | 'plan' | 'chat' |
 const app = Fastify({ logger: { level: 'warn' }, bodyLimit: 1_000_000 });
 
 // ---------- health ----------
-app.get('/api/health', async () => ({ ok: true, ai: AI_ENABLED, junction: junction.JUNCTION_ENABLED, model: process.env.ANTHROPIC_MODEL || 'claude-sonnet-5-5' }));
+app.get('/api/health', async () => ({ ok: true, ai: AI_ENABLED, junction: junction.JUNCTION_ENABLED, whoop: process.env.JUNCTION_WHOOP === '1', model: process.env.ANTHROPIC_MODEL || 'claude-sonnet-5-5' }));
 
 // ---------- sessions ----------
 app.post<{ Body: { pass?: string } }>('/api/session', async (req, reply) => {

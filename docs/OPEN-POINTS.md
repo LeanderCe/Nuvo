@@ -7,10 +7,18 @@ The build machine could not reach Junction, so `server/junction.ts` is written f
 - If something fails, the error text is shown on screen. Send it to Claude.
 
 ## 2. WHOOP needs extra setup
-Tested on 7 Dec: the WHOOP link page from Junction stays white. Junction's provider list (docs.junction.com/wearables/providers/introduction) says WHOOP has **no Junction default app**: it needs our own WHOOP developer app, entered in Junction as custom credentials, and Bring Your Own OAuth is only on the Grow and Scale plans. Garmin, Oura, Fitbit (Google Health) and Polar work with Junction's default app.
-- The app now hides the "Connect" button for WHOOP and asks WHOOP users for the three numbers instead.
-- To get WHOOP later: create a WHOOP developer app (up to 10 users without review) and a Junction plan with BYOO.
-- Second option: call the WHOOP API directly from `server/` with our own WHOOP app (OAuth). Not built yet.
+Why the WHOOP link page stays white (checked in the Junction docs on 7 Dec):
+- Junction has **no default WHOOP app**. WHOOP is a "BYOO only" provider: Bring Your Own OAuth. Garmin, Oura, Fitbit (Google Health) and Polar work with Junction's default app, so they open fine.
+- Without our own WHOOP credentials in Junction, the link page has nothing to start the WHOOP login with.
+- The docs say WHOOP BYOO is on the Launch plan and up. The pricing page says Launch costs $300 a month and lists custom OAuth credentials under Enterprise. Check in the dashboard whether our free sandbox team can set it up.
+
+To fix it:
+1. WHOOP developer dashboard (developer-dashboard.whoop.com): create a team and an app, scopes for sleep, recovery and cycles. Up to 10 WHOOP members work without WHOOP's review.
+2. Junction dashboard: Config > Custom Credentials > "Setup" next to WHOOP V2. Enter the WHOOP Client ID and Client Secret. Use the redirect URL Junction shows there in the WHOOP app.
+3. In `.env` set `JUNCTION_WHOOP=1` and restart. The "Connect WHOOP" button comes back.
+
+Without step 2 the app keeps the button hidden and WHOOP users type their three numbers.
+Second option: call the WHOOP API directly from `server/` with our own WHOOP app. Not built yet.
 
 ## Questions not used in the plan
 N7 and B6 are tagged `unused`; C3, F7, N3, N5, N8, B7, B8 only fine-tune one line. Open the kiosk with `?review=1` to see the tags. The team decides whether to keep them for research or cut them to save time.

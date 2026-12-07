@@ -7,11 +7,13 @@ import { api } from '../api';
 // Providers that work with Junction's default app (no own developer app needed).
 // WHOOP is not here on purpose: Junction has no default WHOOP app, it needs our own
 // WHOOP developer app and a paid Junction plan (Grow or Scale). Its link page stays blank.
-const PROVIDER: Record<string, string | undefined> = { garmin: 'garmin', oura: 'oura', fitbit: 'google_health', polar: 'polar' };
+const BASE_PROVIDER: Record<string, string | undefined> = { garmin: 'garmin', oura: 'oura', fitbit: 'google_health', polar: 'polar' };
+// WHOOP only once our own WHOOP app is set up in Junction (Config > Custom Credentials) and JUNCTION_WHOOP=1 is in .env.
 
 type Upd = (p: Partial<Answers>) => void;
 
-export function Wearable({ q, pass, a, update, junction }: { q: Q; pass: string; a: Answers; update: Upd; junction: boolean }) {
+export function Wearable({ q, pass, a, update, junction, whoop = false }: { q: Q; pass: string; a: Answers; update: Upd; junction: boolean; whoop?: boolean }) {
+  const PROVIDER: Record<string, string | undefined> = whoop ? { ...BASE_PROVIDER, whoop: 'whoop_v2' } : BASE_PROVIDER;
   const tracker = a.C9;
   const nums: WearableNumbers = a.C10 ?? {};
   const [state, setState] = useState<'idle' | 'waiting' | 'connected' | 'error'>(nums.source === 'junction' || nums.source === 'demo' ? 'connected' : 'idle');
@@ -138,7 +140,7 @@ export function Wearable({ q, pass, a, update, junction }: { q: Q; pass: string;
                   <p className="help small">You sign in on {labelFor(tracker)}’s own page. Nuvo never sees your password. We only read 7 days of sleep, steps and heart rate, and delete the connection at the end of the day.</p>
                 </div>
               )}
-              {tracker === 'whoop' && <p className="help">WHOOP can’t be connected at the stand yet. Open the WHOOP app and read us the numbers below.</p>}
+              {tracker === 'whoop' && !(junction && whoop) && <p className="help">WHOOP can’t be connected at the stand yet. Open the WHOOP app and read us the numbers below.</p>}
               {state === 'waiting' && <p className="help pulse">{msg}</p>}
               {state === 'error' && <p className="help warn">{msg}</p>}
               <h2 className="sub">{junction && (PROVIDER[tracker] || tracker === 'apple') ? 'Or read us three numbers from its app' : 'Open its app and read us three numbers'}</h2>
