@@ -123,6 +123,8 @@ export interface RenderOpts {
   sample?: boolean;
   waitlistUrl?: string;
   dateLabel?: string;
+  /** on-screen preview: grey background, pages as cards, scaled to the frame width */
+  preview?: boolean;
 }
 
 export async function renderPlanHtml(plan: PlanData, opts: RenderOpts = {}): Promise<string> {
@@ -257,5 +259,8 @@ export async function renderPlanHtml(plan: PlanData, opts: RenderOpts = {}): Pro
   </div>
 </section>`;
 
-  return `<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><title>Nuvo 8-week plan${name ? ` for ${esc(name)}` : ''}</title><style>${FONTS}${CSS}</style></head><body>${front}${back}</body></html>`;
+  const previewCss = opts.preview
+    ? `<style>html{background:#e9e2d8}body{background:#e9e2d8;padding:14px 0}.page{margin:0 auto 14px;box-shadow:0 2px 14px rgba(59,42,32,.10);background:#fff}</style><script>function z(){document.documentElement.style.zoom=Math.min(1,(innerWidth-20)/794)}addEventListener('resize',z);z()</script>`
+    : '';
+  return `<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width">${previewCss}<title>Nuvo 8-week plan${name ? ` for ${esc(name)}` : ''}</title><style>${FONTS}${CSS}</style></head><body>${front}${back}</body></html>`;
 }

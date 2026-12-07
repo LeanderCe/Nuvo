@@ -1,0 +1,50 @@
+// Clicks through the whole visitor flow in a real browser and takes screenshots.
+import { chromium } from 'playwright-core';
+import { mkdirSync } from 'node:fs';
+const URL = process.env.APP_URL || 'http://localhost:8787/';
+mkdirSync('out/ui', { recursive: true });
+const browser = await chromium.launch({ executablePath: process.env.CHROME_PATH || '/usr/bin/google-chrome' });
+const page = await browser.newPage({ viewport: { width: 1180, height: 820 } });
+const errors: string[] = [];
+page.on('pageerror', (e) => errors.push(e.message));
+page.on('console', (m) => { if (m.type() === 'error') errors.push(m.text()); });
+await page.goto(URL);
+await page.screenshot({ path: 'out/ui/00-start.png' });
+await page.click('text=Start');
+const seen: string[] = [];
+for (let step = 0; step < 70; step++) {
+  await page.waitForTimeout(250);
+  if (await page.locator('.result').count()) break;
+  if (await page.locator('text=putting your plan together').count()) { try { await page.waitForSelector('.result', { timeout: 60000 }); } catch { await page.screenshot({ path: 'out/ui/fail.png' }); console.log('errors', errors); throw new Error('no result'); } break; }
+  const title = (await page.locator('.qtitle, .hero').first().textContent().catch(() => '')) ?? '';
+  seen.push(title.trim());
+  await page.screenshot({ path: `out/ui/${String(step + 1).padStart(2, '0')}.png` });
+  if (await page.locator('.yn').count()) for (const row of await page.locator('.yn').all()) await row.locator('button:has-text("No")').click();
+  else if (await page.locator('.scale').count()) for (const row of await page.locator('.scale').all()) await row.locator('button').nth(1).click();
+  else if (await page.locator('.stepper').count()) await page.fill('.stepper input', '24');
+  else if (await page.locator('text=These times are right').count()) await page.click('text=These times are right');
+  else if (await page.locator('text=Height (cm)').count()) { await page.fill('input[placeholder="175"]', '180'); await page.fill('input[placeholder="70"]', '76'); }
+  else if (await page.locator('text=Do you wear a tracker').count()) { await page.click('button.chip:has-text("Garmin")'); await page.fill('input[placeholder="7"]', '6'); await page.fill('input[placeholder="00"]', '40'); await page.fill('input[placeholder="6000"]', '5400'); await page.screenshot({ path: `out/ui/${String(step + 1).padStart(2, '0')}b.png` }); }
+  else if (await page.locator('.row.col .chips').count()) for (const row of await page.locator('.row.col .chips').all()) await row.locator('button').nth(1).click();
+  else if (await page.locator('input.text').count() && !(await page.locator('.chips').count())) await page.fill('input.text', 'Mia');
+  else if (await page.locator('text=Your plan is ready').count()) { /* signup: leave unticked */ }
+  else if (await page.locator('.chips').count()) {
+    const chips = page.locator('.chips').first().locator('button');
+    await chips.nth(Number(process.env.PICK ?? 0) % (await chips.count())).click();
+    if (await page.locator('text=Any pain or injury').count()) await page.click('button.chip:has-text("None")');
+    await page.waitForTimeout(350);
+    if (await page.locator('text=Continue').isEnabled().catch(() => false)) { /* may already have auto-advanced */ }
+  } else if (await page.locator('.circles').count()) await page.locator('.circle').nth(3).click();
+  await page.waitForTimeout(300);
+  const btn = page.locator('footer.nav button.primary');
+  if (await btn.count() && (await btn.isEnabled())) await btn.click();
+}
+await page.waitForTimeout(9000);
+await page.screenshot({ path: 'out/ui/99-result.png' });
+await page.fill('.composer input', 'What should I eat before my first session?');
+await page.click('.composer button');
+await page.waitForTimeout(9000);
+await page.screenshot({ path: 'out/ui/99-result-chat.png' });
+console.log('screens:', seen.length, seen.join(' | '));
+console.log('errors:', errors);
+await browser.close();

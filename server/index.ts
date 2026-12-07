@@ -112,17 +112,20 @@ app.post<{ Params: { pass: string } }>('/api/session/:pass/finish', async (req, 
 });
 
 // ---------- plan output ----------
-async function pdfFor(pass: string) {
+async function pdfFor(pass: string, preview = false) {
   const r = getRow(pass);
   if (!r?.plan) throw new Error('no plan');
   const plan: PlanData = JSON.parse(r.plan);
   const a: Answers = JSON.parse(r.answers);
   const sample = a.C2 === 'decline' || a.C4 === 'under16';
-  return renderFitted((cut, trackerFront) => renderPlanHtml(plan, { cut, trackerFront, sample, waitlistUrl: process.env.WAITLIST_URL }));
+  const fitted = await renderFitted((cut, trackerFront) => renderPlanHtml(plan, { cut, trackerFront, sample, waitlistUrl: process.env.WAITLIST_URL }));
+  if (!preview) return fitted;
+  // same cut level as the print, but styled for the screen
+  return { ...fitted, html: await renderPlanHtml(plan, { cut: fitted.cut, trackerFront: fitted.trackerFront, sample, waitlistUrl: process.env.WAITLIST_URL, preview: true }) };
 }
 
 app.get<{ Params: { pass: string } }>('/api/session/:pass/plan.html', async (req, reply) => {
-  const { html } = await pdfFor(req.params.pass);
+  const { html } = await pdfFor(req.params.pass, true);
   reply.type('text/html').send(html);
 });
 

@@ -1,0 +1,260 @@
+import { useEffect, useMemo, useRef, useState } from 'react';
+import content from '../content/questions.json';
+import type { Answers, PlanData } from './types';
+import { api, type ChatMsg } from './api';
+import { QuestionView, type Q } from './ui/Questions';
+import { Wearable } from './ui/Wearable';
+import { Signup } from './ui/Signup';
+import { Result } from './ui/Result';
+
+const QUESTIONS = content.questions as unknown as Q[];
+const STATIONS = content.stations;
+type Mode = 'all' | '1' | '2' | '3';
+const STATION_SET: Record<Mode, string[]> = {
+  all: ['checkin', 'fitness', 'wellbeing', 'nutrition', 'signup'],
+  '1': ['checkin', 'fitness'],
+  '2': ['wellbeing'],
+  '3': ['nutrition', 'signup'],
+};
+const NEXT_TABLE: Record<Mode, string | null> = { all: null, '1': 'Table 2', '2': 'Table 3', '3': null };
+const IDLE_MS = 3 * 60 * 1000;
+
+function visible(q: Q, a: Answers): boolean {
+  if (q.showIf === 'notMale') return a.C5 !== 'male';
+  if (q.showIf === 'adultNotPregnant') return typeof a.C4 === 'number' && a.C4 >= 18 && a.C6 !== 'yes' && a.C6 !== 'na';
+  if (a.C2 === 'decline' || a.C4 === 'under16') return q.id === 'C1' || q.id === 'C2' || q.id === 'C4' || q.station === 'signup';
+  return true;
+}
+
+export function App() {
+  const params = new URLSearchParams(location.search);
+  const mode = (params.get('station') ?? 'all') as Mode;
+  const [pass, setPass] = useState<string | null>(null);
+  const [answers, setAnswers] = useState<Answers>({});
+  const [idx, setIdx] = useState(0);
+  const [phase, setPhase] = useState<'start' | 'flow' | 'handover' | 'building' | 'result'>('start');
+  const [result, setResult] = useState<{ plan: PlanData; chat: ChatMsg[]; sample: boolean } | null>(null);
+  const [error, setError] = useState<string | null>(null);
+  const [health, setHealth] = useState<{ ai: boolean; junction: boolean } | null>(null);
+
+  const flow = useMemo(() => QUESTIONS.filter((q) => STATION_SET[mode].includes(q.station) && visible(q, answers)), [mode, answers]);
+  const q = flow[Math.min(idx, flow.length - 1)];
+
+  useEffect(() => {
+    api.health().then(setHealth).catch(() => setHealth(null));
+  }, []);
+
+  // idle reset
+  const lastTouch = useRef(Date.now());
+  useEffect(() => {
+    const touch = () => (lastTouch.current = Date.now());
+    window.addEventListener('pointerdown', touch);
+    window.addEventListener('keydown', touch);
+    const t = setInterval(() => {
+      const limit = phase === 'result' ? IDLE_MS * 2 : IDLE_MS;
+      if (phase !== 'start' && phase !== 'building' && Date.now() - lastTouch.current > limit) reset();
+    }, 5000);
+    return () => {
+      clearInterval(t);
+      window.removeEventListener('pointerdown', touch);
+      window.removeEventListener('keydown', touch);
+    };
+  }, [phase]);
+
+  function reset() {
+    setPass(null);
+    answersRef.current = {};
+    setAnswers({});
+    setIdx(0);
+    setResult(null);
+    setError(null);
+    setPhase('start');
+  }
+
+  async function begin(p?: string) {
+    try {
+      setError(null);
+      const s = await api.start(p);
+      setPass(s.pass);
+      answersRef.current = s.answers ?? {};
+      setAnswers(answersRef.current);
+      setIdx(0);
+      setPhase('flow');
+    } catch (e) {
+      setError((e as Error).message);
+    }
+  }
+
+  const answersRef = useRef<Answers>({});
+  answersRef.current = answers;
+  function update(patch: Partial<Answers>) {
+    answersRef.current = { ...answersRef.current, ...patch };
+    setAnswers(answersRef.current);
+  }
+
+  async function next() {
+    if (pass) api.save(pass, answersRef.current).catch(() => {});
+    if (idx < flow.length - 1) {
+      setIdx(idx + 1);
+      return;
+    }
+    if (NEXT_TABLE[mode]) {
+      setPhase('handover');
+      return;
+    }
+    await finish();
+  }
+
+  async function finish() {
+    if (!pass) return;
+    setPhase('building');
+    try {
+      await api.save(pass, answersRef.current);
+      const r = await api.finish(pass);
+      setResult(r);
+      setPhase('result');
+    } catch (e) {
+      setError((e as Error).message);
+      setPhase('flow');
+    }
+  }
+
+  const back = () => setIdx(Math.max(0, idx - 1));
+
+  // ---------- screens ----------
+  if (phase === 'start') return <Start mode={mode} onStart={begin} error={error} health={health} />;
+  if (phase === 'handover')
+    return (
+      <Shell>
+        <div className="center">
+          <div className="big-check">✓</div>
+          <h1>Thanks{answers.C3 ? `, ${answers.C3}` : ''}!</h1>
+          <p className="lead">Please go to {NEXT_TABLE[mode]} with your pass card.</p>
+          <button className="btn primary" onClick={reset}>Next visitor</button>
+        </div>
+      </Shell>
+    );
+  if (phase === 'building')
+    return (
+      <Shell>
+        <div className="center">
+          <div className="dots"><span style={{ background: '#E8956B' }} /><span style={{ background: '#9FB4D6' }} /><span style={{ background: '#A9C08F' }} /></div>
+          <h1>Your coaches are putting your plan together…</h1>
+          <p className="lead muted">Max, Lena and Sam are going through your answers{answers.C10?.source === 'junction' ? ' and your watch data' : ''}.</p>
+        </div>
+      </Shell>
+    );
+  if (phase === 'result' && result && pass) return <Result pass={pass} plan={result.plan} chat={result.chat} sample={result.sample} onDone={reset} />;
+
+  const station = STATIONS.find((s) => s.id === q.station)!;
+  const stationIds = STATION_SET[mode].filter((s) => s !== 'checkin' && s !== 'signup');
+  return (
+    <Shell>
+      <header className="top">
+        <div className="brand-sm"><Logo /> Nuvo</div>
+        <div className="progress">
+          {stationIds.map((sid) => {
+            const st = STATIONS.find((s) => s.id === sid)!;
+            const order = STATION_SET[mode].indexOf(sid);
+            const cur = STATION_SET[mode].indexOf(q.station);
+            return (
+              <div key={sid} className={`step ${order < cur ? 'done' : order === cur ? 'now' : ''}`}>
+                <i style={{ background: st.color }} />
+                {st.label}
+              </div>
+            );
+          })}
+        </div>
+        <div className="pass">Pass {pass}</div>
+      </header>
+      {'coach' in station && station.coach && <div className="coach-tag" style={{ color: station.color }}>{station.coach as string}</div>}
+      <main className="qwrap">
+        {q.type === 'wearable' ? (
+          <Wearable q={q} pass={pass!} a={answers} update={update} junction={!!health?.junction} />
+        ) : q.type === 'signup' ? (
+          <Signup a={answers} update={update} />
+        ) : (
+          <QuestionView q={q} a={answers} update={update} onAuto={next} />
+        )}
+      </main>
+      <footer className="nav">
+        <button className="btn ghost" onClick={back} disabled={idx === 0}>Back</button>
+        <div className="grow" />
+        {q.optional && !answered(q, answers) && <button className="btn ghost" onClick={next}>Skip</button>}
+        <button className="btn primary" onClick={next} disabled={!answered(q, answers)}>
+          {q.type === 'signup' ? 'Print my plan' : q.type === 'info' ? (q.button ?? 'Start') : 'Continue'}
+        </button>
+      </footer>
+      {error && <div className="toast">{error}</div>}
+    </Shell>
+  );
+}
+
+export function answered(q: Q, a: Answers): boolean {
+  const v = (a as any)[q.id];
+  switch (q.type) {
+    case 'info':
+    case 'signup':
+      return true;
+    case 'text':
+      return !!q.optional || !!v;
+    case 'multi':
+      return !!q.optional || (Array.isArray(v) && v.length > 0);
+    case 'barriers':
+      return (a.F8pain ?? []).length > 0;
+    case 'vision':
+      return (a.B1 ?? []).length > 0 || !!a.B1text?.trim();
+    case 'yesno-list':
+      return Array.isArray(v) && v.length === q.items!.length && v.every((x: unknown) => typeof x === 'boolean');
+    case 'scale-list':
+      return Array.isArray(v) && v.length === q.items!.length && v.every((x: unknown) => typeof x === 'number');
+    case 'times':
+      return !!(a.B2?.workBed && a.B2?.workWake && a.B2?.freeWake);
+    case 'height-weight':
+      return !!a.N2?.skipped || !!(a.N2?.heightCm && a.N2?.weightKg);
+    case 'habits':
+      return q.rows!.every((r) => (a.N6 as any)?.[r.key]);
+    case 'wearable':
+      return !!a.C9;
+    default:
+      return v !== undefined && v !== null && v !== '';
+  }
+}
+
+function Start({ mode, onStart, error, health }: { mode: Mode; onStart: (p?: string) => void; error: string | null; health: { ai: boolean; junction: boolean } | null }) {
+  const [p, setP] = useState('');
+  return (
+    <Shell>
+      <div className="center start">
+        <Logo big />
+        <h1 className="hero">Three coaches.<br />12 minutes.<br />An 8-week plan to take home.</h1>
+        {mode === 'all' ? (
+          <button className="btn primary xl" onClick={() => onStart()}>Start</button>
+        ) : (
+          <div className="passbox">
+            <label>Pass number</label>
+            <input inputMode="numeric" maxLength={3} value={p} onChange={(e) => setP(e.target.value.replace(/\D/g, ''))} placeholder="123" />
+            <button className="btn primary xl" disabled={p.length < 3} onClick={() => onStart(p)}>Start</button>
+          </div>
+        )}
+        {error && <p className="err">{error}</p>}
+        <p className="tiny muted">
+          {mode === 'all' ? 'All stations on this device' : `Station ${mode}`} · AI coaches {health?.ai ? 'on' : 'off'} · Wearables {health?.junction ? 'on' : 'off'}
+        </p>
+      </div>
+    </Shell>
+  );
+}
+
+export function Shell({ children }: { children: React.ReactNode }) {
+  return <div className="shell">{children}</div>;
+}
+
+export function Logo({ big }: { big?: boolean }) {
+  return (
+    <svg viewBox="0 0 100 100" className={big ? 'logo big' : 'logo'} aria-label="Nuvo">
+      <circle cx="22" cy="32" r="9" fill="#E8956B" /><circle cx="50" cy="30" r="9.5" fill="#9FB4D6" /><circle cx="78" cy="32" r="9" fill="#A9C08F" />
+      <circle cx="50" cy="52" r="13" fill="#6B4630" stroke="#FFFFFF" strokeWidth="3" /><path d="M28 100 V90 A22 22 0 0 1 72 90 V100 Z" fill="#6B4630" />
+    </svg>
+  );
+}

@@ -150,7 +150,7 @@ export async function personalisePlan(plan: PlanData, a: Answers): Promise<PlanT
     },
     required: ['intro', 'fitnessBecause', 'wellbeingBecause', 'nutritionBecause', 'welcome_fitness', 'welcome_wellbeing', 'welcome_nutrition'],
   };
-  const prompt = `Here are the plan facts for one visitor, built by Nuvo's coaching rules. Write the personal texts for their printed plan and the first messages in their coach group chat. Use only these facts. Do not change or add numbers.\n\n<plan_facts>\n${facts}\n</plan_facts>`;
+  const prompt = `Here are the plan facts for one visitor, built by Nuvo's coaching rules. Write the personal texts for their printed plan and the first messages in their coach group chat. Use only these facts. Do not change or add numbers. The welcome messages appear on a screen at a public stand: never mention the safety block (doctor, mood, sleep problems, eating) in them; keep them practical and upbeat.\n\n<plan_facts>\n${facts}\n</plan_facts>`;
   const out = await callJSON<Record<string, string>>(schema, prompt);
   return {
     intro: cleanText(out.intro, 230, facts),

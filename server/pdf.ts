@@ -48,13 +48,13 @@ export async function closeBrowser() {
 }
 
 /** Render with increasing cut levels until both pages fit. Never cuts safety lines. */
-export async function renderFitted(render: (cut: number, trackerFront: boolean) => Promise<string>): Promise<{ html: string; pdf: Buffer; cut: number; overflow: number[] }> {
-  let last: { html: string; pdf: Buffer; cut: number; overflow: number[] } | null = null;
+export async function renderFitted(render: (cut: number, trackerFront: boolean) => Promise<string>): Promise<{ html: string; pdf: Buffer; cut: number; trackerFront: boolean; overflow: number[] }> {
+  let last: { html: string; pdf: Buffer; cut: number; trackerFront: boolean; overflow: number[] } | null = null;
   for (let cut = 0; cut <= 4; cut++) {
     for (const trackerFront of [false, true]) {
       const html = await render(cut, trackerFront);
       const { pdf, overflow } = await htmlToPdf(html);
-      last = { html, pdf, cut, overflow };
+      last = { html, pdf, cut, trackerFront, overflow };
       if (!overflow.length) return last;
     }
   }

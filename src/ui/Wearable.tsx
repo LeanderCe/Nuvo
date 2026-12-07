@@ -1,0 +1,157 @@
+import { useEffect, useRef, useState } from 'react';
+import type { Answers, WearableNumbers } from '../types';
+import type { Q } from './Questions';
+import { api } from '../api';
+
+// Junction provider slugs for the tiles. Apple uses the Junction Connect app with a code. Samsung needs a phone SDK.
+const PROVIDER: Record<string, string | undefined> = { garmin: 'garmin', oura: 'oura', whoop: 'whoop_v2', fitbit: 'google_health', polar: 'polar' };
+
+type Upd = (p: Partial<Answers>) => void;
+
+export function Wearable({ q, pass, a, update, junction }: { q: Q; pass: string; a: Answers; update: Upd; junction: boolean }) {
+  const tracker = a.C9;
+  const nums: WearableNumbers = a.C10 ?? {};
+  const [state, setState] = useState<'idle' | 'waiting' | 'connected' | 'error'>(nums.source === 'junction' || nums.source === 'demo' ? 'connected' : 'idle');
+  const [msg, setMsg] = useState('');
+  const [code, setCode] = useState<string | null>(null);
+  const poll = useRef<number | null>(null);
+
+  useEffect(() => () => { if (poll.current) clearInterval(poll.current); }, []);
+  useEffect(() => {
+    const onMsg = (e: MessageEvent) => { if (e.data?.nuvoJunction) startPolling(); };
+    window.addEventListener('message', onMsg);
+    return () => window.removeEventListener('message', onMsg);
+  }, []);
+
+  function startPolling(source: 'junction' | 'demo' = 'junction') {
+    setState('waiting');
+    setMsg('Loading the last 7 days from your account…');
+    if (poll.current) clearInterval(poll.current);
+    const started = Date.now();
+    poll.current = window.setInterval(async () => {
+      try {
+        const s = await api.junctionStatus(pass);
+        const n = s.numbers;
+        if (n && (n.sleepMin || n.steps)) {
+          clearInterval(poll.current!);
+          update({ C10: { sleepMin: n.sleepMin, steps: n.steps, rhr: n.rhr, hrv: n.hrv, provider: n.provider ?? s.connected[0]?.name, source } });
+          setState('connected');
+          setMsg('');
+        } else if (Date.now() - started > 100_000) {
+          clearInterval(poll.current!);
+          setState('error');
+          setMsg(s.connected.length ? 'Connected, but your data is still syncing. Read us the numbers below instead.' : 'Not connected yet. Try again or read us the numbers below.');
+        }
+      } catch {
+        /* keep polling */
+      }
+    }, 3000);
+  }
+
+  async function connect() {
+    try {
+      setMsg('');
+      const { url } = await api.junctionLink(pass, PROVIDER[tracker ?? '']);
+      const w = window.open(url, 'nuvo-connect', 'width=520,height=760');
+      if (!w) location.href = url;
+      startPolling();
+    } catch (e) {
+      setState('error');
+      setMsg(`Could not open the connection (${(e as Error).message}). Read us the numbers below instead.`);
+    }
+  }
+
+  async function appleCode() {
+    try {
+      const r = await api.junctionCode(pass);
+      setCode(r.code);
+      startPolling();
+    } catch (e) {
+      setMsg(`Could not create a code (${(e as Error).message}). Read us the numbers below instead.`);
+    }
+  }
+
+  async function demo() {
+    try {
+      await api.junctionDemo(pass, tracker === 'oura' ? 'oura' : tracker === 'fitbit' ? 'fitbit' : 'whoop_v2');
+      startPolling('demo');
+    } catch (e) {
+      // offline fallback: a believable demo week
+      update({ C10: { sleepMin: 392, steps: 6200, rhr: 61, provider: 'demo data', source: 'demo' } });
+      setState('connected');
+      setMsg('');
+    }
+  }
+
+  const setNum = (k: keyof WearableNumbers, v: number | undefined) => update({ C10: { ...nums, [k]: v, source: nums.source === 'junction' ? 'junction' : 'manual', provider: nums.provider ?? labelFor(tracker) } });
+  const sleepH = nums.sleepMin !== undefined ? Math.floor(nums.sleepMin / 60) : undefined;
+  const sleepM = nums.sleepMin !== undefined ? nums.sleepMin % 60 : undefined;
+
+  return (
+    <div>
+      <h1 className="qtitle">{q.title}</h1>
+      <p className="help">{q.help}</p>
+      <div className="chips">
+        {q.options!.map((o) => (
+          <button key={o.value} className={`chip ${tracker === o.value ? 'on' : ''}`} onClick={() => { update({ C9: o.value as string, C10: o.value === 'none' ? undefined : a.C10 }); setState('idle'); setCode(null); setMsg(''); }}>{o.label}</button>
+        ))}
+      </div>
+
+      {tracker && tracker !== 'none' && (
+        <div className="wear">
+          {state === 'connected' ? (
+            <div className="connected">
+              <b>Connected{nums.provider ? `: ${nums.provider}` : ''}</b>
+              <div className="nums3">
+                {nums.sleepMin ? <div><strong>{sleepH} h {String(sleepM).padStart(2, '0')}</strong>sleep a night</div> : null}
+                {nums.steps ? <div><strong>{nums.steps.toLocaleString('en-GB')}</strong>steps a day</div> : null}
+                {nums.rhr ? <div><strong>{nums.rhr}</strong>resting heart rate</div> : null}
+              </div>
+              <p className="help">Your 7-day averages. Your coaches use them for your plan.</p>
+            </div>
+          ) : (
+            <>
+              {junction && tracker === 'apple' && (
+                <div className="connect">
+                  {!code ? (
+                    <button className="btn primary" onClick={appleCode}>Connect Apple Health</button>
+                  ) : (
+                    <div className="code">
+                      <p>On your iPhone, open the <b>Junction Connect</b> app (App Store: “Vital Connect”), go to Settings and enter:</p>
+                      <div className="codebox">{code}</div>
+                    </div>
+                  )}
+                </div>
+              )}
+              {junction && PROVIDER[tracker] && (
+                <div className="connect">
+                  <button className="btn primary" onClick={connect} disabled={state === 'waiting'}>Connect {labelFor(tracker)}</button>
+                </div>
+              )}
+              {state === 'waiting' && <p className="help pulse">{msg}</p>}
+              {state === 'error' && <p className="help warn">{msg}</p>}
+              <h2 className="sub">{junction && (PROVIDER[tracker] || tracker === 'apple') ? 'Or read us three numbers from its app' : 'Open its app and read us three numbers'}</h2>
+              <p className="help">7-day averages. Skip any you can't find.</p>
+              <div className="times">
+                <label><span>Sleep a night</span>
+                  <div className="hm">
+                    <input inputMode="numeric" placeholder="7" value={sleepH ?? ''} onChange={(e) => { const h = Number(e.target.value.replace(/\D/g, '')); setNum('sleepMin', Number.isFinite(h) && e.target.value ? Math.min(14, h) * 60 + (sleepM ?? 0) : undefined); }} /> h
+                    <input inputMode="numeric" placeholder="00" value={sleepM ?? ''} onChange={(e) => setNum('sleepMin', (sleepH ?? 0) * 60 + Math.min(59, Number(e.target.value.replace(/\D/g, '')) || 0))} /> min
+                  </div>
+                </label>
+                <label><span>Steps a day</span><input inputMode="numeric" placeholder="6000" value={nums.steps ?? ''} onChange={(e) => setNum('steps', Number(e.target.value.replace(/\D/g, '')) || undefined)} /></label>
+                <label><span>Resting heart rate</span><input inputMode="numeric" placeholder="62" value={nums.rhr ?? ''} onChange={(e) => setNum('rhr', Number(e.target.value.replace(/\D/g, '')) || undefined)} /></label>
+              </div>
+              <p className="help muted">In the Nuvo app this happens automatically.</p>
+              <button className="link" onClick={demo}>Staff: use demo data</button>
+            </>
+          )}
+        </div>
+      )}
+    </div>
+  );
+}
+
+function labelFor(t?: string) {
+  return ({ apple: 'Apple Watch', garmin: 'Garmin', oura: 'Oura', whoop: 'WHOOP', fitbit: 'Fitbit', samsung: 'Samsung', polar: 'Polar', other: 'tracker' } as Record<string, string>)[t ?? ''] ?? 'tracker';
+}
