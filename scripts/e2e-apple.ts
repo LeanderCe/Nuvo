@@ -5,7 +5,7 @@ const p = await b.newPage({ viewport: { width: 1180, height: 820 } });
 await p.route('**/junction/code', (r) => r.fulfill({ json: { code: 'K7Q2PX' } }));
 await p.route('**/junction/status', (r) => r.fulfill({ json: { connected: [], numbers: null } }));
 await p.goto(process.env.APP_URL || 'http://localhost:8787/');
-await p.click('button:has-text("Start")');
+await p.click('.consent-tick'); await p.click('button:has-text("Start")'); await p.waitForTimeout(1300);
 for (let i = 0; i < 30; i++) {
   await p.waitForTimeout(300);
   if (await p.locator('text=Do you wear a tracker').count()) break;

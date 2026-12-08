@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { ChevronLeft, Dumbbell, Salad, Moon, type LucideIcon } from 'lucide-react';
+import { Check, ChevronLeft, Dumbbell, Salad, Moon, type LucideIcon } from 'lucide-react';
+import { playBurst } from './ui/burst';
 import LOGO_SVG from './assets/nuvo-logo.svg?raw';
 import content from '../content/questions.json';
 import type { Answers, PlanData } from './types';
@@ -121,12 +122,14 @@ export function App() {
     setPhase('start');
   }
 
-  async function begin(p?: string) {
+  async function begin(p?: string, agreed?: boolean) {
     try {
       setError(null);
       const s = await api.start(p, mode === '2' || mode === '3');
       setPass(s.pass);
-      answersRef.current = s.answers ?? {};
+      // consent is ticked on the start screen now (it used to be its own page)
+      answersRef.current = { ...(s.answers ?? {}), ...(agreed ? { C2: 'agree' as const } : {}) };
+      if (agreed) api.save(s.pass, answersRef.current).catch(() => {});
       setAnswers(answersRef.current);
       setIdx(0);
       remember(s.pass, 0);
@@ -148,6 +151,13 @@ export function App() {
   }
 
   async function next() {
+    // an age under 16 ends the questions, as the old "I'm under 16" button did
+    if (q?.type === 'age' && typeof answersRef.current.C4 === 'number' && answersRef.current.C4 < 16) {
+      update({ C4: 'under16' });
+      if (pass) await api.save(pass, answersRef.current).catch(() => {});
+      if (NEXT_TABLE[mode]) return setPhase('handover');
+      return finish();
+    }
     if (pass) api.save(pass, answersRef.current).catch(() => {});
     if (idx < flow.length - 1) {
       setIdx(idx + 1);
@@ -374,20 +384,46 @@ export function answered(q: Q, a: Answers): boolean {
   }
 }
 
-function Start({ mode, onStart, error, health }: { mode: Mode; onStart: (p?: string) => void; error: string | null; health: { ai: boolean; junction: boolean } | null }) {
+const CONCEPT = 'A fitness coach, a nutrition coach and a wellbeing coach look at your answers, and your tracker data if you have one, then print your personal plan.';
+const CONSENT = 'I agree that Nuvo uses my answers, including health information and data from my tracker, to make my plan today. My answers are deleted at the end of the day.';
+
+/** Consent tick on the start screen: Start stays see-through until it is ticked. */
+function ConsentTick({ on, onToggle }: { on: boolean; onToggle: () => void }) {
+  return (
+    <button type="button" className={`consent-tick ${on ? 'on' : ''}`} role="checkbox" aria-checked={on} onClick={(e) => { e.stopPropagation(); onToggle(); }}>
+      <span className="ct-box" aria-hidden="true">{on && <Check strokeWidth={3} />}</span>
+      <span className="ct-text">{CONSENT}</span>
+    </button>
+  );
+}
+
+function Start({ mode, onStart, error, health }: { mode: Mode; onStart: (p?: string, agreed?: boolean) => void; error: string | null; health: { ai: boolean; junction: boolean } | null }) {
   const [p, setP] = useState('');
+  const [agreed, setAgreed] = useState(false);
+  const [going, setGoing] = useState(false);
+  const logoRef = useRef<HTMLDivElement>(null);
+  function go() {
+    if (!agreed || going) return;
+    setGoing(true);
+    const rects = Array.from(logoRef.current?.querySelectorAll('svg rect') ?? []).map((r) => r.getBoundingClientRect());
+    if (rects.length !== 3) return onStart(undefined, true);
+    const b = playBurst(rects);
+    b.done.then(() => { onStart(undefined, true); setTimeout(b.release, 120); });
+  }
   if (mode !== 'all') {
     // one iPad per area: dark screen with the coach of this station
     const look = STATION_LOOK[mode];
     return (
       <Shell className={`station-idle ${look.cls}`}>
-        <div className="center start" onClick={mode === '1' ? () => onStart() : undefined}>
+        <div className="center start">
           <div className="coach-big" aria-hidden="true">{look.icon && <look.icon strokeWidth={1.4} />}</div>
           <p className="tagline">{look.area} with {look.coach}</p>
           {mode === '1' ? (
             <>
               <h1 className="hero">Three coaches. Three iPads.<br />One 8-week plan.</h1>
-              <button className="btn primary xl">Tap to start</button>
+              <p className="concept">{CONCEPT}</p>
+              <ConsentTick on={agreed} onToggle={() => setAgreed(!agreed)} />
+              <button className="btn primary xl start-btn" disabled={!agreed} onClick={() => onStart(undefined, true)}>Start</button>
             </>
           ) : (
             <>
@@ -408,11 +444,13 @@ function Start({ mode, onStart, error, health }: { mode: Mode; onStart: (p?: str
   return (
     <Shell className="hero-dark">
       <div className="center start">
-        <Logo big />
+        <div ref={logoRef}><Logo big /></div>
         <p className="tagline">A team in your corner, every day.</p>
         <p className="topics">Fitness <i /> Nutrition <i /> Wellbeing</p>
         <h1 className="hero">Three coaches. 12 minutes.<br />An 8-week plan to take home.</h1>
-        <button className="btn primary xl" onClick={() => onStart()}>Start</button>
+        <p className="concept">{CONCEPT}</p>
+        <ConsentTick on={agreed} onToggle={() => setAgreed(!agreed)} />
+        <button className="btn primary xl start-btn" disabled={!agreed} onClick={go}>Start</button>
         {error && <p className="err">{error}</p>}
         <p className="tiny muted">
           All areas on this device · AI coaches {health?.ai ? 'on' : 'off'} · Wearables {health?.junction ? 'on' : 'off'}

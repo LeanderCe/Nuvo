@@ -107,7 +107,7 @@ export function visitorProfile(plan: PlanData, a: Answers) {
   return {
     name: plan.person.name ?? null,
     age: plan.person.age ?? null,
-    whyTheyCame: labelOf('C7', a.C7),
+    whyTheyCame: plan.goals,
     inTheirOwnWords: plan.vision ?? null,
     fitnessGoal: labelOf('F1', a.F1),
     nutritionGoal: labelOf('N1', a.N1),

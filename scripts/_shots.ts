@@ -5,7 +5,7 @@ const OUT = '/home/claude/shots';
 const b = await chromium.launch({ executablePath: '/usr/bin/google-chrome' });
 const p = await b.newPage({ viewport: { width: 1180, height: 820 }, deviceScaleFactor: 2 });
 await p.goto('http://localhost:8787/');
-await p.click('button:has-text("Start")'); await p.waitForTimeout(400);
+await p.click('.consent-tick'); await p.click('button:has-text("Start")'); await p.waitForTimeout(1300); await p.waitForTimeout(400);
 let gotWear = false, gotDiet = false;
 for (let i = 0; i < 70; i++) {
   await p.waitForTimeout(350);

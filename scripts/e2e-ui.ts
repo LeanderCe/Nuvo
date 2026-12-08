@@ -11,7 +11,7 @@ page.on('console', (m) => { if (m.type() === 'error') errors.push(m.text()); });
 await page.goto(URL);
 await page.screenshot({ path: 'out/ui/00-start.png' });
 if (await page.locator('input[placeholder="123"]').count()) await page.fill('input[placeholder="123"]', process.env.PASS || '777');
-await page.click('button:has-text("Start")');
+await page.click('.consent-tick'); await page.click('button:has-text("Start")'); await page.waitForTimeout(1300);
 const seen: string[] = [];
 let skipped = 0;
 for (let step = 0; step < 70; step++) {

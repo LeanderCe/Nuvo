@@ -70,3 +70,7 @@ Newest first. Add a line here whenever you change how something works and why.
 - **WHOOP** only works through Junction with our own WHOOP developer app (paid plans). Fallback: manual numbers or demo data.
 - **Privacy.** Keys only in `.env` on the server; the browser only gets short-lived link tokens. Consent at the start, "not medical advice" note. Visitor data is deleted at the end of each day, Junction users too.
 - **Repo.** Private GitHub repo `LeanderCe/Nuvo`, shared with the team later.
+
+## 8 Dec 2026: goals page removed (David)
+
+The check-in goals question (C7, "What do you want from the next 8 weeks?") was removed because each area asks about goals in more detail. The plan intro now lists the fitness goal (F1) and the food goal (N1). `weightGoal` already preferred N1, so calorie targets only change for visitors who picked "lose weight" in C7 but something else in N1.

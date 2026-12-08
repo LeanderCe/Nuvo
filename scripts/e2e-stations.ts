@@ -35,7 +35,7 @@ const atResult = (p: Page) => async () => {
 // ---- 1. happy path
 const p1 = await ipad(1);
 await shot(p1, '1-idle');
-await p1.click('text=Tap to start');
+await p1.click('.consent-tick'); await p1.click('button:has-text("Start")');
 await p1.waitForSelector('.code-big');
 const code = (await p1.locator('.code-big').textContent())!.trim();
 await shot(p1, '1-code');
@@ -75,7 +75,7 @@ ok(pdf.ok && (await pdf.arrayBuffer()).byteLength > 20000, 'the PDF downloads');
 
 // ---- 2. visitor skips iPad 2
 const q1 = await ipad(1);
-await q1.click('text=Tap to start');
+await q1.click('.consent-tick'); await q1.click('button:has-text("Start")');
 const code2 = (await q1.locator('.code-big').textContent())!.trim();
 await q1.click('text=Got it');
 await runUntil(q1, atHandover(q1), 'x1');

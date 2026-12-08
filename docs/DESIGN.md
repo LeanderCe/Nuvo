@@ -95,3 +95,11 @@ The "Anything you really don't like?" part of the diet screen (N4 / answer N8) s
 Every roller thumb is a small liquid-glass bubble (translucent gradient, white rim, light blur). While dragging it grows and shows a number. Rating rows (Sleep check, Stress check, Wellbeing check) show 1 to 10 along the track. Single sliders (exercise days, training days, session length, meals, cooking time, nature time) show their real amount, such as 3 days or 45 min, so the number always matches the answer.
 
 Update (8 Dec, later): "How do you eat?" (N4, answer cards with line symbols) and "Anything you really don't like?" (N8, photo tiles plus the allergies box, saved as N4text) are now two screens, back to back. Tiles the chosen diet already rules out are blurred and can't be tapped; the diet-to-food-tag table is `DIET_EXCLUDES` in `src/rules/nutrition.ts` (vegetarian: meat, fish, seafood; vegan: also eggs and dairy; pescatarian: meat; halal: pork; kosher: pork and shellfish). No emojis on any screen: station idle screens, sign-up ticks, chat avatars and chat suggestions use lucide line symbols.
+
+## Start screen and check-in changes (8 Dec 2026, David)
+
+- The intro page and the consent page are gone. The start screen now shows the concept line and a consent tick. Start stays see-through until the tick is set.
+- Pressing Start plays the burst (`src/ui/burst.ts`): the three colours of the logo line fill the page. Orange grows left, blue up and down, green right. Then it fades into the first question.
+- Age: no "I'm under 16" button. An age under 16 ends the questions on Continue and the visitor gets the sample plan.
+- The "What do you want from the next 8 weeks?" page is gone. The goals on the plan now come from the fitness (F1) and food (N1) main picks.
+- Safety check has a "No to all" button. The sex question and the training place and sports questions use taller cards. Answer cards can show a photo (`"image"` on an option).

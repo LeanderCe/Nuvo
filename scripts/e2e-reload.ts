@@ -5,7 +5,7 @@ const p = await b.newPage({ viewport: { width: 1180, height: 820 } });
 const errors: string[] = []; p.on('pageerror', (e) => errors.push(e.message));
 const title = async () => ((await p.locator('.qtitle, .hero, .planbar h1').first().textContent().catch(() => '')) ?? '').trim();
 await p.goto('http://localhost:8787/');
-await p.click('button:has-text("Start")');
+await p.click('.consent-tick'); await p.click('button:has-text("Start")'); await p.waitForTimeout(1300);
 for (let i = 0; i < 4; i++) {
   await p.waitForTimeout(300);
   if (await p.locator('.stepper').count()) await p.fill('.stepper input', '24');

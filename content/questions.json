@@ -7,16 +7,11 @@
     { "id": "wellbeing", "label": "Wellbeing", "color": "#9FB4D6", "coach": "Lena, your wellbeing coach" }
   ],
   "questions": [
-    { "id": "C1", "station": "checkin", "type": "info", "title": "Three coaches. 12 minutes. An 8-week plan to take home.", "body": "A fitness coach, a nutrition coach and a wellbeing coach look at your answers, and your tracker data if you have one, then print your personal plan.", "button": "Start" },
-    { "id": "C2", "plan": "core", "station": "checkin", "type": "consent", "title": "Before we start", "body": "I agree that Nuvo uses my answers, including health information and data from my tracker, to make my plan today. My answers are deleted at the end of the day.", "options": [ { "value": "agree", "label": "I agree" }, { "value": "decline", "label": "No thanks" } ] },
     { "id": "C3", "plan": "detail", "station": "checkin", "type": "text", "title": "What's your first name?", "help": "It goes on top of your plan.", "optional": true, "placeholder": "First name" },
     { "id": "C4", "plan": "core", "station": "checkin", "type": "age", "title": "How old are you?", "min": 16, "max": 99, "under16Label": "I'm under 16" },
     { "id": "L1", "plan": "core", "station": "checkin", "type": "signup", "title": "Where should we send your plan?", "help": "You get your 8-week plan as a PDF by email when you finish.", "incentive": "" },
     { "id": "C5", "plan": "core", "station": "checkin", "type": "single", "title": "Which sex should we use for the estimates?", "help": "Only used for energy and portion estimates.", "options": [ { "value": "female", "label": "Female" }, { "value": "male", "label": "Male" }, { "value": "na", "label": "Prefer not to say" } ] },
     { "id": "C6", "plan": "core", "station": "checkin", "type": "single", "title": "Are you pregnant, or have you had a baby in the last 6 months?", "showIf": "notMale", "options": [ { "value": "no", "label": "No" }, { "value": "yes", "label": "Yes" }, { "value": "na", "label": "Prefer not to say" } ] },
-    { "id": "C7", "plan": "core", "station": "checkin", "type": "multi", "max": 3, "title": "What do you want from the next 8 weeks?", "help": "Pick up to 3. Your first pick is your main goal.", "options": [
-      { "value": "stronger", "label": "Get stronger" }, { "value": "lose", "label": "Lose some weight" }, { "value": "fitter", "label": "Get fitter" }, { "value": "energy", "label": "More energy" },
-      { "value": "sleep", "label": "Sleep better" }, { "value": "stress", "label": "Less stress" }, { "value": "eat", "label": "Eat healthier" }, { "value": "focus", "label": "Focus better" } ] },
     { "id": "C8", "plan": "core", "station": "checkin", "type": "yesno-list", "title": "Quick safety check", "help": "Seven questions from the PAR-Q+, the standard check trainers use.", "items": [
       "Has your doctor ever said that you have a heart condition OR high blood pressure?",
       "Do you feel pain in your chest at rest, during your daily activities of living, OR when you do physical activity?",

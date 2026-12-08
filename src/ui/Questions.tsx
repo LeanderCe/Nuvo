@@ -144,12 +144,12 @@ export function ChoiceCards({ qid, options, value, onChange, multi, max, logos, 
           })}
         </div>
       )}
-      <div className={`cards cols-${cols}`}>
+      <div className={`cards cols-${cols} q-${qid} ${options.some((o) => o.image) ? 'has-photos' : ''}`}>
         {options.map((o, i) => {
           const on = multi ? arr.includes(o.value) : value === o.value;
           const full = !!(multi && max && arr.length >= max && !on);
           return (
-            <button key={String(o.value)} className={`cc ${on ? 'on' : ''} ${full ? 'full' : ''}`} style={{ ['--i' as any]: i }} aria-pressed={on}
+            <button key={String(o.value)} className={`cc ${o.image ? 'photo' : ''} ${on ? 'on' : ''} ${full ? 'full' : ''}`} style={{ ['--i' as any]: i, ...(o.image ? { backgroundImage: `url(${o.image})` } : {}) }} aria-pressed={on}
               onClick={() => {
                 if (!multi) return onChange(o.value);
                 if (on) return onChange(arr.filter((x) => x !== o.value));
@@ -238,16 +238,15 @@ export function QuestionView({ q, a, update, onAuto }: { q: Q; a: Answers; updat
         <div>
           {head}
           <div className="stepper">
-            <button className="btn round" onClick={() => update({ C4: Math.max(16, (age ?? 25) - 1) })}>−</button>
+            <button className="btn round" onClick={() => update({ C4: Math.max(10, (age ?? 25) - 1) })}>−</button>
             <input inputMode="numeric" value={age ?? ''} placeholder="25" onChange={(e) => {
               const n = parseInt(e.target.value.replace(/\D/g, ''), 10);
               update({ C4: Number.isFinite(n) ? Math.min(99, n) : undefined });
             }} />
             <button className="btn round" onClick={() => update({ C4: Math.min(99, (age ?? 24) + 1) })}>+</button>
           </div>
-          {age !== undefined && age < 16 && <p className="help">For under 16, tap the button below.</p>}
-          <button className={`chip ${v === 'under16' ? 'on' : ''}`} onClick={() => update({ C4: 'under16' })}>{q.under16Label}</button>
-          {v === 'under16' && <p className="help">Thanks for stopping by! You'll get a sample plan to take home.</p>}
+          {/* under 16: no button needed, Continue ends the questions and they get a sample plan */}
+          {((age !== undefined && age >= 10 && age < 16) || v === 'under16') && <p className="help">Thanks for stopping by! You'll get a sample plan to take home.</p>}
         </div>
       );
     }
@@ -390,6 +389,9 @@ export function QuestionView({ q, a, update, onAuto }: { q: Q; a: Answers; updat
               </div>
             ))}
           </div>
+          {q.id === 'C8' && (
+            <button className="btn glass no-all" onClick={() => update({ [q.id]: q.items!.map(() => false) } as any)}>No to all</button>
+          )}
         </div>
       );
     }

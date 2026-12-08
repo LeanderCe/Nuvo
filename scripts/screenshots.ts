@@ -17,7 +17,7 @@ async function shot(p: Page, name: string) { await p.mouse.move(2, 2); await p.w
 
 // 1. walk through once, stop for the two screens we want
 await ipad.goto(BASE);
-await ipad.click('button:has-text("Start")');
+await ipad.click('.consent-tick'); await ipad.click('button:has-text("Start")'); await ipad.waitForTimeout(1300);
 let wear = false, diet = false;
 for (let i = 0; i < 80; i++) {
   await ipad.waitForTimeout(350);

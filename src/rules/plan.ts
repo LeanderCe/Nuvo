@@ -15,6 +15,10 @@ const GOAL_LABEL: Record<string, string> = {
   focus: 'focus better',
 };
 
+/** The "next 8 weeks" goals page was removed (8 Dec 2026): goals now come from the fitness (F1) and food (N1) main picks. */
+const F1_GOAL: Record<string, string> = { strength: 'get stronger', lean: 'get leaner', stamina: 'build stamina', mobility: 'move more and feel less stiff', healthy: 'stay healthy' };
+const N1_GOAL: Record<string, string> = { lose: 'lose some weight', gain: 'build muscle', energy: 'have more steady energy', healthier: 'eat healthier', focus: 'focus better', bloating: 'feel less bloated' };
+
 const VISION_LABEL: Record<string, string> = {
   fall_asleep: 'fall asleep easily',
   wake_rested: 'wake up rested',
@@ -40,7 +44,9 @@ export function buildPlan(a: Answers, now = new Date()): PlanData {
   const { _lightsOutNow, _lightsOutTarget, ...wellbeing } = wb;
   const nutrition = buildNutrition(a, flags);
 
-  const goals = (a.C7 ?? []).map((g) => GOAL_LABEL[g] ?? g);
+  const goals = a.C7?.length
+    ? a.C7.map((g) => GOAL_LABEL[g] ?? g) // older sessions
+    : Array.from(new Set([a.F1 && F1_GOAL[a.F1], a.N1 && N1_GOAL[a.N1]].filter((x): x is string => !!x)));
   const visionParts = (a.B1 ?? []).map((v) => VISION_LABEL[v] ?? v);
   const vision = a.B1text?.trim() ? a.B1text.trim() : visionParts.length ? `I want to ${listJoin(visionParts)}.` : undefined;
 
