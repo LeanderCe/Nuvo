@@ -1,4 +1,6 @@
 import type { Answers } from '../types';
+import { Plus } from 'lucide-react';
+import { ICONS } from './icons';
 
 /** emoji now; Joshua can add "image": "/img/foods/eggs.png" later and it is shown instead */
 export interface Opt { value: string | number; label: string; emoji?: string; image?: string }
@@ -73,6 +75,56 @@ function StepSlider({ steps, value, onChange }: { steps: Opt[]; value: unknown; 
   );
 }
 
+
+/**
+ * Answer cards in the style of the team's app screens: glass cards with a symbol,
+ * a round check and a short pop when picked. Multi questions with a max show slots on top.
+ */
+export function ChoiceCards({ qid, options, value, onChange, multi, max, logos, slots }: { qid: string; options: Opt[]; value: unknown; onChange: (v: any) => void; multi?: boolean; max?: number; logos?: Record<string, string>; slots?: boolean }) {
+  const arr: unknown[] = Array.isArray(value) ? value : [];
+  const n = options.length;
+  const cols = n <= 3 ? n : n === 4 ? 4 : n <= 6 || n === 9 ? 3 : 4;
+  const iconFor = (o: Opt) => {
+    const logo = logos?.[String(o.value)];
+    if (logo) return <img className="cc-logo" src={logo} alt="" />;
+    const I = ICONS[`${qid}:${o.value}`];
+    return I ? <I className="cc-icon" strokeWidth={1.8} aria-hidden="true" /> : null;
+  };
+  return (
+    <>
+      {multi && max && slots && (
+        <div className="cc-slots" aria-hidden="true">
+          {Array.from({ length: max }, (_, k) => {
+            const o = options.find((x) => x.value === arr[k]);
+            return <div key={k} className={`cc-slot ${o ? 'full' : ''}`}>{o ? <span key={String(o.value)} className="cc-slot-in">{iconFor(o) ?? <b>{k + 1}</b>}</span> : <Plus strokeWidth={1.6} />}</div>;
+          })}
+        </div>
+      )}
+      <div className={`cards cols-${cols}`}>
+        {options.map((o, i) => {
+          const on = multi ? arr.includes(o.value) : value === o.value;
+          const full = !!(multi && max && arr.length >= max && !on);
+          return (
+            <button key={String(o.value)} className={`cc ${on ? 'on' : ''} ${full ? 'full' : ''}`} style={{ ['--i' as any]: i }} aria-pressed={on}
+              onClick={() => {
+                if (!multi) return onChange(o.value);
+                if (on) return onChange(arr.filter((x) => x !== o.value));
+                if (max && arr.length >= max) return;
+                onChange([...arr, o.value]);
+              }}>
+              <span className="cc-top">
+                <span className="cc-sym">{iconFor(o)}</span>
+                <span className="cc-radio" aria-hidden="true">{on && <svg viewBox="0 0 24 24"><path d="M6 12.5l4 4 8-9" /></svg>}</span>
+              </span>
+              <span className="cc-label">{o.label}</span>
+            </button>
+          );
+        })}
+      </div>
+    </>
+  );
+}
+
 function Chips({ options, value, onChange, multi, max }: { options: Opt[]; value: unknown; onChange: (v: any) => void; multi?: boolean; max?: number }) {
   const arr: unknown[] = Array.isArray(value) ? value : [];
   return (
@@ -123,13 +175,7 @@ export function QuestionView({ q, a, update, onAuto }: { q: Q; a: Answers; updat
         <div>
           {head}
           <p className="consent">{q.body}</p>
-          <div className="chips">
-            {q.options!.map((o) => (
-              <button key={o.value} className={`chip big ${v === o.value ? 'on' : ''}`} onClick={() => { update({ C2: o.value as any }); setTimeout(onAuto, 150); }}>
-                {o.label}
-              </button>
-            ))}
-          </div>
+          <ChoiceCards qid={q.id} options={q.options!} value={v} onChange={(x) => { update({ C2: x }); setTimeout(onAuto, 260); }} />
           {v === 'decline' && <p className="help">No problem. You'll get a sample plan to take home instead.</p>}
         </div>
       );
@@ -173,7 +219,7 @@ export function QuestionView({ q, a, update, onAuto }: { q: Q; a: Answers; updat
       return (
         <div>
           {head}
-          <Chips options={q.options!} value={v} onChange={(x) => { update({ [q.id]: x } as any); if (!q.withText) setTimeout(onAuto, 220); }} />
+          <ChoiceCards qid={q.id} options={q.options!} value={v} onChange={(x) => { update({ [q.id]: x } as any); if (!q.withText) setTimeout(onAuto, 320); }} />
           {q.withText && (
             <>
               <p className="help" style={{ marginTop: 24 }}>{q.withText}</p>
@@ -230,7 +276,7 @@ export function QuestionView({ q, a, update, onAuto }: { q: Q; a: Answers; updat
       return (
         <div>
           {head}
-          <Chips multi max={q.max} options={q.options!} value={v} onChange={(x) => update({ [q.id]: x } as any)} />
+          <ChoiceCards qid={q.id} multi max={q.max} slots={!!q.max} options={q.options!} value={v} onChange={(x) => update({ [q.id]: x } as any)} />
         </div>
       );
 
@@ -259,7 +305,7 @@ export function QuestionView({ q, a, update, onAuto }: { q: Q; a: Answers; updat
       return (
         <div>
           {head}
-          <Chips multi max={2} options={q.options!} value={a.F8barriers} onChange={(x) => update({ F8barriers: x })} />
+          <ChoiceCards qid={q.id} multi max={2} slots options={q.options!} value={a.F8barriers} onChange={(x) => update({ F8barriers: x })} />
           <h2 className="sub">{q.painTitle}</h2>
           <Chips multi options={q.painOptions!} value={a.F8pain} onChange={(x: string[]) => {
             const last = x[x.length - 1];
@@ -272,7 +318,7 @@ export function QuestionView({ q, a, update, onAuto }: { q: Q; a: Answers; updat
       return (
         <div>
           {head}
-          <Chips multi options={q.options!} value={a.B1} onChange={(x) => update({ B1: x })} />
+          <ChoiceCards qid={q.id} multi options={q.options!} value={a.B1} onChange={(x) => update({ B1: x })} />
           <input className="text" style={{ marginTop: 20 }} value={a.B1text ?? ''} placeholder={q.placeholder} maxLength={120} onChange={(e) => update({ B1text: e.target.value })} />
         </div>
       );

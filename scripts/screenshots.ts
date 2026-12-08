@@ -28,7 +28,7 @@ for (let i = 0; i < 80; i++) {
     for (const g of await ipad.locator('.optin-btns').all()) await g.locator('button').first().click();
   }
   if (!wear && (await ipad.locator('text=Do you wear a tracker').count())) {
-    await ipad.click('button.chip:has-text("Garmin")');
+    await ipad.click('button.cc:has-text("Garmin")');
     await shot(ipad, 'Nuvo-1-wearable.png'); wear = true;
   }
   if (!diet && (await ipad.locator('.tiles.avoid').count())) {

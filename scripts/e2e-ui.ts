@@ -39,13 +39,13 @@ for (let step = 0; step < 70; step++) {
   else if (await page.locator('.stepper').count()) await page.fill('.stepper input', '24');
   else if (await page.locator('text=These times are right').count()) await page.click('text=These times are right');
   else if (await page.locator('text=Height (cm)').count()) { await page.fill('input[placeholder="175"]', '180'); await page.fill('input[placeholder="70"]', '76'); }
-  else if (await page.locator('text=Do you wear a tracker').count() && process.env.TRACKER === 'none') { await page.click('button.chip:has-text("None")'); await page.screenshot({ path: `out/ui/${String(step + 1).padStart(2, '0')}b.png` }); }
-  else if (await page.locator('text=Do you wear a tracker').count()) { await page.click('button.chip:has-text("Garmin")'); await page.fill('input[placeholder="7"]', '6'); await page.fill('input[placeholder="00"]', '40'); await page.fill('input[placeholder="6000"]', '5400'); await page.screenshot({ path: `out/ui/${String(step + 1).padStart(2, '0')}b.png` }); }
+  else if (await page.locator('text=Do you wear a tracker').count() && process.env.TRACKER === 'none') { await page.click('button.cc:has-text("None")'); await page.screenshot({ path: `out/ui/${String(step + 1).padStart(2, '0')}b.png` }); }
+  else if (await page.locator('text=Do you wear a tracker').count()) { await page.click('button.cc:has-text("Garmin")'); await page.fill('input[placeholder="7"]', '6'); await page.fill('input[placeholder="00"]', '40'); await page.fill('input[placeholder="6000"]', '5400'); await page.screenshot({ path: `out/ui/${String(step + 1).padStart(2, '0')}b.png` }); }
   else if (await page.locator('.row.col .chips').count()) for (const row of await page.locator('.row.col .chips').all()) await row.locator('button').nth(1).click();
-  else if (await page.locator('input.text').count() && !(await page.locator('.chips').count())) await page.fill('input.text', 'Mia');
+  else if (await page.locator('input.text').count() && !(await page.locator('.cards, .chips').count())) await page.fill('input.text', 'Mia');
   else if (await page.locator('text=Your plan is ready').count()) { /* signup: leave unticked */ }
-  else if (await page.locator('.chips').count()) {
-    const chips = page.locator('.chips').first().locator('button');
+  else if (await page.locator('.cards, .chips').count()) {
+    const chips = page.locator('.cards, .chips').first().locator('button');
     await chips.nth(Number(process.env.PICK ?? 0) % (await chips.count())).click();
     if (await page.locator('text=Any pain or injury').count()) await page.click('button.chip:has-text("None")');
     await page.waitForTimeout(350);

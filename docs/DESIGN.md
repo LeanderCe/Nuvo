@@ -68,3 +68,14 @@ Reference library: https://designs.here (github.com/designs-here/designs.here). 
 - Visitor text in English, short sentences, no em dashes.
 - No health score on screen: the plan has no validated score, so we do not show one.
 - Do not use photos from the moodboard in the app: they belong to other brands. Use our own or licensed images only.
+
+## Poster style for the questions (David, 8 Dec 2026)
+
+Based on the team's app screens for the posters. Pages stay cream-white; brown is the accent.
+
+- **Answer cards** (`ChoiceCards` in `src/ui/Questions.tsx`) for every multiple-choice question: glass cards with a line symbol top left, a round check top right and the label at the bottom. Picked cards turn espresso with peach symbol and check. Cards fade in one after another, and pop when picked.
+- **Pick slots**: multi questions with a max ("Pick up to 3") show dashed `+` slots on top that fill with the picked symbols.
+- **Symbols**: lucide line icons, mapped per answer in `src/ui/icons.tsx` (`"<question id>:<value>"`). New answer without an entry = no symbol. Tracker cards use brand logos from `src/assets/trackers/`.
+- **Header**: glass pills, plus a "% done" pill with a brown ring. **Footer**: round glass back button, espresso pill to continue.
+- Small answers (yes/no, scales, habits, body parts) stay pills, in the same glass style.
+- Start and idle screens stay dark espresso.

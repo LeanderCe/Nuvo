@@ -9,8 +9,8 @@ await p.click('button:has-text("Start")');
 for (let i = 0; i < 4; i++) {
   await p.waitForTimeout(300);
   if (await p.locator('.stepper').count()) await p.fill('.stepper input', '24');
-  else if (await p.locator('input.text').count() && !(await p.locator('.chips').count())) await p.fill('input.text', 'Reload');
-  else if (await p.locator('.chips').count()) await p.locator('.chips').first().locator('button').first().click();
+  else if (await p.locator('input.text').count() && !(await p.locator('.cards, .chips').count())) await p.fill('input.text', 'Reload');
+  else if (await p.locator('.cards, .chips').count()) await p.locator('.cards, .chips').first().locator('button').first().click();
   await p.waitForTimeout(300);
   const btn = p.locator('footer.nav button.primary');
   if (await btn.count() && (await btn.isEnabled())) await btn.click();

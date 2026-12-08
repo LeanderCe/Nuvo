@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
+import { ChevronLeft } from 'lucide-react';
 import LOGO_SVG from './assets/nuvo-logo.svg?raw';
 import content from '../content/questions.json';
 import type { Answers, PlanData } from './types';
@@ -273,9 +274,11 @@ export function App() {
             );
           })}
         </div>
-        <div className="pass">Code {pass}</div>
+        <div className="top-right">
+          <ProgressPill pct={Math.round(((idx + 1) / flow.length) * 100)} color="#6b4630" />
+          <div className="pass">Code {pass}</div>
+        </div>
       </header>
-      <div className="qprogress" aria-hidden="true"><i style={{ width: `${Math.round(((idx + 1) / flow.length) * 100)}%`, background: station.color }} /></div>
       {'coach' in station && station.coach && <div className="coach-tag" style={{ color: station.color }}>{station.coach as string}</div>}
       {REVIEW && q.plan && q.type !== 'info' && (
         <div className={`review-tag ${q.plan}`}>
@@ -292,7 +295,7 @@ export function App() {
         )}
       </main>
       <footer className="nav">
-        <button className="btn ghost" onClick={back} disabled={idx === 0}>Back</button>
+        <button className="btn glass round-back" onClick={back} disabled={idx === 0} aria-label="Back"><ChevronLeft size={30} strokeWidth={2} /></button>
         <div className="grow" />
         {canSkip && <button className="btn ghost skip" onClick={skip}>Skip</button>}
         {q.type === 'wearable' && <button className="btn ghost skip" onClick={skipWearable}>Skip for now</button>}
@@ -416,6 +419,20 @@ function Start({ mode, onStart, error, health }: { mode: Mode; onStart: (p?: str
         </p>
       </div>
     </Shell>
+  );
+}
+
+/** "17 %" pill with a small ring, like the team's app screens */
+function ProgressPill({ pct, color }: { pct: number; color: string }) {
+  const r = 11, c = 2 * Math.PI * r;
+  return (
+    <div className="pct" aria-label={`${pct} percent done`}>
+      <span>{pct} %</span>
+      <svg viewBox="0 0 28 28" aria-hidden="true">
+        <circle cx="14" cy="14" r={r} fill="none" stroke="#e7dccf" strokeWidth="3" />
+        <circle cx="14" cy="14" r={r} fill="none" stroke={color} strokeWidth="3" strokeLinecap="round" strokeDasharray={c} strokeDashoffset={c * (1 - pct / 100)} transform="rotate(-90 14 14)" style={{ transition: 'stroke-dashoffset .5s ease' }} />
+      </svg>
+    </div>
   );
 }
 

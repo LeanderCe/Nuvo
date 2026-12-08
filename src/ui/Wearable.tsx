@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import type { Answers, WearableNumbers } from '../types';
-import type { Q } from './Questions';
+import { ChoiceCards, type Q } from './Questions';
 import { api } from '../api';
 
 import garminLogo from '../assets/trackers/garmin.png';
@@ -104,11 +104,8 @@ export function Wearable({ q, pass, a, update, junction, whoop = false }: { q: Q
     <div>
       <h1 className="qtitle">{q.title}</h1>
       <p className="help">{q.help}</p>
-      <div className="chips">
-        {q.options!.map((o) => (
-          <button key={o.value} className={`chip ${LOGO[o.value as string] ? 'with-logo' : ''} ${tracker === o.value ? 'on' : ''}`} onClick={() => { update({ C9: o.value as string, C10: o.value === 'none' ? undefined : a.C10 }); setState('idle'); setCode(null); setMsg(''); }}>{LOGO[o.value as string] && <img className="chip-logo" src={LOGO[o.value as string]} alt="" />}{o.label}</button>
-        ))}
-      </div>
+      <ChoiceCards qid={q.id} options={q.options!} value={tracker} logos={LOGO}
+        onChange={(x) => { update({ C9: x as string, C10: x === 'none' ? undefined : a.C10 }); setState('idle'); setCode(null); setMsg(''); }} />
 
       {tracker === 'none' && <p className="help ok">No problem. Your plan is built from your answers, and the coaches work with those too.</p>}
       {tracker && tracker !== 'none' && (

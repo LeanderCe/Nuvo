@@ -17,7 +17,7 @@ for (let i = 0; i < 70; i++) {
     await p.waitForTimeout(300); await p.screenshot({ path: `${OUT}/email.png` });
   }
   if (!gotWear && await p.locator('text=Do you wear a tracker').count()) {
-    await p.click('button.chip:has-text("Garmin")'); await p.waitForTimeout(600);
+    await p.click('button.cc:has-text("Garmin")'); await p.waitForTimeout(600);
     await p.screenshot({ path: `${OUT}/wearable.png` }); gotWear = true;
   }
   if (!gotDiet && await p.locator('.tiles.avoid').count()) {

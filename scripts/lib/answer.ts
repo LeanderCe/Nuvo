@@ -19,14 +19,14 @@ export async function answerScreen(page: Page, tracker: 'garmin' | 'none' = 'non
   else if (await page.locator('text=Height (cm)').count()) { await page.fill('input[placeholder="175"]', '180'); await page.fill('input[placeholder="70"]', '76'); }
   else if (await page.locator('text=Do you wear a tracker').count()) {
     if (tracker === 'none') await page.click('button:has-text("Skip for now")');
-    else { await page.click('button.chip:has-text("Garmin")'); await page.fill('input[placeholder="7"]', '6'); await page.fill('input[placeholder="00"]', '40'); await page.fill('input[placeholder="6000"]', '5400'); }
+    else { await page.click('button.cc:has-text("Garmin")'); await page.fill('input[placeholder="7"]', '6'); await page.fill('input[placeholder="00"]', '40'); await page.fill('input[placeholder="6000"]', '5400'); }
     return;
   }
   else if (await page.locator('.row.col .chips').count()) for (const row of await page.locator('.row.col .chips').all()) await row.locator('button').nth(1).click();
-  else if (await page.locator('input.text').count() && !(await page.locator('.chips').count())) await page.fill('input.text', 'Mia');
-  else if (await page.locator('.consent').count()) await page.locator('.chips button').first().click();
-  else if (await page.locator('.chips').count()) {
-    const chips = page.locator('.chips').first().locator('button');
+  else if (await page.locator('input.text').count() && !(await page.locator('.cards, .chips').count())) await page.fill('input.text', 'Mia');
+  else if (await page.locator('.consent').count()) await page.locator('.cards button, .chips button').first().click();
+  else if (await page.locator('.cards, .chips').count()) {
+    const chips = page.locator('.cards, .chips').first().locator('button');
     await chips.nth(1 % (await chips.count())).click();
     if (await page.locator('text=Any pain or injury').count()) await page.click('button.chip:has-text("None")');
     await page.waitForTimeout(350);
