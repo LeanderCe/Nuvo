@@ -89,14 +89,13 @@ function StepSlider({ steps, value, onChange }: { steps: Opt[]; value: unknown; 
 
 /**
  * Several rating rows of the same kind (Sleep check, Stress check, Wellbeing check):
- * one roller per row, end labels left and right, the answer as a pill.
+ * one roller per row, end labels left and right. Nothing moves beside the question while sliding.
  */
-function RollerRows({ rows, values, steps, onSet, valueText }: {
+function RollerRows({ rows, values, steps, onSet }: {
   rows: { text: string; left: string; right: string }[];
   values: (number | undefined)[];
   steps: number;
   onSet: (i: number, v: number) => void;
-  valueText: (i: number, v: number) => string;
 }) {
   return (
     <div className="rlist">
@@ -104,7 +103,6 @@ function RollerRows({ rows, values, steps, onSet, valueText }: {
         <div key={i} className={`rrow ${values[i] !== undefined ? 'done' : ''}`}>
           <div className="rhead">
             <p className="rq">{r.text}</p>
-            {values[i] !== undefined && <span key={String(values[i])} className="rval">{valueText(i, values[i]!)}</span>}
           </div>
           <div className="rline">
             <span className="rend">{r.left}</span>
@@ -298,7 +296,7 @@ export function QuestionView({ q, a, update, onAuto }: { q: Q; a: Answers; updat
       return (
         <div>
           {head}
-          <RollerRows steps={10} values={arr.map((x) => (x === undefined ? undefined : x - 1))} onSet={(i, k) => set(i, k + 1)} valueText={(_, k) => `${k + 1} of 10`}
+          <RollerRows steps={10} values={arr.map((x) => (x === undefined ? undefined : x - 1))} onSet={(i, k) => set(i, k + 1)}
             rows={q.items!.map((it: { text: string; anchors: string[] }) => ({ text: it.text, left: `1 · ${it.anchors[0]}`, right: `10 · ${it.anchors[1]}` }))} />
         </div>
       );
@@ -405,7 +403,6 @@ export function QuestionView({ q, a, update, onAuto }: { q: Q; a: Answers; updat
         <div>
           {head}
           <RollerRows steps={items[0].anchors.length} values={arr} onSet={(i, n) => { const x = [...arr]; x[i] = n; update({ [q.id]: x } as any); }}
-            valueText={(i, n) => items[i].anchors[n]}
             rows={items.map((it) => ({ text: it.text, left: it.anchors[0], right: it.anchors[it.anchors.length - 1] }))} />
         </div>
       );

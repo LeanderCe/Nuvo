@@ -75,7 +75,7 @@
     { "id": "B1", "plan": "core", "station": "wellbeing", "type": "vision", "title": "In 8 weeks, what would feeling better look like for you?", "help": "Pick any. Add your own words if you like.", "options": [
       { "value": "fall_asleep", "label": "Fall asleep easily" }, { "value": "wake_rested", "label": "Wake up rested" }, { "value": "calmer", "label": "Feel calmer" }, { "value": "switch_off", "label": "Switch off after work" }, { "value": "focus", "label": "Focus better" }, { "value": "mood", "label": "Better mood" } ], "placeholder": "In my own words…" },
     { "id": "B2", "plan": "core", "station": "wellbeing", "type": "times", "title": "On work days, when do you go to bed and wake up? And on free days?", "fields": [ { "key": "workBed", "label": "Work days: lights out", "default": "23:30" }, { "key": "workWake", "label": "Work days: wake up", "default": "07:00" }, { "key": "freeWake", "label": "Free days: wake up", "default": "09:00" } ] },
-    { "id": "B3", "plan": "core", "station": "wellbeing", "type": "scale-list", "title": "Sleep check", "help": "Insomnia Severity Index. Think about the last 2 weeks.", "items": [
+    { "id": "B3", "plan": "core", "station": "wellbeing", "type": "scale-list", "title": "Sleep check", "help": "Think about the last 2 weeks. Rate each one from 1 to 10.", "items": [
       { "text": "Difficulty falling asleep", "anchors": ["None", "Mild", "Moderate", "Severe", "Very severe"] },
       { "text": "Difficulty staying asleep", "anchors": ["None", "Mild", "Moderate", "Severe", "Very severe"] },
       { "text": "Problems waking up too early", "anchors": ["None", "Mild", "Moderate", "Severe", "Very severe"] },
@@ -88,17 +88,17 @@
     { "id": "B5", "plan": "core", "station": "wellbeing", "type": "single", "title": "What do you usually do in the last hour before bed?", "options": [
       { "value": "screen", "label": "Phone or laptop" }, { "value": "social", "label": "Social media" }, { "value": "work", "label": "Work or study" }, { "value": "gaming", "label": "Gaming" }, { "value": "tv", "label": "TV or streaming" },
       { "value": "read", "label": "Read" }, { "value": "music", "label": "Music or podcast" }, { "value": "stretch", "label": "Stretch or meditate" }, { "value": "noscreen", "label": "Wind down without screens" } ] },
-    { "id": "B6", "plan": "unused", "station": "wellbeing", "type": "slider-list", "title": "Stress check", "help": "Think about the last month. Slide from 1 (never) to 10 (very often).", "items": [
-      { "text": "How often did you feel unable to control the important things in your life?", "anchors": ["Never", "Very often"] },
-      { "text": "How often did you feel confident that you can handle your personal problems?", "anchors": ["Never", "Very often"], "reverse": true },
-      { "text": "How often did you feel that things were going your way?", "anchors": ["Never", "Very often"], "reverse": true },
-      { "text": "How often did you feel that difficulties were piling up so high that you could not overcome them?", "anchors": ["Never", "Very often"] } ] },
+    { "id": "B6", "plan": "unused", "station": "wellbeing", "type": "slider-list", "title": "Stress check", "help": "Think about the last month.", "items": [
+      { "text": "From 1 to 10, how often did you feel unable to control the important things in your life?", "anchors": ["Never", "Very often"] },
+      { "text": "From 1 to 10, how often did you feel confident that you can handle your personal problems?", "anchors": ["Never", "Very often"], "reverse": true },
+      { "text": "From 1 to 10, how often did you feel that things were going your way?", "anchors": ["Never", "Very often"], "reverse": true },
+      { "text": "From 1 to 10, how often did you feel that difficulties were piling up so high that you could not overcome them?", "anchors": ["Never", "Very often"] } ] },
     { "id": "B7", "plan": "detail", "station": "wellbeing", "type": "multi", "title": "What usually helps you unwind, or what would you try?", "help": "Pick any.", "options": [
       { "value": "walk", "label": "Walk outside" }, { "value": "breathing", "label": "Breathing exercise" }, { "value": "meditation", "label": "Guided meditation" }, { "value": "writing", "label": "Writing things down" },
       { "value": "exercise", "label": "Exercise" }, { "value": "music", "label": "Music" }, { "value": "friends", "label": "Time with friends" }, { "value": "reading", "label": "Reading" } ] },
     { "id": "B8", "plan": "detail", "station": "wellbeing", "type": "single", "ui": "slider", "title": "How much time do you spend in parks, woods or by water in a normal week?", "options": [
       { "value": "none", "label": "None" }, { "value": "lt1", "label": "Less than 1 h" }, { "value": "1to2", "label": "1–2 h" }, { "value": "2plus", "label": "2 h+" } ] },
-    { "id": "B9", "plan": "core", "station": "wellbeing", "type": "scale-list", "title": "Wellbeing check", "help": "Think about the last two weeks.", "items": [
+    { "id": "B9", "plan": "core", "station": "wellbeing", "type": "scale-list", "title": "Wellbeing check", "help": "Think about the last two weeks. From 1 to 10, how much of the time did you feel this way?", "items": [
       { "text": "I have felt cheerful and in good spirits", "anchors": ["At no time", "Some of the time", "Less than half of the time", "More than half of the time", "Most of the time", "All of the time"] },
       { "text": "I have felt calm and relaxed", "anchors": ["At no time", "Some of the time", "Less than half of the time", "More than half of the time", "Most of the time", "All of the time"] },
       { "text": "I have felt active and vigorous", "anchors": ["At no time", "Some of the time", "Less than half of the time", "More than half of the time", "Most of the time", "All of the time"] },
