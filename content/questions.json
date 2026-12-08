@@ -90,7 +90,7 @@
     { "id": "B5", "plan": "core", "station": "wellbeing", "type": "single", "title": "What do you usually do in the last hour before bed?", "options": [
       { "value": "screen", "label": "Phone or laptop" }, { "value": "social", "label": "Social media" }, { "value": "work", "label": "Work or study" }, { "value": "gaming", "label": "Gaming" }, { "value": "tv", "label": "TV or streaming" },
       { "value": "read", "label": "Read" }, { "value": "music", "label": "Music or podcast" }, { "value": "stretch", "label": "Stretch or meditate" }, { "value": "noscreen", "label": "Wind down without screens" } ] },
-    { "id": "B6", "plan": "unused", "station": "wellbeing", "type": "slider-list", "title": "Stress check", "help": "Think about the last month. Slide from 0 (never) to 10 (very often).", "items": [
+    { "id": "B6", "plan": "unused", "station": "wellbeing", "type": "slider-list", "title": "Stress check", "help": "Think about the last month. Slide from 1 (never) to 10 (very often).", "items": [
       { "text": "How often did you feel unable to control the important things in your life?", "anchors": ["Never", "Very often"] },
       { "text": "How often did you feel confident that you can handle your personal problems?", "anchors": ["Never", "Very often"], "reverse": true },
       { "text": "How often did you feel that things were going your way?", "anchors": ["Never", "Very often"], "reverse": true },
