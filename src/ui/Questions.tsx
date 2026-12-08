@@ -2,9 +2,10 @@ import type { Answers } from '../types';
 import { Plus } from 'lucide-react';
 import { Roller } from './Roller';
 import { ICONS } from './icons';
+import { ruledOutByDiet } from '../rules/nutrition';
 
-/** emoji now; Joshua can add "image": "/img/foods/eggs.png" later and it is shown instead */
-export interface Opt { value: string | number; label: string; emoji?: string; image?: string }
+/** "image" shows a photo tile (food dislikes); "tags" are food tags that a diet can rule out */
+export interface Opt { value: string | number; label: string; emoji?: string; image?: string; tags?: string[] }
 export interface Q {
   id: string;
   station: string;
@@ -39,14 +40,15 @@ export interface Q {
 type Upd = (p: Partial<Answers>) => void;
 
 /** Big picture tiles. "avoid" tiles get a cross when picked (foods you won't eat). */
-function Tiles({ options, value, onChange, multi, avoid }: { options: Opt[]; value: unknown; onChange: (v: any) => void; multi?: boolean; avoid?: boolean }) {
+function Tiles({ options, value, onChange, multi, avoid, diet }: { options: Opt[]; value: unknown; onChange: (v: any) => void; multi?: boolean; avoid?: boolean; diet?: string }) {
   const arr: unknown[] = Array.isArray(value) ? value : [];
   return (
     <div className={`tiles ${avoid ? 'avoid' : ''}`}>
       {options.map((o) => {
-        const on = multi ? arr.includes(o.value) : value === o.value;
+        const out = ruledOutByDiet(o.tags, diet); // e.g. lamb for a vegetarian: greyed out, can't be tapped
+        const on = !out && (multi ? arr.includes(o.value) : value === o.value);
         return (
-          <button key={String(o.value)} className={`tile ${o.image ? 'photo' : ''} ${on ? 'on' : ''}`} aria-pressed={on}
+          <button key={String(o.value)} className={`tile ${o.image ? 'photo' : ''} ${on ? 'on' : ''} ${out ? 'out' : ''}`} aria-pressed={on} disabled={out}
             onClick={() => (multi ? onChange(on ? arr.filter((x) => x !== o.value) : [...arr, o.value]) : onChange(o.value))}>
             {o.image ? <img src={o.image} alt="" draggable={false} /> : <span className="tile-emoji" aria-hidden="true">{o.emoji}</span>}
             <span className="tile-label">{o.label}</span>
@@ -271,15 +273,12 @@ export function QuestionView({ q, a, update, onAuto }: { q: Q; a: Answers; updat
         </div>
       );
 
-    case 'diet':
-      // one screen: how you eat (N4) + foods you won't eat (N8) + free text (N4text)
+    case 'dislikes':
+      // food photo tiles (N8): foods the visitor's diet (N4) already rules out are greyed out; then allergies (N4text)
       return (
         <div>
           {head}
-          <Tiles options={q.options!} value={v} onChange={(x) => update({ N4: x } as any)} />
-          <h2 className="subq">{q.avoidTitle}</h2>
-          <p className="help">Optional. Tap any food you don't like.</p>
-          <Tiles multi avoid options={q.avoidOptions!} value={a.N8} onChange={(x) => update({ N8: x } as any)} />
+          <Tiles multi avoid diet={a.N4} options={q.options!} value={a.N8} onChange={(x) => update({ N8: x } as any)} />
           {q.withText && (
             <>
               <p className="help" style={{ marginTop: 20 }}>{q.withText}</p>

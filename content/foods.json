@@ -1,5 +1,5 @@
 {
-  "_note": "Plate examples. tags: meat, fish, dairy, egg, gluten, pulses, soy, nuts, pork. avoidKey (one key or a list) matches the N8 food tiles.",
+  "_note": "Plate examples. tags: meat, fish, shellfish, dairy, egg, gluten, pulses, soy, nuts, pork. avoidKey (one key or a list) matches the N8 food tiles.",
   "protein": [
     { "name": "chicken", "tags": ["meat"], "avoidKey": "chicken" },
     { "name": "eggs", "tags": ["egg"], "avoidKey": "eggs" },
@@ -9,7 +9,7 @@
     { "name": "lentils or chickpeas", "tags": ["pulses"], "avoidKey": "pulses" },
     { "name": "lean beef", "tags": ["meat"], "avoidKey": "redmeat" },
     { "name": "lamb", "tags": ["meat"], "avoidKey": ["redmeat", "lamb"] },
-    { "name": "prawns", "tags": ["fish"], "avoidKey": "shellfish" },
+    { "name": "prawns", "tags": ["fish", "shellfish"], "avoidKey": "shellfish" },
     { "name": "tempeh", "tags": ["soy"], "avoidKey": "tofu" },
     { "name": "cottage cheese", "tags": ["dairy"], "avoidKey": "cottage_cheese" }
   ],

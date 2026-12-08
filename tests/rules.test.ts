@@ -205,9 +205,22 @@ describe('food dislike tiles (N8)', () => {
     const foods = (await import('../content/foods.json')).default as any;
     const keys = new Set<string>();
     for (const list of ['protein', 'grains', 'veg', 'fats']) for (const f of foods[list]) for (const k of [f.avoidKey ?? []].flat()) keys.add(k);
-    const tiles = qs.questions.find((q: any) => q.id === 'N4').avoidOptions;
+    const tiles = qs.questions.find((q: any) => q.id === 'N8').options;
     expect(tiles).toHaveLength(25);
     const unknown = tiles.map((t: any) => t.value).filter((v: string) => !keys.has(v));
     expect(unknown).toEqual(['oysters', 'liver']);
+  });
+
+  it('each diet greys out exactly the foods it never eats', async () => {
+    const { ruledOutByDiet } = await import('../src/rules/nutrition');
+    const qs = (await import('../content/questions.json')).default as any;
+    const tiles = qs.questions.find((q: any) => q.id === 'N8').options as { value: string; tags?: string[] }[];
+    const out = (diet: string) => tiles.filter((t) => ruledOutByDiet(t.tags, diet)).map((t) => t.value).sort();
+    expect(out('everything')).toEqual([]);
+    expect(out('vegetarian')).toEqual(['fish', 'lamb', 'liver', 'oysters', 'shellfish', 'tuna']);
+    expect(out('vegan')).toEqual(['cottage_cheese', 'eggs', 'fish', 'lamb', 'liver', 'oysters', 'shellfish', 'tuna', 'yogurt']);
+    expect(out('pescatarian')).toEqual(['lamb', 'liver']);
+    expect(out('halal')).toEqual([]);
+    expect(out('kosher')).toEqual(['oysters', 'shellfish']);
   });
 });

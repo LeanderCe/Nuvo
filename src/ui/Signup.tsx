@@ -1,4 +1,5 @@
 import type { Answers } from '../types';
+import { FlaskConical, Mail, MessageCircle, type LucideIcon } from 'lucide-react';
 import type { Q } from './Questions';
 
 export const isEmail = (s: unknown): s is string => typeof s === 'string' && /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(s.trim());
@@ -9,9 +10,9 @@ export const isEmail = (s: unknown): s is string => typeof s === 'string' && /^[
  * Text for an incentive comes from "incentive" in content/questions.json (empty = not shown).
  */
 export function Signup({ q, a, update }: { q?: Q; a: Answers; update: (p: Partial<Answers>) => void }) {
-  const ask = (key: 'S4' | 'S3' | 'S5', emoji: string, title: string, sub: string) => (
+  const ask = (key: 'S4' | 'S3' | 'S5', Icon: LucideIcon, title: string, sub: string) => (
     <div className={`optin ${a[key] === true ? 'yes' : a[key] === false ? 'no' : ''}`}>
-      <span className="optin-emoji" aria-hidden="true">{emoji}</span>
+      <span className="optin-emoji" aria-hidden="true"><Icon strokeWidth={1.8} /></span>
       <div className="optin-text"><b>{title}</b><span>{sub}</span></div>
       <div className="optin-btns" role="group" aria-label={title}>
         <button className={`chip ${a[key] === true ? 'on' : ''}`} onClick={() => update({ [key]: true })}>Yes</button>
@@ -30,9 +31,9 @@ export function Signup({ q, a, update }: { q?: Q; a: Answers; update: (p: Partia
       <h2 className="subq">Want more from Nuvo?</h2>
       {q?.incentive && <p className="incentive">{q.incentive}</p>}
       <div className="optins">
-        {ask('S4', '🧪', 'Become a beta tester', 'Try the app before launch, 1 to 3 weeks.')}
-        {ask('S3', '📬', 'Join the waitlist', 'We tell you when Nuvo launches.')}
-        {ask('S5', '💬', 'Answer a few more questions later', 'A short question by email, at most twice a month.')}
+        {ask('S4', FlaskConical, 'Become a beta tester', 'Try the app before launch, 1 to 3 weeks.')}
+        {ask('S3', Mail, 'Join the waitlist', 'We tell you when Nuvo launches.')}
+        {ask('S5', MessageCircle, 'Answer a few more questions later', 'A short question by email, at most twice a month.')}
       </div>
       <p className="tiny muted">We only use your email to send your plan and for what you say yes to here. You can unsubscribe any time.</p>
     </div>

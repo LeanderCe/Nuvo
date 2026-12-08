@@ -93,3 +93,5 @@ The "Anything you really don't like?" part of the diet screen (N4 / answer N8) s
 ## Slider numbers and liquid-glass thumb (8 Dec 2026)
 
 Every roller thumb is a small liquid-glass bubble (translucent gradient, white rim, light blur). While dragging it grows and shows a number. Rating rows (Sleep check, Stress check, Wellbeing check) show 1 to 10 along the track. Single sliders (exercise days, training days, session length, meals, cooking time, nature time) show their real amount, such as 3 days or 45 min, so the number always matches the answer.
+
+Update (8 Dec, later): "How do you eat?" (N4, answer cards with line symbols) and "Anything you really don't like?" (N8, photo tiles plus the allergies box, saved as N4text) are now two screens, back to back. Tiles the chosen diet already rules out are blurred and can't be tapped; the diet-to-food-tag table is `DIET_EXCLUDES` in `src/rules/nutrition.ts` (vegetarian: meat, fish, seafood; vegan: also eggs and dairy; pescatarian: meat; halal: pork; kosher: pork and shellfish). No emojis on any screen: station idle screens, sign-up ticks, chat avatars and chat suggestions use lucide line symbols.

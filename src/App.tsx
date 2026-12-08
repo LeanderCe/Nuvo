@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { ChevronLeft } from 'lucide-react';
+import { ChevronLeft, Dumbbell, Salad, Moon, type LucideIcon } from 'lucide-react';
 import LOGO_SVG from './assets/nuvo-logo.svg?raw';
 import content from '../content/questions.json';
 import type { Answers, PlanData } from './types';
@@ -33,11 +33,11 @@ const NEEDS: Record<Mode, { stations: string[]; label: string; where: string }[]
 const sectionDone = (st: string, a: Answers, extra: string[]) =>
   (a._done ?? []).includes(st) || extra.includes(st) ||
   (st === 'checkin' && !!a.C2) || (st === 'fitness' && !!a.F1) || (st === 'nutrition' && !!a.N1);
-const STATION_LOOK: Record<Mode, { emoji: string; coach: string; area: string; cls: string }> = {
-  all: { emoji: '', coach: '', area: '', cls: '' },
-  '1': { emoji: '💪', coach: 'Max', area: 'Fitness', cls: 's1' },
-  '2': { emoji: '🥗', coach: 'Sam', area: 'Nutrition', cls: 's2' },
-  '3': { emoji: '🌙', coach: 'Lena', area: 'Wellbeing', cls: 's3' },
+const STATION_LOOK: Record<Mode, { icon?: LucideIcon; coach: string; area: string; cls: string }> = {
+  all: { coach: '', area: '', cls: '' },
+  '1': { icon: Dumbbell, coach: 'Max', area: 'Fitness', cls: 's1' },
+  '2': { icon: Salad, coach: 'Sam', area: 'Nutrition', cls: 's2' },
+  '3': { icon: Moon, coach: 'Lena', area: 'Wellbeing', cls: 's3' },
 };
 const IDLE_MS = 3 * 60 * 1000;
 
@@ -359,8 +359,8 @@ export function answered(q: Q, a: Answers): boolean {
     case 'scale-list':
     case 'slider-list':
       return Array.isArray(v) && v.length === q.items!.length && v.every((x: unknown) => typeof x === 'number');
-    case 'diet':
-      return !!a.N4;
+    case 'dislikes':
+      return true; // optional
     case 'times':
       return !!(a.B2?.workBed && a.B2?.workWake && a.B2?.freeWake);
     case 'height-weight':
@@ -382,7 +382,7 @@ function Start({ mode, onStart, error, health }: { mode: Mode; onStart: (p?: str
     return (
       <Shell className={`station-idle ${look.cls}`}>
         <div className="center start" onClick={mode === '1' ? () => onStart() : undefined}>
-          <div className="coach-big" aria-hidden="true">{look.emoji}</div>
+          <div className="coach-big" aria-hidden="true">{look.icon && <look.icon strokeWidth={1.4} />}</div>
           <p className="tagline">{look.area} with {look.coach}</p>
           {mode === '1' ? (
             <>

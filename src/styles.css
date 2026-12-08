@@ -579,3 +579,14 @@ input[type=range] { accent-color: var(--brown); }
 .tile.photo.on::before { background: linear-gradient(160deg, rgba(74, 51, 38, 0.30), rgba(46, 31, 23, 0.72)); }
 .tile.photo.on .tile-check { background: var(--peach); border-color: var(--peach); transform: scale(1.1); }
 .tile.photo.on .tile-check svg { animation: cc-tick .3s .05s ease-out forwards; }
+/* tiles the chosen diet already rules out (e.g. lamb for a vegetarian): blurred, not tappable */
+.tile.photo.out { cursor: default; box-shadow: none; }
+.tile.photo.out img { filter: blur(3px) grayscale(0.7) brightness(1.05); transform: scale(1.08); }
+.tile.photo.out::before { background: rgba(252, 249, 245, 0.55); }
+.tile.photo.out .tile-label { color: rgba(46, 31, 23, 0.55); text-shadow: none; }
+.tile.photo.out .tile-check { display: none; }
+.tile.photo.out:active { transform: none; }
+/* line symbols instead of emojis (David, 8 Dec): station idle screens and sign-up ticks */
+.coach-big svg { width: 120px; height: 120px; color: var(--peach); }
+.optin-emoji { display: grid; place-items: center; color: var(--brown); }
+.optin-emoji svg { width: 30px; height: 30px; }

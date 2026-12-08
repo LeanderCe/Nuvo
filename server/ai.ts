@@ -98,7 +98,7 @@ function labelOf(id: string, v: unknown): unknown {
 function dislikedFoods(a: Answers): string[] | null {
   if (!a.N8?.length) return null;
   QUESTIONS ??= JSON.parse(readFileSync(join(ROOT, 'content/questions.json'), 'utf8')).questions;
-  const opts = (QUESTIONS!.find((x) => x.id === 'N4') as { avoidOptions?: { value: unknown; label: string }[] } | undefined)?.avoidOptions ?? [];
+  const opts = QUESTIONS!.find((x) => x.id === 'N8')?.options ?? [];
   return a.N8.map((v) => opts.find((o) => o.value === v)?.label ?? v);
 }
 
