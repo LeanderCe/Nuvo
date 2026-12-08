@@ -711,3 +711,23 @@ input[type=range] { accent-color: var(--brown); }
 .cards.has-photos.q-B7 { grid-template-columns: repeat(4, minmax(0, 1fr)); max-width: none; }
 .has-photos.q-B7 .cc { min-height: min(24vh, 196px); padding: 14px; }
 .has-photos.q-B7 .cc-label { font-size: 19px; }
+
+/* ---------- Start screen: brown with soft light drifting in a loop while it waits (David, 8 Dec) ---------- */
+.hero-dark { position: relative; overflow: hidden; isolation: isolate; }
+.hero-dark > * { position: relative; z-index: 1; }
+.hero-dark::before, .hero-dark::after { content: ''; position: fixed; inset: -25%; z-index: 0; pointer-events: none; will-change: transform; }
+.hero-dark::before {
+  background:
+    radial-gradient(32% 28% at 28% 36%, rgba(242, 214, 178, 0.55), rgba(242, 214, 178, 0) 70%),
+    radial-gradient(30% 26% at 74% 62%, rgba(201, 146, 98, 0.55), rgba(201, 146, 98, 0) 70%);
+  animation: drift-a 22s ease-in-out infinite alternate;
+}
+.hero-dark::after {
+  background:
+    radial-gradient(26% 24% at 60% 28%, rgba(255, 236, 210, 0.38), rgba(255, 236, 210, 0) 70%),
+    radial-gradient(34% 30% at 36% 78%, rgba(168, 112, 63, 0.5), rgba(168, 112, 63, 0) 72%);
+  animation: drift-b 28s ease-in-out infinite alternate;
+}
+@keyframes drift-a { 0% { transform: translate(-6%, -4%) scale(1) rotate(0deg); } 50% { transform: translate(5%, 3%) scale(1.12) rotate(8deg); } 100% { transform: translate(-2%, 6%) scale(0.95) rotate(-6deg); } }
+@keyframes drift-b { 0% { transform: translate(5%, 4%) scale(1.05) rotate(0deg); } 50% { transform: translate(-6%, -2%) scale(0.92) rotate(-10deg); } 100% { transform: translate(3%, -6%) scale(1.1) rotate(6deg); } }
+@media (prefers-reduced-motion: reduce) { .hero-dark::before, .hero-dark::after { animation: none; } }
