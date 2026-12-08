@@ -706,3 +706,14 @@ input[type=range] { accent-color: var(--brown); }
 .ad-label span { font-size: 17px; line-height: 1.4; color: rgba(255,255,255,.72); }
 /* black and white sport photos: picked state stays neutral, no brown tint (David, 8 Dec) */
 .q-F7 .cc.photo.on::before { background: linear-gradient(180deg, rgba(0, 0, 0, 0.12), rgba(0, 0, 0, 0.78)); }
+
+/* "What usually helps you unwind?" (B7): black and white photo cards, 4 x 2 */
+.cards.has-photos.q-B7 { grid-template-columns: repeat(4, minmax(0, 1fr)); max-width: none; }
+.has-photos.q-B7 .cc { min-height: min(24vh, 196px); padding: 14px; }
+.has-photos.q-B7 .cc-label { font-size: 19px; }
+.q-B7 .cc.photo.on::before { background: linear-gradient(180deg, rgba(0, 0, 0, 0.12), rgba(0, 0, 0, 0.78)); }
+/* options still waiting for a photo: dark tile in the same look */
+.has-photos.q-B7 .cc:not(.photo) { background: radial-gradient(120% 90% at 30% 20%, #4a4a4a, #161616 70%); color: #fff; border: none; }
+.has-photos.q-B7 .cc:not(.photo) .cc-icon { color: #fff; }
+.has-photos.q-B7 .cc:not(.photo) .cc-radio { border-color: rgba(255, 255, 255, 0.8); }
+.has-photos.q-B7 .cc:not(.photo).on { box-shadow: 0 0 0 3px var(--esp); }
