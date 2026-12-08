@@ -295,7 +295,7 @@ export function App() {
         {q.type === 'wearable' ? (
           <Wearable q={q} pass={pass!} a={answers} update={update} junction={!!health?.junction} whoop={!!health?.whoop} />
         ) : q.type === 'signup' ? (
-          <Signup q={q} a={answers} update={update} />
+          <Signup q={q} a={answers} update={update} pass={pass} />
         ) : (
           <QuestionView key={q.id} q={q} a={answers} update={update} onAuto={idx < flow.length - 1 ? next : () => {}} />
         )}

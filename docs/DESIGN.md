@@ -115,3 +115,4 @@ Update (8 Dec, later): "How do you eat?" (N4, answer cards with line symbols) an
 - Pill list (`"ui": "pills"`): one column of wide outline pills for short single answers (F3, N4, B8), after David's "Days per week" reference.
 - Bedtimes (B2) are three time wheels in glass panels (24-hour clock, 5-minute steps): swipe, scroll or tap the number above or below.
 - The start screen has soft light drifting over the brown in a slow loop while it waits for the next visitor (CSS only, off with reduced motion).
+- Beta card (email screen): espresso hero card at the top of "Get in early". Live counter "X of 50 spots taken" from `/api/beta` (example.com test emails are not counted), progress bar, "I'm in" / "Not now". After a yes the card flips to "Beta tester No. N of 50" with a rolling number and the three coach dots. After "Not now", or when all 50 spots are taken, the waitlist row gets a soft glow.
