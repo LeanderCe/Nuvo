@@ -3,6 +3,13 @@ import type { Answers, WearableNumbers } from '../types';
 import type { Q } from './Questions';
 import { api } from '../api';
 
+import garminLogo from '../assets/trackers/garmin.png';
+import ouraLogo from '../assets/trackers/oura.png';
+import whoopLogo from '../assets/trackers/whoop.png';
+
+/** brand logos on the tracker chips (only brands that have a chip) */
+const LOGO: Record<string, string> = { garmin: garminLogo, oura: ouraLogo, whoop: whoopLogo };
+
 // Junction provider slugs for the tiles. Apple uses the Junction Connect app with a code. Samsung needs a phone SDK.
 // Providers that work with Junction's default app (no own developer app needed).
 // WHOOP is not here on purpose: Junction has no default WHOOP app, it needs our own
@@ -99,7 +106,7 @@ export function Wearable({ q, pass, a, update, junction, whoop = false }: { q: Q
       <p className="help">{q.help}</p>
       <div className="chips">
         {q.options!.map((o) => (
-          <button key={o.value} className={`chip ${tracker === o.value ? 'on' : ''}`} onClick={() => { update({ C9: o.value as string, C10: o.value === 'none' ? undefined : a.C10 }); setState('idle'); setCode(null); setMsg(''); }}>{o.label}</button>
+          <button key={o.value} className={`chip ${LOGO[o.value as string] ? 'with-logo' : ''} ${tracker === o.value ? 'on' : ''}`} onClick={() => { update({ C9: o.value as string, C10: o.value === 'none' ? undefined : a.C10 }); setState('idle'); setCode(null); setMsg(''); }}>{LOGO[o.value as string] && <img className="chip-logo" src={LOGO[o.value as string]} alt="" />}{o.label}</button>
         ))}
       </div>
 

@@ -347,3 +347,7 @@ body { overscroll-behavior: none; }
 /* progress bar under the top bar */
 .qprogress { height: 4px; background: rgba(59, 42, 32, .08); border-radius: 2px; overflow: hidden; margin: 0 0 6px; }
 .qprogress i { display: block; height: 100%; background: var(--ink, #3b2a20); transition: width .35s ease; }
+
+/* tracker brand logos on the wearable chips */
+.chip.with-logo { display: inline-flex; align-items: center; gap: 10px; padding-left: 14px; }
+.chip-logo { width: 30px; height: 30px; border-radius: 8px; object-fit: contain; background: #fff; flex: none; }
