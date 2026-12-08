@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import type { Answers, WearableNumbers } from '../types';
 import type { Q } from './Questions';
 import { api } from '../api';
+import { isEmail } from './Signup';
 
 // Junction provider slugs for the tiles. Apple uses the Junction Connect app with a code. Samsung needs a phone SDK.
 // Providers that work with Junction's default app (no own developer app needed).
@@ -12,7 +13,7 @@ const BASE_PROVIDER: Record<string, string | undefined> = { garmin: 'garmin', ou
 
 type Upd = (p: Partial<Answers>) => void;
 
-export function Wearable({ q, pass, a, update, junction, whoop = false }: { q: Q; pass: string; a: Answers; update: Upd; junction: boolean; whoop?: boolean }) {
+export function Wearable({ q, pass, a, update, junction, whoop = false, mail = false }: { q: Q; pass: string; a: Answers; update: Upd; junction: boolean; whoop?: boolean; mail?: boolean }) {
   const PROVIDER: Record<string, string | undefined> = whoop ? { ...BASE_PROVIDER, whoop: 'whoop_v2' } : BASE_PROVIDER;
   const tracker = a.C9;
   const nums: WearableNumbers = a.C10 ?? {};
@@ -28,9 +29,9 @@ export function Wearable({ q, pass, a, update, junction, whoop = false }: { q: Q
     return () => window.removeEventListener('message', onMsg);
   }, []);
 
-  function startPolling(source: 'junction' | 'demo' = 'junction') {
-    setState('waiting');
-    setMsg('Loading the last 7 days from your account…');
+  function startPolling(source: 'junction' | 'demo' = 'junction', windowMs = 100_000, quiet = false) {
+    setState(quiet ? 'idle' : 'waiting');
+    if (!quiet) setMsg('Loading the last 7 days from your account…');
     if (poll.current) clearInterval(poll.current);
     const started = Date.now();
     poll.current = window.setInterval(async () => {
@@ -42,7 +43,10 @@ export function Wearable({ q, pass, a, update, junction, whoop = false }: { q: Q
           update({ C10: { sleepMin: n.sleepMin, steps: n.steps, rhr: n.rhr, hrv: n.hrv, provider: n.provider ?? s.connected[0]?.name, source } });
           setState('connected');
           setMsg('');
-        } else if (Date.now() - started > 100_000) {
+        } else if (s.connected.length && quiet) {
+          setState('waiting'); // phone sign-in done, data on its way
+          setMsg(`${s.connected[0].name} is connected. Loading the last 7 days…`);
+        } else if (Date.now() - started > windowMs) {
           clearInterval(poll.current!);
           setState('error');
           setMsg(s.connected.length ? 'Connected, but your data is still syncing. Read us the numbers below instead.' : 'Not connected yet. Try again or read us the numbers below.');
@@ -52,6 +56,42 @@ export function Wearable({ q, pass, a, update, junction, whoop = false }: { q: Q
       }
     }, 3000);
   }
+
+  // ---- sign in on the visitor's own phone (QR) or from an email link ----
+  const [phoneQr, setPhoneQr] = useState<string | null>(null);
+  const [mailed, setMailed] = useState<string | null>(null);
+  const qrTimer = useRef<number | null>(null);
+  useEffect(() => () => { if (qrTimer.current) clearTimeout(qrTimer.current); }, []);
+  async function showPhoneQr(t = tracker) {
+    if (!t || !PROVIDER[t]) return;
+    try {
+      setPhoneQr(null);
+      const r = await api.junctionLink(pass, PROVIDER[t], true);
+      setPhoneQr(r.qr ?? null);
+      startPolling('junction', 9 * 60_000, true); // the iPad watches for the phone sign-in
+      if (qrTimer.current) clearTimeout(qrTimer.current);
+      qrTimer.current = window.setTimeout(() => showPhoneQr(t), 8 * 60_000); // sign-in links are short-lived: fresh code every 8 min
+    } catch (e) {
+      setState('error');
+      setMsg(`Could not make the QR code (${(e as Error).message}). Read us the numbers below instead.`);
+    }
+  }
+  async function emailLink() {
+    try {
+      const r = await api.junctionEmail(pass, PROVIDER[tracker ?? ''], labelFor(tracker));
+      setMailed(r.sentTo);
+      startPolling('junction', 15 * 60_000, true);
+    } catch (e) {
+      setMsg(`Could not send the email (${(e as Error).message}).`);
+      setState('error');
+    }
+  }
+  useEffect(() => {
+    setPhoneQr(null); setMailed(null);
+    if (poll.current) clearInterval(poll.current);
+    if (qrTimer.current) clearTimeout(qrTimer.current);
+    if (junction && tracker && PROVIDER[tracker] && nums.source !== 'junction') showPhoneQr(tracker);
+  }, [tracker]);
 
   async function connect() {
     try {
@@ -135,9 +175,25 @@ export function Wearable({ q, pass, a, update, junction, whoop = false }: { q: Q
                 </div>
               )}
               {junction && PROVIDER[tracker] && (
-                <div className="connect">
-                  <button className="btn primary" onClick={connect} disabled={state === 'waiting'}>Connect {labelFor(tracker)}</button>
-                  <p className="help small">You sign in on {labelFor(tracker)}’s own page. Nuvo never sees your password. We only read 7 days of sleep, steps and heart rate, and delete the connection at the end of the day.</p>
+                <div className="connect phone">
+                  <div className="phone-qr">
+                    {phoneQr ? <div className="qr big" role="img" aria-label={`QR code to connect ${labelFor(tracker)} on your phone`} dangerouslySetInnerHTML={{ __html: phoneQr }} /> : <div className="qr big loading" aria-hidden="true" />}
+                  </div>
+                  <div className="phone-text">
+                    <h3>Connect {labelFor(tracker)} on your phone</h3>
+                    <ol>
+                      <li>Open your phone camera and scan the code.</li>
+                      <li>Sign in to {labelFor(tracker)}. Your phone usually fills in the password.</li>
+                      <li>Come back here. This screen updates by itself.</li>
+                    </ol>
+                    <p className="help small">Nuvo never sees your password. We read 7 days of sleep, steps and heart rate and delete the connection at the end of the day.</p>
+                    <div className="phone-alt">
+                      {mail && isEmail(a.S1) && (mailed
+                        ? <span className="help ok">Link sent to {mailed}. Open it on your phone.</span>
+                        : <button className="btn ghost" onClick={emailLink}>Email me the link instead</button>)}
+                      <button className="btn ghost" onClick={connect}>Sign in on this iPad</button>
+                    </div>
+                  </div>
                 </div>
               )}
               {tracker === 'whoop' && !(junction && whoop) && <p className="help">WHOOP can’t be connected at the stand yet. Open the WHOOP app and read us the numbers below.</p>}
