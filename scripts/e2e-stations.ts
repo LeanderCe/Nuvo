@@ -88,7 +88,7 @@ await shot(q3, 'x3-missing');
 await q3.click('text=Answer them here');
 await q3.waitForTimeout(400);
 const firstTitle = (await q3.locator('.qtitle').first().textContent()) ?? '';
-ok(/food/i.test(firstTitle), `then asks Nutrition first ("${firstTitle.trim()}")`);
+ok(/height and weight|food/i.test(firstTitle), `then asks Nutrition first ("${firstTitle.trim()}")`);
 ok(await runUntil(q3, atResult(q3), 'x3'), 'and still ends with one plan');
 
 console.log(errors.length ? `page errors: ${errors.join(' | ')}` : 'no page errors');

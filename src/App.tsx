@@ -295,7 +295,7 @@ export function App() {
         ) : q.type === 'signup' ? (
           <Signup q={q} a={answers} update={update} />
         ) : (
-          <QuestionView key={q.id} q={q} a={answers} update={update} onAuto={next} />
+          <QuestionView key={q.id} q={q} a={answers} update={update} onAuto={idx < flow.length - 1 ? next : () => {}} />
         )}
       </main>
       <footer className="nav">
