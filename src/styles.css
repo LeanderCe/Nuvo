@@ -663,7 +663,9 @@ input[type=range] { accent-color: var(--brown); }
 .row.ans-yes { background: #e4eed9; border-color: #c9dbb7; transition: background .3s, border-color .3s; }
 .row.ans-no { background: #e2e9f6; border-color: #c4d2ec; transition: background .3s, border-color .3s; }
 /* "Where will you train?" with photos: five tall photo cards across the page */
-.cards.has-photos.q-F6 { grid-template-columns: repeat(5, minmax(0, 1fr)); max-width: none; }
+.cards.has-photos.q-F6, .cards.has-photos.q-F7 { grid-template-columns: repeat(5, minmax(0, 1fr)); max-width: none; }
+.has-photos.q-F7 .cc.photo { min-height: min(28vh, 236px); padding: 14px; }
+.has-photos.q-F7 .cc-label { font-size: 19px; }
 .has-photos.q-F6 .cc.photo { min-height: min(54vh, 460px); padding: 16px; }
 .has-photos.q-F6 .cc-label { font-size: 20px; }
 

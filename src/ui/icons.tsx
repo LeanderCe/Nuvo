@@ -2,7 +2,7 @@
 // Key: "<question id>:<option value>". Options without a symbol simply show none.
 import {
   Activity, Armchair, BatteryLow, Bike, BookOpen, Brain, Briefcase, CalendarClock, Candy, Check, CircleHelp, CircleSlash, Clock, Cloud,
-  CloudSun, Dumbbell, Ellipsis, EyeOff, Feather, Flame, Flower2, Footprints, Gamepad2, Headphones, Heart, HeartPulse, House, Laptop,
+  Swords, CloudSun, Dumbbell, Ellipsis, EyeOff, Feather, Flame, Flower2, Footprints, Gamepad2, Headphones, Heart, HeartPulse, House, Laptop,
   Leaf, Mars, Meh, MessageCircle, MonitorOff, Moon, Mountain, Music, PenLine, PersonStanding, Power, Salad, Scale, SignalHigh,
   SignalLow, SignalMedium, SignalZero, Smartphone, Smile, Sun, SunMedium, Sunrise, Sunset, Timer, Trees, Tv, Users, Utensils, Venus,
   Wallet, Watch, Waves, Wind, X, Zap, Baby, Circle, Carrot, Sprout, Fish, BadgeCheck,
@@ -18,7 +18,7 @@ export const ICONS: Record<string, LucideIcon> = {
   'F1:strength': Dumbbell, 'F1:lean': Flame, 'F1:stamina': HeartPulse, 'F1:mobility': PersonStanding, 'F1:healthy': Heart,
   'F3:never': SignalZero, 'F3:lt6m': SignalLow, 'F3:6to24m': SignalMedium, 'F3:2y': SignalHigh,
   'F6:gym': Dumbbell, 'F6:home_equipment': House, 'F6:home_none': Armchair, 'F6:outdoors': Trees, 'F6:classes': Users,
-  'F7:lifting': Dumbbell, 'F7:running': Wind, 'F7:cycling': Bike, 'F7:swimming': Waves, 'F7:hiit': Timer, 'F7:yoga': Flower2, 'F7:team': Users, 'F7:walking': Footprints, 'F7:climbing': Mountain,
+  'F7:lifting': Dumbbell, 'F7:running': Wind, 'F7:cycling': Bike, 'F7:swimming': Waves, 'F7:hiit': Timer, 'F7:yoga': Flower2, 'F7:team': Users, 'F7:walking': Footprints, 'F7:climbing': Mountain, 'F7:martial_arts': Swords,
   'F8:time': Clock, 'F8:irregular': CalendarClock, 'F8:dontknow': CircleHelp, 'F8:energy': BatteryLow, 'F8:bored': Meh, 'F8:expensive': Wallet,
   'N1:lose': Scale, 'N1:gain': Dumbbell, 'N1:energy': Zap, 'N1:healthier': Salad, 'N1:focus': Brain, 'N1:bloating': Feather,
   'N4:everything': Utensils, 'N4:vegetarian': Carrot, 'N4:vegan': Sprout, 'N4:pescatarian': Fish, 'N4:halal': BadgeCheck, 'N4:kosher': BadgeCheck,
