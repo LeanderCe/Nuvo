@@ -603,9 +603,10 @@ input[type=range] { accent-color: var(--brown); }
 
 /* Start burst: the three logo colours fill the page (src/ui/burst.ts) */
 .burst { position: fixed; inset: 0; z-index: 1000; pointer-events: none; }
-.burst-blob { position: absolute; left: 0; top: 0; border-radius: 50%; filter: blur(40px); will-change: transform, opacity; transform-origin: 50% 50%; }
-.burst-wash { position: absolute; inset: -40px; opacity: 0; filter: blur(30px);
-  background: linear-gradient(90deg, #E5865E 0%, #e9977a 14%, #c7a3b4 33%, #91A9D7 50%, #a3b8b4 67%, #9BB786 86%, #9BB786 100%); }
+.burst-line { position: absolute; transform-origin: 50% 0; border-radius: 0 0 999px 999px; filter: blur(6px); will-change: transform, opacity;
+  -webkit-mask-image: linear-gradient(180deg, transparent 0, #000 150px); mask-image: linear-gradient(180deg, transparent 0, #000 150px); }
+.burst-wash { position: absolute; inset: -40px; filter: blur(24px);
+  background: linear-gradient(90deg, #E5865E 0%, #e9977a 16%, #c3a5bb 35%, #91A9D7 50%, #a6b9b2 65%, #9BB786 84%, #9BB786 100%); }
 
 /* Safety check: one tap for "No" on every row */
 .no-all { margin-top: 18px; padding: 14px 26px; font-size: 17px; font-weight: 600; }
@@ -662,3 +663,7 @@ input[type=range] { accent-color: var(--brown); }
 /* Food questions (N9): the whole row turns light green on Yes, light blue on No (David, 8 Dec) */
 .row.ans-yes { background: #e4eed9; border-color: #c9dbb7; transition: background .3s, border-color .3s; }
 .row.ans-no { background: #e2e9f6; border-color: #c4d2ec; transition: background .3s, border-color .3s; }
+/* "Where will you train?" with photos: five tall photo cards across the page */
+.cards.has-photos.q-F6 { grid-template-columns: repeat(5, minmax(0, 1fr)); max-width: none; }
+.has-photos.q-F6 .cc.photo { min-height: min(54vh, 460px); padding: 16px; }
+.has-photos.q-F6 .cc-label { font-size: 20px; }
