@@ -1,5 +1,7 @@
 import type { Answers } from '../types';
+import { useLayoutEffect, useRef, useState } from 'react';
 import { Plus } from 'lucide-react';
+import { Roller } from './Roller';
 import { ICONS } from './icons';
 
 /** emoji now; Joshua can add "image": "/img/foods/eggs.png" later and it is shown instead */
@@ -57,20 +59,110 @@ function Tiles({ options, value, onChange, multi, avoid }: { options: Opt[]; val
   );
 }
 
-/** Touch slider over ordered steps; nothing counts until the visitor moves or taps it. */
+/** Touch slider over ordered steps (the roller); nothing counts until the visitor moves or taps it. */
 function StepSlider({ steps, value, onChange }: { steps: Opt[]; value: unknown; onChange: (v: any) => void }) {
   const i = steps.findIndex((s) => s.value === value);
-  const shown = i >= 0 ? i : Math.floor((steps.length - 1) / 2);
+  const n = steps.length;
   return (
     <div className={`stepslider ${i < 0 ? 'untouched' : ''}`}>
       <div className="stepslider-val" key={String(value)}>{i >= 0 ? steps[i].label : 'Slide or tap'}</div>
-      <input type="range" min={0} max={steps.length - 1} step={1} value={shown} aria-label="Your answer"
-        onChange={(e) => onChange(steps[Number(e.target.value)].value)} onPointerUp={(e) => onChange(steps[Number((e.target as HTMLInputElement).value)].value)} />
+      <Roller big steps={n} value={i >= 0 ? i : undefined} label="Your answer" onChange={(k) => onChange(steps[k].value)} />
       <div className="stepslider-ticks">
         {steps.map((s, k) => (
-          <button key={String(s.value)} className={k === i ? 'on' : ''} onClick={() => onChange(s.value)}>{s.label}</button>
+          <button key={String(s.value)} className={k === i ? 'on' : ''} style={{ left: `${(k / (n - 1)) * 100}%` }} onClick={() => onChange(s.value)}>{s.label}</button>
         ))}
       </div>
+    </div>
+  );
+}
+
+/** Points through the thumbs, as one smooth curve (Catmull-Rom as cubic Beziers). */
+function smoothPath(pts: { x: number; y: number }[]): string {
+  if (pts.length < 2) return '';
+  let d = `M ${pts[0].x} ${pts[0].y}`;
+  for (let i = 0; i < pts.length - 1; i++) {
+    const p0 = pts[i - 1] ?? pts[i], p1 = pts[i], p2 = pts[i + 1], p3 = pts[i + 2] ?? p2;
+    const c1 = { x: p1.x + (p2.x - p0.x) / 6, y: p1.y + (p2.y - p0.y) / 6 };
+    const c2 = { x: p2.x - (p3.x - p1.x) / 6, y: p2.y - (p3.y - p1.y) / 6 };
+    d += ` C ${c1.x} ${c1.y}, ${c2.x} ${c2.y}, ${p2.x} ${p2.y}`;
+  }
+  return d;
+}
+
+/**
+ * Several rating rows of the same kind (Sleep check, Stress check, Wellbeing check):
+ * one roller per row, end labels left and right, and a soft glowing line that links
+ * every answered row, so the answers draw the visitor's own profile as they go.
+ */
+function RollerRows({ rows, values, steps, onSet, thumbText, valueText }: {
+  rows: { text: string; left: string; right: string }[];
+  values: (number | undefined)[];
+  steps: number;
+  onSet: (i: number, v: number) => void;
+  thumbText?: (v: number) => string;
+  valueText: (i: number, v: number) => string;
+}) {
+  const wrap = useRef<HTMLDivElement>(null);
+  const cells = useRef<(HTMLDivElement | null)[]>([]);
+  const pos = useRef<number[]>([]);
+  const [, force] = useState(0);
+  const [geo, setGeo] = useState<{ w: number; h: number; cells: { x: number; y: number; w: number }[] } | null>(null);
+
+  useLayoutEffect(() => {
+    const measure = () => {
+      const box = wrap.current?.getBoundingClientRect();
+      if (!box) return;
+      setGeo({ w: box.width, h: box.height, cells: cells.current.map((c) => {
+        const r = c?.getBoundingClientRect();
+        return r ? { x: r.left - box.left, y: r.top - box.top + r.height / 2, w: r.width } : { x: 0, y: 0, w: 0 };
+      }) });
+    };
+    measure();
+    const ro = new ResizeObserver(measure);
+    if (wrap.current) ro.observe(wrap.current);
+    return () => ro.disconnect();
+  }, [rows.length]);
+
+  const raf = useRef(0);
+  const onPos = (i: number, p: number) => {
+    pos.current[i] = p;
+    cancelAnimationFrame(raf.current);
+    raf.current = requestAnimationFrame(() => force((n) => n + 1));
+  };
+
+  const pts = geo ? rows.map((_, i) => i).filter((i) => values[i] !== undefined && geo.cells[i])
+    .map((i) => ({ x: geo.cells[i].x + (pos.current[i] ?? 0.5) * geo.cells[i].w, y: geo.cells[i].y })) : [];
+  const answered = pts.length;
+
+  return (
+    <div className="rlist" ref={wrap}>
+      {geo && answered > 0 && (
+        <svg className="rglow" width={geo.w} height={geo.h} aria-hidden="true">
+          <defs>
+            <linearGradient id="rglow-g" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0" stopColor="#f2c9a5" /><stop offset="0.5" stopColor="#d9a074" /><stop offset="1" stopColor="#b9805a" />
+            </linearGradient>
+            <filter id="rglow-blur" x="-20%" y="-20%" width="140%" height="140%"><feGaussianBlur stdDeviation="9" /></filter>
+          </defs>
+          {answered > 1 && <path key={answered} className="rglow-path" d={smoothPath(pts)} pathLength={1} stroke="url(#rglow-g)" strokeWidth={22} fill="none" strokeLinecap="round" strokeLinejoin="round" filter="url(#rglow-blur)" />}
+          {pts.map((p, k) => <circle key={k} cx={p.x} cy={p.y} r={20} fill="#e9b88f" filter="url(#rglow-blur)" className="rglow-dot" />)}
+        </svg>
+      )}
+      {rows.map((r, i) => (
+        <div key={i} className={`rrow ${values[i] !== undefined ? 'done' : ''}`}>
+          <div className="rhead">
+            <p className="rq">{r.text}</p>
+            {values[i] !== undefined && <span key={String(values[i])} className="rval">{valueText(i, values[i]!)}</span>}
+          </div>
+          <div className="rline">
+            <span className="rend">{r.left}</span>
+            <div className="rcell" ref={(el) => { cells.current[i] = el; }}>
+              <Roller steps={steps} value={values[i]} label={r.text} thumbText={thumbText} onChange={(v) => onSet(i, v)} onPos={(p) => onPos(i, p)} />
+            </div>
+            <span className="rend">{r.right}</span>
+          </div>
+        </div>
+      ))}
     </div>
   );
 }
@@ -248,26 +340,14 @@ export function QuestionView({ q, a, update, onAuto }: { q: Q; a: Answers; updat
       );
 
     case 'slider-list': {
-      // 0 to 10 touch sliders; the visitor must move or tap each one
+      // 0 to 10 rollers; the visitor must move or tap each one
       const arr: (number | undefined)[] = Array.isArray(v) ? v : [];
       const set = (i: number, n: number) => { const x = [...arr]; x[i] = n; update({ [q.id]: x } as any); };
       return (
         <div>
           {head}
-          <div className="list">
-            {q.items!.map((it: { text: string; anchors: string[] }, i: number) => (
-              <div key={i} className="row col slider-row">
-                <p className="scale-q">{it.text}</p>
-                <div className="slider">
-                  <input type="range" min={0} max={10} step={1} value={arr[i] ?? 5} className={arr[i] === undefined ? 'untouched' : ''}
-                    onChange={(e) => set(i, Number(e.target.value))} onPointerUp={(e) => set(i, Number((e.target as HTMLInputElement).value))}
-                    aria-label={it.text} />
-                  <span className="slider-val">{arr[i] ?? '–'}</span>
-                </div>
-                <div className="slider-ends"><span>0 · {it.anchors[0]}</span><span>10 · {it.anchors[1]}</span></div>
-              </div>
-            ))}
-          </div>
+          <RollerRows steps={11} values={arr} onSet={set} thumbText={(n) => String(n)} valueText={(_, n) => `${n} of 10`}
+            rows={q.items!.map((it: { text: string; anchors: string[] }) => ({ text: it.text, left: `0 · ${it.anchors[0]}`, right: `10 · ${it.anchors[1]}` }))} />
         </div>
       );
     }
@@ -366,22 +446,15 @@ export function QuestionView({ q, a, update, onAuto }: { q: Q; a: Answers; updat
     }
 
     case 'scale-list': {
+      // same answer scale on every row: one roller per row, linked by the glow line
       const arr: (number | undefined)[] = Array.isArray(v) ? v : [];
+      const items = q.items as { text: string; anchors: string[] }[];
       return (
         <div>
           {head}
-          <div className="list">
-            {q.items!.map((it: { text: string; anchors: string[] }, i: number) => (
-              <div key={i} className="row col">
-                <p className="scale-q">{it.text}</p>
-                <div className="scale">
-                  {it.anchors.map((label, n) => (
-                    <button key={n} className={`chip sm ${arr[i] === n ? 'on' : ''}`} onClick={() => { const x = [...arr]; x[i] = n; update({ [q.id]: x } as any); }}>{label}</button>
-                  ))}
-                </div>
-              </div>
-            ))}
-          </div>
+          <RollerRows steps={items[0].anchors.length} values={arr} onSet={(i, n) => { const x = [...arr]; x[i] = n; update({ [q.id]: x } as any); }}
+            valueText={(i, n) => items[i].anchors[n]}
+            rows={items.map((it) => ({ text: it.text, left: it.anchors[0], right: it.anchors[it.anchors.length - 1] }))} />
         </div>
       );
     }
