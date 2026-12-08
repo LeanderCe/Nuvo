@@ -503,10 +503,6 @@ input[type=range] { accent-color: var(--brown); }
 
 /* rating rows */
 .rlist { position: relative; margin-top: 18px; max-width: 1060px; display: flex; flex-direction: column; }
-.rglow { position: absolute; left: 0; top: 0; pointer-events: none; z-index: 0; overflow: visible; }
-.rglow-path { opacity: 0.75; stroke-dasharray: 1; stroke-dashoffset: 1; animation: rglow-draw .7s cubic-bezier(.3, .8, .3, 1) forwards; }
-.rglow-dot { opacity: 0.55; }
-@keyframes rglow-draw { to { stroke-dashoffset: 0; } }
 .rrow { position: relative; z-index: 1; padding: 10px 0 4px; border-bottom: 1px solid rgba(107, 70, 48, 0.08); }
 .rrow:last-child { border-bottom: none; }
 .rhead { display: flex; justify-content: space-between; align-items: baseline; gap: 16px; }
@@ -516,5 +512,4 @@ input[type=range] { accent-color: var(--brown); }
 .rend { font-size: 12px; font-weight: 650; letter-spacing: 0.08em; text-transform: uppercase; color: #8a7463; }
 .rend:first-child { text-align: right; }
 .rrow.done .rend { color: var(--brown); }
-@media (prefers-reduced-motion: reduce) { .rglow-path { animation: none; stroke-dashoffset: 0; } .roller-num, .rval { animation: none; } }
-.cc-logo.logo-whoop { border-radius: 50%; }
+@media (prefers-reduced-motion: reduce) { .roller-num, .rval { animation: none; } }

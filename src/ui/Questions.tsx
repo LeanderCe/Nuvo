@@ -1,5 +1,4 @@
 import type { Answers } from '../types';
-import { useLayoutEffect, useRef, useState } from 'react';
 import { Plus } from 'lucide-react';
 import { Roller } from './Roller';
 import { ICONS } from './icons';
@@ -76,23 +75,9 @@ function StepSlider({ steps, value, onChange }: { steps: Opt[]; value: unknown; 
   );
 }
 
-/** Points through the thumbs, as one smooth curve (Catmull-Rom as cubic Beziers). */
-function smoothPath(pts: { x: number; y: number }[]): string {
-  if (pts.length < 2) return '';
-  let d = `M ${pts[0].x} ${pts[0].y}`;
-  for (let i = 0; i < pts.length - 1; i++) {
-    const p0 = pts[i - 1] ?? pts[i], p1 = pts[i], p2 = pts[i + 1], p3 = pts[i + 2] ?? p2;
-    const c1 = { x: p1.x + (p2.x - p0.x) / 6, y: p1.y + (p2.y - p0.y) / 6 };
-    const c2 = { x: p2.x - (p3.x - p1.x) / 6, y: p2.y - (p3.y - p1.y) / 6 };
-    d += ` C ${c1.x} ${c1.y}, ${c2.x} ${c2.y}, ${p2.x} ${p2.y}`;
-  }
-  return d;
-}
-
 /**
  * Several rating rows of the same kind (Sleep check, Stress check, Wellbeing check):
- * one roller per row, end labels left and right, and a soft glowing line that links
- * every answered row, so the answers draw the visitor's own profile as they go.
+ * one roller per row, end labels left and right, the answer as a pill.
  */
 function RollerRows({ rows, values, steps, onSet, thumbText, valueText }: {
   rows: { text: string; left: string; right: string }[];
@@ -102,52 +87,8 @@ function RollerRows({ rows, values, steps, onSet, thumbText, valueText }: {
   thumbText?: (v: number) => string;
   valueText: (i: number, v: number) => string;
 }) {
-  const wrap = useRef<HTMLDivElement>(null);
-  const cells = useRef<(HTMLDivElement | null)[]>([]);
-  const pos = useRef<number[]>([]);
-  const [, force] = useState(0);
-  const [geo, setGeo] = useState<{ w: number; h: number; cells: { x: number; y: number; w: number }[] } | null>(null);
-
-  useLayoutEffect(() => {
-    const measure = () => {
-      const box = wrap.current?.getBoundingClientRect();
-      if (!box) return;
-      setGeo({ w: box.width, h: box.height, cells: cells.current.map((c) => {
-        const r = c?.getBoundingClientRect();
-        return r ? { x: r.left - box.left, y: r.top - box.top + r.height / 2, w: r.width } : { x: 0, y: 0, w: 0 };
-      }) });
-    };
-    measure();
-    const ro = new ResizeObserver(measure);
-    if (wrap.current) ro.observe(wrap.current);
-    return () => ro.disconnect();
-  }, [rows.length]);
-
-  const raf = useRef(0);
-  const onPos = (i: number, p: number) => {
-    pos.current[i] = p;
-    cancelAnimationFrame(raf.current);
-    raf.current = requestAnimationFrame(() => force((n) => n + 1));
-  };
-
-  const pts = geo ? rows.map((_, i) => i).filter((i) => values[i] !== undefined && geo.cells[i])
-    .map((i) => ({ x: geo.cells[i].x + (pos.current[i] ?? 0.5) * geo.cells[i].w, y: geo.cells[i].y })) : [];
-  const answered = pts.length;
-
   return (
-    <div className="rlist" ref={wrap}>
-      {geo && answered > 0 && (
-        <svg className="rglow" width={geo.w} height={geo.h} aria-hidden="true">
-          <defs>
-            <linearGradient id="rglow-g" x1="0" y1="0" x2="0" y2="1">
-              <stop offset="0" stopColor="#f2c9a5" /><stop offset="0.5" stopColor="#d9a074" /><stop offset="1" stopColor="#b9805a" />
-            </linearGradient>
-            <filter id="rglow-blur" x="-20%" y="-20%" width="140%" height="140%"><feGaussianBlur stdDeviation="9" /></filter>
-          </defs>
-          {answered > 1 && <path key={answered} className="rglow-path" d={smoothPath(pts)} pathLength={1} stroke="url(#rglow-g)" strokeWidth={22} fill="none" strokeLinecap="round" strokeLinejoin="round" filter="url(#rglow-blur)" />}
-          {pts.map((p, k) => <circle key={k} cx={p.x} cy={p.y} r={20} fill="#e9b88f" filter="url(#rglow-blur)" className="rglow-dot" />)}
-        </svg>
-      )}
+    <div className="rlist">
       {rows.map((r, i) => (
         <div key={i} className={`rrow ${values[i] !== undefined ? 'done' : ''}`}>
           <div className="rhead">
@@ -156,8 +97,8 @@ function RollerRows({ rows, values, steps, onSet, thumbText, valueText }: {
           </div>
           <div className="rline">
             <span className="rend">{r.left}</span>
-            <div className="rcell" ref={(el) => { cells.current[i] = el; }}>
-              <Roller steps={steps} value={values[i]} label={r.text} thumbText={thumbText} onChange={(v) => onSet(i, v)} onPos={(p) => onPos(i, p)} />
+            <div className="rcell">
+              <Roller steps={steps} value={values[i]} label={r.text} thumbText={thumbText} onChange={(v) => onSet(i, v)} />
             </div>
             <span className="rend">{r.right}</span>
           </div>

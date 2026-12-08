@@ -83,5 +83,5 @@ Based on the team's app screens for the posters. Pages stay cream-white; brown i
 ## Roller sliders (David, 8 Dec 2026)
 
 - Every slider is a thin horizontal **roller** (`src/ui/Roller.tsx`): the fill is one brand gradient (peach to espresso) clipped at the thumb, so it gets darker the further you slide. Glass thumb, follows the finger, springs onto the nearest step. Keyboard: arrow keys.
-- Rating screens with the same scale on every row (Sleep check, Stress check, Wellbeing check) use `RollerRows`: end labels left and right in small caps, the answer as a brown pill on the right, and a soft glowing line through the answered thumbs that draws itself as rows get answered.
+- Rating screens with the same scale on every row (Sleep check, Stress check, Wellbeing check) use `RollerRows`: end labels left and right in small caps and the answer as a brown pill on the right. No glow line between rows (David took it out).
 - Single questions on a scale (days per week, session length and so on) use the big roller with the answer above and tap labels below.
