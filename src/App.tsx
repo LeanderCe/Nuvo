@@ -195,7 +195,7 @@ export function App() {
     update({ C9: 'none', C10: undefined } as Partial<Answers>);
     next();
   }
-  const canSkip = (q.plan === 'detail' || q.plan === 'unused') && q.type !== 'info';
+  const canSkip = !!q && (q.plan === 'detail' || q.plan === 'unused') && q.type !== 'info';
 
   const back = () => { const i = Math.max(0, idx - 1); setIdx(i); if (pass) remember(pass, i); };
 

@@ -51,3 +51,9 @@ The laptop is the server. The iPads only open the app in Safari. Printing, the A
 - The plan is emailed automatically when it is ready (needs Gmail in `.env`, check with `npm run doctor`).
 - **Auto-print**: staff page, button "Auto-print". Switch it on only after the A4 printer is the default printer (or set `PRINTER=` in `.env`).
 - **Export**: staff page, "Download sign-ups (CSV)". Do this at the end of every day, before you press the delete button.
+
+## If an iPad shows an error or a white page
+
+- The iPad now shows "Something went wrong on this screen" with a **Start again** button instead of a white page. The answers stay saved under the code.
+- The exact error also appears in the laptop terminal as a line starting with `SCREEN ERROR`. Send that line to whoever fixes the code.
+- After `git pull` and a restart, reload every iPad once. The page is no longer cached, so a reload always gets the newest version.

@@ -224,6 +224,12 @@ app.get<{ Params: { id: string } }>('/api/qr/:id', async (req, reply) => {
 });
 
 // ---------- coach chat ----------
+app.post<{ Body: { message?: string; stack?: string; url?: string; ua?: string } }>('/api/client-error', async (req) => {
+  const b = req.body ?? {};
+  req.log.error(`SCREEN ERROR on ${String(b.url).slice(0, 80)}: ${String(b.message).slice(0, 300)} | ${String(b.stack).slice(0, 600)} | ${String(b.ua).slice(0, 160)}`);
+  return { ok: true };
+});
+
 app.post<{ Params: { pass: string }; Body: { message: string; to?: string } }>('/api/session/:pass/chat', async (req, reply) => {
   const r = getRow(req.params.pass);
   if (!r?.plan) return reply.code(404).send({ error: 'no plan yet' });
@@ -356,7 +362,13 @@ app.get('/staff', async (_req, reply) => reply.type('text/html').send(STAFF_HTML
 // ---------- web app (production build) ----------
 const dist = join(process.cwd(), 'dist');
 if (existsSync(dist)) {
-  app.register(fastifyStatic, { root: dist });
+  app.register(fastifyStatic, {
+    root: dist,
+    setHeaders: (res, path) => {
+      // assets have hashed names and may be cached; the page itself never, so iPads get the newest version
+      if (path.endsWith('.html')) { const r = res as unknown as { setHeader?: (k: string, v: string) => void; header?: (k: string, v: string) => void }; (r.setHeader ?? r.header)?.call(r, 'Cache-Control', 'no-store'); }
+    },
+  });
   app.setNotFoundHandler((req, reply) => (req.url.startsWith('/api') ? reply.code(404).send({ error: 'not found' }) : reply.sendFile('index.html')));
 }
 
