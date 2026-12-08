@@ -624,3 +624,8 @@ input[type=range] { accent-color: var(--brown); }
 .cc.photo.on::before { background: linear-gradient(180deg, rgba(46, 31, 23, 0.35), rgba(46, 31, 23, 0.9)); }
 .cc.photo.on { box-shadow: 0 0 0 3px var(--esp), 0 18px 40px -20px rgba(46, 31, 23, 0.6); }
 .has-photos.q-F6 .cc, .has-photos.q-F7 .cc { min-height: 210px; }
+/* Yes/No columns line up on every row; "No to all" sits right under the No column */
+.row p { flex: 1; }
+.yn .chip { width: 76px; justify-content: center; text-align: center; padding-left: 0; padding-right: 0; }
+.no-all-wrap { max-width: 1050px; display: flex; justify-content: flex-end; padding-right: 16px; }
+.no-all { margin-top: 12px; width: auto; padding: 12px 20px; font-size: 16px; }

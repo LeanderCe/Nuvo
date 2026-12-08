@@ -56,7 +56,7 @@ export function App() {
   const [pass, setPass] = useState<string | null>(null);
   const [answers, setAnswers] = useState<Answers>({});
   const [idx, setIdx] = useState(0);
-  const [phase, setPhase] = useState<'start' | 'code' | 'missing' | 'flow' | 'handover' | 'building' | 'result' | 'thanks'>('start');
+  const [phase, setPhase] = useState<'start' | 'code' | 'missing' | 'flow' | 'handover' | 'building' | 'result' | 'thanks' | 'underage'>('start');
   const [extra, setExtra] = useState<string[]>([]); // sections answered here because they were skipped on their own iPad
   const [result, setResult] = useState<{ plan: PlanData; chat: ChatMsg[]; sample: boolean; mailed?: string | null; printing?: boolean } | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -153,10 +153,7 @@ export function App() {
   async function next() {
     // an age under 16 ends the questions, as the old "I'm under 16" button did
     if (q?.type === 'age' && typeof answersRef.current.C4 === 'number' && answersRef.current.C4 < 16) {
-      update({ C4: 'under16' });
-      if (pass) await api.save(pass, answersRef.current).catch(() => {});
-      if (NEXT_TABLE[mode]) return setPhase('handover');
-      return finish();
+      return setPhase('underage'); // nothing is saved; the screen goes back to the start by itself
     }
     if (pass) api.save(pass, answersRef.current).catch(() => {});
     if (idx < flow.length - 1) {
@@ -257,6 +254,12 @@ export function App() {
       </Shell>
     );
   if (phase === 'result' && result && pass) return <Result pass={pass} plan={result.plan} chat={result.chat} sample={result.sample} onDone={() => setPhase('thanks')} mailed={result.mailed} printing={result.printing} />;
+  if (phase === 'underage')
+    return (
+      <Shell>
+        <Underage onDone={reset} />
+      </Shell>
+    );
   if (phase === 'thanks')
     return (
       <Shell>
@@ -345,6 +348,21 @@ function Thanks({ name, onNext }: { name?: string; onNext: () => void }) {
       <h1>Thanks{name ? `, ${name}` : ''}!</h1>
       <p className="lead">Enjoy your plan. Your coaches are in your corner.</p>
       <button className="btn primary" onClick={onNext}>Next visitor</button>
+    </div>
+  );
+}
+
+/** Under 16: a short, polite stop, then back to the start screen. */
+function Underage({ onDone }: { onDone: () => void }) {
+  useEffect(() => {
+    const t = setTimeout(onDone, 6000);
+    return () => clearTimeout(t);
+  }, []);
+  return (
+    <div className="center underage">
+      <h1>Sorry, we can't make you a plan today.</h1>
+      <p className="lead">Nuvo is for people aged 16 and over. Thanks for stopping by!</p>
+      <button className="btn primary" onClick={onDone}>Back to the start</button>
     </div>
   );
 }

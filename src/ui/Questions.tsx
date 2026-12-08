@@ -245,8 +245,7 @@ export function QuestionView({ q, a, update, onAuto }: { q: Q; a: Answers; updat
             }} />
             <button className="btn round" onClick={() => update({ C4: Math.min(99, (age ?? 24) + 1) })}>+</button>
           </div>
-          {/* under 16: no button needed, Continue ends the questions and they get a sample plan */}
-          {((age !== undefined && age >= 10 && age < 16) || v === 'under16') && <p className="help">Thanks for stopping by! You'll get a sample plan to take home.</p>}
+          {/* under 16: no button needed, Continue shows a short "sorry" screen and goes back to the start */}
         </div>
       );
     }
@@ -390,7 +389,7 @@ export function QuestionView({ q, a, update, onAuto }: { q: Q; a: Answers; updat
             ))}
           </div>
           {q.id === 'C8' && (
-            <button className="btn glass no-all" onClick={() => update({ [q.id]: q.items!.map(() => false) } as any)}>No to all</button>
+            <div className="no-all-wrap"><button className="btn glass no-all" onClick={() => update({ [q.id]: q.items!.map(() => false) } as any)}>No to all</button></div>
           )}
         </div>
       );
