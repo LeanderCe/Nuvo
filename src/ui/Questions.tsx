@@ -58,6 +58,17 @@ function Tiles({ options, value, onChange, multi, avoid }: { options: Opt[]; val
   );
 }
 
+/** The number on every roller thumb: 1 to 10 along the track, like the team's slider video. */
+export const oneToTen = (_i: number, p: number) => String(Math.round(1 + p * 9));
+
+/** Single questions show their own amount on the thumb ("3" days, "45" min, "<1" h). */
+export function shortValue(label: string): string {
+  if (/^none$/i.test(label)) return '0';
+  const n = label.match(/\d+(?:–\d+)?/);
+  if (!n) return label;
+  return (/^less than/i.test(label) ? '<' : '') + n[0] + (label.includes('+') ? '+' : '');
+}
+
 /** Touch slider over ordered steps (the roller); nothing counts until the visitor moves or taps it. */
 function StepSlider({ steps, value, onChange }: { steps: Opt[]; value: unknown; onChange: (v: any) => void }) {
   const i = steps.findIndex((s) => s.value === value);
@@ -65,7 +76,7 @@ function StepSlider({ steps, value, onChange }: { steps: Opt[]; value: unknown; 
   return (
     <div className={`stepslider ${i < 0 ? 'untouched' : ''}`}>
       <div className="stepslider-val" key={String(value)}>{i >= 0 ? steps[i].label : 'Slide or tap'}</div>
-      <Roller big steps={n} value={i >= 0 ? i : undefined} label="Your answer" onChange={(k) => onChange(steps[k].value)} />
+      <Roller big steps={n} value={i >= 0 ? i : undefined} label="Your answer" thumbText={(k) => shortValue(steps[k].label)} onChange={(k) => onChange(steps[k].value)} />
       <div className="stepslider-ticks">
         {steps.map((s, k) => (
           <button key={String(s.value)} className={k === i ? 'on' : ''} style={{ left: `${(k / (n - 1)) * 100}%` }} onClick={() => onChange(s.value)}>{s.label}</button>
@@ -79,12 +90,11 @@ function StepSlider({ steps, value, onChange }: { steps: Opt[]; value: unknown; 
  * Several rating rows of the same kind (Sleep check, Stress check, Wellbeing check):
  * one roller per row, end labels left and right, the answer as a pill.
  */
-function RollerRows({ rows, values, steps, onSet, thumbText, valueText }: {
+function RollerRows({ rows, values, steps, onSet, valueText }: {
   rows: { text: string; left: string; right: string }[];
   values: (number | undefined)[];
   steps: number;
   onSet: (i: number, v: number) => void;
-  thumbText?: (v: number) => string;
   valueText: (i: number, v: number) => string;
 }) {
   return (
@@ -98,7 +108,7 @@ function RollerRows({ rows, values, steps, onSet, thumbText, valueText }: {
           <div className="rline">
             <span className="rend">{r.left}</span>
             <div className="rcell">
-              <Roller steps={steps} value={values[i]} label={r.text} thumbText={thumbText} onChange={(v) => onSet(i, v)} />
+              <Roller steps={steps} value={values[i]} label={r.text} thumbText={oneToTen} onChange={(v) => onSet(i, v)} />
             </div>
             <span className="rend">{r.right}</span>
           </div>
@@ -281,14 +291,14 @@ export function QuestionView({ q, a, update, onAuto }: { q: Q; a: Answers; updat
       );
 
     case 'slider-list': {
-      // 0 to 10 rollers; the visitor must move or tap each one
+      // 1 to 10 rollers; the visitor must move or tap each one
       const arr: (number | undefined)[] = Array.isArray(v) ? v : [];
       const set = (i: number, n: number) => { const x = [...arr]; x[i] = n; update({ [q.id]: x } as any); };
       return (
         <div>
           {head}
-          <RollerRows steps={11} values={arr} onSet={set} thumbText={(n) => String(n)} valueText={(_, n) => `${n} of 10`}
-            rows={q.items!.map((it: { text: string; anchors: string[] }) => ({ text: it.text, left: `0 · ${it.anchors[0]}`, right: `10 · ${it.anchors[1]}` }))} />
+          <RollerRows steps={10} values={arr.map((x) => (x === undefined ? undefined : x - 1))} onSet={(i, k) => set(i, k + 1)} valueText={(_, k) => `${k + 1} of 10`}
+            rows={q.items!.map((it: { text: string; anchors: string[] }) => ({ text: it.text, left: `1 · ${it.anchors[0]}`, right: `10 · ${it.anchors[1]}` }))} />
         </div>
       );
     }

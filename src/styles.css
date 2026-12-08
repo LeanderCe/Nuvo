@@ -513,3 +513,39 @@ input[type=range] { accent-color: var(--brown); }
 .rend:first-child { text-align: right; }
 .rrow.done .rend { color: var(--brown); }
 @media (prefers-reduced-motion: reduce) { .roller-num, .rval { animation: none; } }
+
+/* Liquid-glass thumb (Apple style, David 8 Dec 2026): a clear lens with a bright rim and
+   a soft top shine. While dragging it grows into a wider lens and shows the number 1 to 10. */
+.roller-thumb {
+  min-width: 46px; height: 32px; padding: 0 10px; overflow: hidden;
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.55), rgba(255, 255, 255, 0.18));
+  border: none;
+  box-shadow:
+    inset 0 0 0 1px rgba(255, 255, 255, 0.75),
+    inset 0 1.5px 1px rgba(255, 255, 255, 0.95),
+    inset 0 -2px 4px rgba(107, 70, 48, 0.12),
+    0 1px 2px rgba(46, 31, 23, 0.10),
+    0 10px 22px -10px rgba(46, 31, 23, 0.45);
+  -webkit-backdrop-filter: blur(3px) saturate(1.8) brightness(1.08); backdrop-filter: blur(3px) saturate(1.8) brightness(1.08);
+  transition: min-width .3s cubic-bezier(.3, 1.5, .5, 1), height .3s cubic-bezier(.3, 1.5, .5, 1), transform .3s cubic-bezier(.3, 1.5, .5, 1), box-shadow .3s;
+}
+.roller.big .roller-thumb { min-width: 58px; height: 40px; }
+.roller-shine { position: absolute; left: 12%; right: 12%; top: 2px; height: 42%; border-radius: 999px; pointer-events: none;
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.85), rgba(255, 255, 255, 0)); }
+.roller.dragging .roller-thumb, .roller:active .roller-thumb {
+  min-width: 64px; height: 42px; transform: translate(-50%, -50%) scale(1.06);
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.40), rgba(255, 255, 255, 0.08));
+  box-shadow:
+    inset 0 0 0 1px rgba(255, 255, 255, 0.85),
+    inset 0 2px 2px rgba(255, 255, 255, 1),
+    inset 0 -3px 6px rgba(107, 70, 48, 0.14),
+    0 16px 30px -12px rgba(46, 31, 23, 0.5);
+}
+.roller.big.dragging .roller-thumb, .roller.big:active .roller-thumb { min-width: 78px; height: 52px; }
+.roller-num { position: relative; font-size: 16px; font-weight: 700; color: var(--esp); text-shadow: 0 1px 0 rgba(255, 255, 255, 0.8); animation: num-tick .18s ease-out; }
+.roller.big .roller-num { font-size: 19px; }
+.roller.dragging .roller-num { font-size: 19px; }
+.roller.big.dragging .roller-num { font-size: 23px; }
+@keyframes num-tick { from { transform: translateY(5px); opacity: .3; } to { transform: none; opacity: 1; } }
+.roller-dot { position: relative; }
+@media (prefers-reduced-motion: reduce) { .roller-num { animation: none; } }

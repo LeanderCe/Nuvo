@@ -12,8 +12,8 @@ export function Roller({ steps, value, onChange, onPos, thumbText, label, big }:
   onChange: (i: number) => void;
   /** reports the animated position (0..1) every frame, for the path between rows */
   onPos?: (p: number) => void;
-  /** text inside the thumb (e.g. the number); empty = a dot */
-  thumbText?: (i: number) => string;
+  /** text inside the thumb, from the step and the live position (0..1); empty = a dot */
+  thumbText?: (i: number, p: number) => string;
   /** accessible name */
   label: string;
   big?: boolean;
@@ -73,7 +73,7 @@ export function Roller({ steps, value, onChange, onPos, thumbText, label, big }:
   };
 
   const p = Math.min(1, Math.max(0, pos));
-  const text = value !== undefined && thumbText ? thumbText(value) : '';
+  const text = (value !== undefined || drag !== null) && thumbText ? thumbText(value ?? snap(p), p) : '';
   return (
     <div className={`roller ${big ? 'big' : ''} ${value === undefined ? 'untouched' : ''} ${drag !== null ? 'dragging' : ''}`}
       role="slider" tabIndex={0} aria-label={label} aria-valuemin={0} aria-valuemax={steps - 1} aria-valuenow={value}
@@ -85,6 +85,7 @@ export function Roller({ steps, value, onChange, onPos, thumbText, label, big }:
           {Array.from({ length: steps }, (_, k) => <i key={k} className={value !== undefined && k <= value ? 'on' : ''} />)}
         </div>
         <div className="roller-thumb" aria-hidden="true">
+          <span className="roller-shine" />
           {text ? <span key={text} className="roller-num">{text}</span> : <span className="roller-dot" />}
         </div>
       </div>

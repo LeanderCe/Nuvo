@@ -42,7 +42,7 @@ export interface Answers {
   B5?: 'screen' | 'social' | 'work' | 'gaming' | 'tv' | 'read' | 'music' | 'stretch' | 'noscreen';
   /** stations finished on separate iPads, e.g. ['checkin','fitness'] */
   _done?: string[];
-  B6?: number[]; // stress check: 4 items, slider 0-10 (not used in the plan)
+  B6?: number[]; // stress check: 4 items, roller 1-10 (not used in the plan)
   B7?: string[];
   B8?: 'none' | 'lt1' | '1to2' | '2plus';
   B9?: number[]; // WHO-5 5 items 0-5
