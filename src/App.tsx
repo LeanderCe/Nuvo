@@ -3,6 +3,8 @@ import { Check, ChevronLeft, Dumbbell, Salad, Moon, type LucideIcon } from 'luci
 import { playBurst } from './ui/burst';
 import LOGO_SVG from './assets/nuvo-logo.svg?raw';
 import content from '../content/questions.json';
+// dark brown glass pages, spread through the flow so the look changes between questions (David, 8 Dec)
+const DARK_PAGES = new Set(['C4', 'F1', 'F8', 'F3', 'N4', 'B2', 'B8']);
 import type { Answers, PlanData } from './types';
 import { api, type ChatMsg } from './api';
 import { QuestionView, type Q } from './ui/Questions';
@@ -258,11 +260,11 @@ export function App() {
   if (!q) return <Shell><div className="center"><p className="lead">Nothing to ask here.</p><button className="btn primary" onClick={reset}>Back to start</button></div></Shell>;
   const station = STATIONS.find((s) => s.id === q.station)!;
   const stationIds = STATION_SET[mode].filter((s) => s !== 'checkin' && s !== 'signup');
-  const ageDark = q.type === 'age';
+  const ageDark = DARK_PAGES.has(q.id);
   const ageShade = Math.max(0, Math.min(1, ((typeof answers.C4 === 'number' ? answers.C4 : 25) - 10) / 75));
   return (
     <Shell className={ageDark ? 'dark-q' : undefined}>
-      {ageDark && <div className="age-bg" aria-hidden="true"><i style={{ opacity: 0.08 + ageShade * 0.72 }} /></div>}
+      {ageDark && <div className="age-bg" aria-hidden="true"><i style={{ opacity: q.type === 'age' ? 0.08 + ageShade * 0.72 : 0.28 }} /></div>}
       <header className="top">
         <div className="brand-sm"><Logo /></div>
         <div className="progress">

@@ -731,3 +731,91 @@ input[type=range] { accent-color: var(--brown); }
 @keyframes drift-a { 0% { transform: translate(-6%, -4%) scale(1) rotate(0deg); } 50% { transform: translate(5%, 3%) scale(1.12) rotate(8deg); } 100% { transform: translate(-2%, 6%) scale(0.95) rotate(-6deg); } }
 @keyframes drift-b { 0% { transform: translate(5%, 4%) scale(1.05) rotate(0deg); } 50% { transform: translate(-6%, -2%) scale(0.92) rotate(-10deg); } 100% { transform: translate(3%, -6%) scale(1.1) rotate(6deg); } }
 @media (prefers-reduced-motion: reduce) { .hero-dark::before, .hero-dark::after { animation: none; } }
+
+/* ---------- Liquid glass pass (David, 8 Dec; rules from his liquid-glass skill, translated to CSS) ----------
+   Glass only on controls (buttons, pills, answer cards), never glass on glass, never lowered opacity on a
+   glass element, and always over a background with something to refract (the warm gradients). */
+:root {
+  --glass: linear-gradient(160deg, rgba(255, 255, 255, 0.78), rgba(255, 250, 244, 0.46));
+  --glass-line: rgba(255, 255, 255, 0.75);
+  --glass-shadow: inset 0 1px 0 rgba(255, 255, 255, 1), inset 0 -1px 0 rgba(255, 255, 255, 0.35), inset 0 0 0 1px rgba(107, 70, 48, 0.06), 0 1px 2px rgba(46, 31, 23, 0.05), 0 16px 34px -18px rgba(46, 31, 23, 0.38);
+}
+body {
+  background:
+    radial-gradient(900px 560px at 92% -10%, #efd6bd 0%, rgba(239, 214, 189, 0) 62%),
+    radial-gradient(820px 520px at -8% 108%, #ecd9c4 0%, rgba(236, 217, 196, 0) 60%),
+    radial-gradient(600px 420px at 55% 60%, #f6ebdf 0%, rgba(246, 235, 223, 0) 70%),
+    #fbf7f2;
+  background-attachment: fixed;
+}
+.cc, .chip, .row, .tile, .wear, .consent, .optin, .step, .pass, .pct, .circle, .btn.glass {
+  -webkit-backdrop-filter: blur(20px) saturate(1.7); backdrop-filter: blur(20px) saturate(1.7);
+}
+.cc-icon { color: #8a5a3c; filter: drop-shadow(0 0 6px rgba(232, 149, 107, 0.35)); }
+/* primary button: espresso glass with a light rim on top */
+.btn.primary {
+  background: linear-gradient(180deg, #5b3f2e 0%, #2e1f17 55%, #24170f 100%);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.28), inset 0 -2px 6px rgba(0, 0, 0, 0.25), 0 14px 30px -14px rgba(46, 31, 23, 0.6);
+  border: 1px solid rgba(46, 31, 23, 0.9);
+}
+.btn.primary:disabled { background: linear-gradient(180deg, rgba(91, 63, 46, 0.35), rgba(46, 31, 23, 0.28)); box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.4); border-color: transparent; opacity: 1; color: rgba(255, 255, 255, 0.85); }
+.btn.glass:active, .chip:active, .cc:active { transform: scale(0.965); }
+
+/* ---------- Dark glass pages (age, goals, barriers, strength, diet, bedtime, parks) ---------- */
+.shell.dark-q .cc {
+  background: linear-gradient(160deg, rgba(255, 255, 255, 0.16), rgba(255, 255, 255, 0.05));
+  border: 1px solid rgba(255, 255, 255, 0.28); color: #fff;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.35), inset 0 0 0 1px rgba(255, 255, 255, 0.04), 0 18px 40px -20px rgba(0, 0, 0, 0.6);
+}
+.shell.dark-q .cc-icon { color: #fff; filter: drop-shadow(0 0 8px rgba(255, 255, 255, 0.55)); }
+.shell.dark-q .cc-radio { border-color: rgba(255, 255, 255, 0.6); }
+.shell.dark-q .cc.on {
+  background: linear-gradient(160deg, rgba(246, 240, 234, 0.95), rgba(226, 216, 206, 0.86)); color: var(--esp); border-color: rgba(255, 255, 255, 0.9);
+  box-shadow: inset 0 1px 0 #fff, 0 20px 44px -18px rgba(0, 0, 0, 0.6);
+}
+.shell.dark-q .cc.on .cc-icon { color: var(--esp); filter: none; }
+.shell.dark-q .cc.on .cc-radio { background: var(--esp); border-color: var(--esp); }
+.shell.dark-q .cc.on .cc-radio svg { stroke: #fff; }
+.shell.dark-q .cc-slot { border-color: rgba(255, 255, 255, 0.4); color: rgba(255, 255, 255, 0.7); }
+.shell.dark-q .cc-slot.full { background: rgba(246, 240, 234, 0.92); border-color: #fff; color: var(--esp); }
+.shell.dark-q .cc-slot.full .cc-icon { color: var(--esp); filter: none; }
+.shell.dark-q .chip { background: linear-gradient(160deg, rgba(255, 255, 255, 0.16), rgba(255, 255, 255, 0.05)); border-color: rgba(255, 255, 255, 0.3); color: #fff; box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.3); }
+.shell.dark-q .chip.on { background: rgba(246, 240, 234, 0.94); color: var(--esp); border-color: #fff; }
+.shell.dark-q .q-sub, .shell.dark-q h2, .shell.dark-q h3, .shell.dark-q label, .shell.dark-q p { color: rgba(255, 255, 255, 0.85); }
+.shell.dark-q .btn.ghost { color: #fff; border-color: rgba(255, 255, 255, 0.35); background: rgba(255, 255, 255, 0.08); }
+
+/* ---------- Pill list (David's "Days per week" template): one column of wide outline pills ---------- */
+.cards.pills { display: flex; flex-direction: column; align-items: center; gap: 14px; max-width: none; margin-top: 34px; }
+.pill {
+  width: min(460px, 80%); height: 66px; border-radius: 999px; font-size: 20px; font-weight: 500; letter-spacing: -0.01em;
+  color: rgba(255, 255, 255, 0.82); background: linear-gradient(160deg, rgba(255, 255, 255, 0.1), rgba(255, 255, 255, 0.03));
+  border: 1.5px solid rgba(255, 255, 255, 0.32); box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.22);
+  -webkit-backdrop-filter: blur(18px) saturate(1.6); backdrop-filter: blur(18px) saturate(1.6);
+  transition: transform .15s, background .25s, border-color .25s, color .25s;
+  animation: pill-in .45s cubic-bezier(.2, .8, .2, 1) both; animation-delay: calc(var(--i) * 50ms);
+}
+.pill:active { transform: scale(0.97); }
+.pill.on { color: #fff; border-color: #fff; border-width: 2px; background: linear-gradient(160deg, rgba(255, 255, 255, 0.26), rgba(255, 255, 255, 0.1)); box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.6), 0 0 24px -6px rgba(255, 255, 255, 0.45); }
+@keyframes pill-in { from { transform: translateY(14px) scale(0.98); } to { transform: none; } }
+.shell:not(.dark-q) .pill { color: var(--esp); border-color: rgba(107, 70, 48, 0.3); }
+
+/* ---------- Bedtime wheels (B2), from David's "Set your bedtime" template ---------- */
+.timewheels { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; margin-top: 30px; }
+.tw {
+  border-radius: 28px; padding: 22px 12px 18px; text-align: center; color: #fff;
+  background: linear-gradient(160deg, rgba(255, 255, 255, 0.16), rgba(255, 255, 255, 0.05));
+  border: 1px solid rgba(255, 255, 255, 0.28); box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.35), 0 22px 48px -22px rgba(0, 0, 0, 0.6);
+  -webkit-backdrop-filter: blur(22px) saturate(1.6); backdrop-filter: blur(22px) saturate(1.6);
+}
+.shell.dark-q .tw-label { color: rgba(255, 255, 255, 0.72); font-size: 17px; font-weight: 500; margin-bottom: 10px; }
+.tw-cols { display: flex; align-items: center; justify-content: center; gap: 6px; }
+.tw-col { display: flex; flex-direction: column; align-items: center; width: 96px; touch-action: none; user-select: none; cursor: ns-resize; }
+.tw-n { font-variant-numeric: tabular-nums; line-height: 1.15; }
+.tw-n.far { font-size: 30px; font-weight: 400; color: rgba(255, 255, 255, 0.28); }
+.tw-n.cur { font-size: 58px; font-weight: 500; letter-spacing: -0.02em; color: #fff; animation: tw-tick .28s cubic-bezier(.3, 1.4, .5, 1); }
+.tw.unset .tw-n.cur { color: rgba(255, 255, 255, 0.55); }
+.tw-colon { font-size: 46px; color: rgba(255, 255, 255, 0.7); margin-top: -6px; }
+@keyframes tw-tick { from { transform: translateY(8px) scale(0.96); } to { transform: none; } }
+.tw-ok { display: flex; justify-content: center; margin-top: 22px; }
+.shell.dark-q .tw-ok .btn.glass { color: #fff; background: linear-gradient(160deg, rgba(255, 255, 255, 0.18), rgba(255, 255, 255, 0.06)); border-color: rgba(255, 255, 255, 0.35); }
+.pill { text-align: center; display: flex; align-items: center; justify-content: center; }

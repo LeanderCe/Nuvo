@@ -24,7 +24,7 @@ export interface Q {
   max?: number;
   min?: number;
   /** "slider": show a single choice or a number as a touch slider */
-  ui?: 'slider';
+  ui?: 'slider' | 'pills';
   showIf?: string;
   /** core = builds the PDF or a safety rule (no skip); detail = fine-tunes one line; unused = not in the PDF */
   plan?: 'core' | 'detail' | 'unused';
@@ -252,6 +252,18 @@ export function QuestionView({ q, a, update, onAuto }: { q: Q; a: Answers; updat
             <StepSlider steps={q.options!} value={v} onChange={(x) => update({ [q.id]: x } as any)} />
           </div>
         );
+      if (q.ui === 'pills')
+        return (
+          <div>
+            {head}
+            <div className={`cards pills q-${q.id}`}>
+              {q.options!.map((o, i) => (
+                <button key={String(o.value)} className={`pill ${v === o.value ? 'on' : ''}`} style={{ ['--i' as any]: i }} aria-pressed={v === o.value}
+                  onClick={() => { update({ [q.id]: o.value } as any); setTimeout(onAuto, 320); }}>{o.label}</button>
+              ))}
+            </div>
+          </div>
+        );
       return (
         <div>
           {head}
@@ -345,20 +357,18 @@ export function QuestionView({ q, a, update, onAuto }: { q: Q; a: Answers; updat
       );
 
     case 'times': {
-      const t = a.B2 ?? {};
+      const t = (a.B2 ?? {}) as Record<string, string>;
+      const all = () => q.fields!.reduce((o, x) => ({ ...o, [x.key]: t[x.key] ?? x.default }), {} as Record<string, string>);
       return (
         <div>
           {head}
-          <div className="times">
+          <div className="timewheels">
             {q.fields!.map((f) => (
-              <label key={f.key}>
-                <span>{f.label}</span>
-                <input type="time" value={(t as any)[f.key] ?? f.default} onChange={(e) => update({ B2: { ...q.fields!.reduce((o, x) => ({ ...o, [x.key]: (t as any)[x.key] ?? x.default }), {}), [f.key]: e.target.value } })}
-                  onFocus={() => { if (!(t as any)[f.key]) update({ B2: q.fields!.reduce((o, x) => ({ ...o, [x.key]: (t as any)[x.key] ?? x.default }), {}) }); }} />
-              </label>
+              <TimeWheel key={f.key} label={f.label} value={t[f.key] ?? f.default} set={!!a.B2}
+                onChange={(hhmm) => update({ B2: { ...all(), [f.key]: hhmm } })} />
             ))}
           </div>
-          {!a.B2 && <button className="chip" onClick={() => update({ B2: q.fields!.reduce((o, x) => ({ ...o, [x.key]: x.default }), {}) })}>These times are right</button>}
+          {!a.B2 && <div className="tw-ok"><button className="btn glass" onClick={() => update({ B2: all() })}>These times are right</button></div>}
         </div>
       );
     }
@@ -482,6 +492,42 @@ function AgeDial({ value, onChange }: { value?: number; onChange: (n: number) =>
       <div className="ad-label">
         <b>years old</b>
         <span>{value === undefined ? 'Swipe up or down, or tap a number.' : value < 16 ? 'Nuvo is for people aged 16 and over.' : 'Swipe or tap to change.'}</span>
+      </div>
+    </div>
+  );
+}
+
+/** One column of a time wheel: the value in the middle, its neighbours fading above and below. */
+function WheelCol({ value, values, onChange, fmt }: { value: number; values: number[]; onChange: (n: number) => void; fmt: (n: number) => string }) {
+  const i = Math.max(0, values.indexOf(value));
+  const drag = useRef<{ y: number; i: number } | null>(null);
+  const at = (k: number) => values[(k + values.length) % values.length];
+  return (
+    <div className="tw-col" onWheel={(e) => { if (Math.abs(e.deltaY) > 4) onChange(at(i + (e.deltaY > 0 ? 1 : -1))); }}
+      onPointerDown={(e) => { drag.current = { y: e.clientY, i }; (e.currentTarget as Element).setPointerCapture?.(e.pointerId); }}
+      onPointerMove={(e) => { const d = drag.current; if (!d) return; const steps = Math.round((d.y - e.clientY) / 30); if (at(d.i + steps) !== value) onChange(at(d.i + steps)); }}
+      onPointerUp={(e) => { const d = drag.current; drag.current = null; if (d && Math.abs(d.y - e.clientY) < 6) { const r = (e.currentTarget as Element).getBoundingClientRect(); const y = e.clientY - r.top; if (y < r.height / 3) onChange(at(i - 1)); else if (y > (r.height * 2) / 3) onChange(at(i + 1)); } }}
+      onPointerCancel={() => { drag.current = null; }}>
+      <span className="tw-n far">{fmt(at(i - 1))}</span>
+      <span className="tw-n cur" key={value}>{fmt(value)}</span>
+      <span className="tw-n far">{fmt(at(i + 1))}</span>
+    </div>
+  );
+}
+const HOURS = Array.from({ length: 24 }, (_, k) => k);
+const MINS = Array.from({ length: 12 }, (_, k) => k * 5);
+const pad = (n: number) => String(n).padStart(2, '0');
+/** Bedtime / wake-up wheel in a glass panel (David's "Set your bedtime" template), 24-hour clock. */
+function TimeWheel({ label, value, set, onChange }: { label: string; value: string; set: boolean; onChange: (hhmm: string) => void }) {
+  const [h, m] = value.split(':').map(Number);
+  const mm = Math.round(m / 5) * 5 % 60;
+  return (
+    <div className={`tw ${set ? '' : 'unset'}`}>
+      <p className="tw-label">{label}</p>
+      <div className="tw-cols">
+        <WheelCol value={h} values={HOURS} fmt={pad} onChange={(n) => onChange(`${pad(n)}:${pad(mm)}`)} />
+        <span className="tw-colon">:</span>
+        <WheelCol value={mm} values={MINS} fmt={pad} onChange={(n) => onChange(`${pad(h)}:${pad(n)}`)} />
       </div>
     </div>
   );

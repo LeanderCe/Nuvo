@@ -74,3 +74,4 @@ Newest first. Add a line here whenever you change how something works and why.
 ## 8 Dec 2026: goals page removed (David)
 
 The check-in goals question (C7, "What do you want from the next 8 weeks?") was removed because each area asks about goals in more detail. The plan intro now lists the fitness goal (F1) and the food goal (N1). `weightGoal` already preferred N1, so calorie targets only change for visitors who picked "lose weight" in C7 but something else in N1.
+- **Question order (8 Dec, David).** Inside each area, questions about what people do now come first and questions about what they want come last (goals at the end of each area), and two screens with the same format never follow each other. Only the order changed: every question, option and plan rule is the same, so the PDF is built from the same answers. The last question of an area no longer moves on by itself, so a quick double tap cannot skip the handover screen.
