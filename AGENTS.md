@@ -44,6 +44,7 @@ Long term the product moves to an EU-hosted model (for example Mistral) and a Su
 ```bash
 npm run keys                       # paste Claude key and Gmail login into .env, tested at once
 npm run doctor                     # on the stand laptop: keys, Gmail, Chrome, printer, server
+npm run screenshots                # poster screenshots into out/screenshots (run on the Mac for Apple emojis)
 npm run check                      # typecheck + unit tests, must pass before every push
 npm start                          # then in a second terminal:
 npx tsx scripts/e2e-ui.ts          # full visitor flow in Chrome

@@ -124,7 +124,8 @@ app.post<{ Params: { pass: string } }>('/api/session/:pass/finish', async (req, 
   );
   // plan ready: email it to the address from the start, and print it if staff switched auto-print on
   let mailed = false;
-  if (MAIL_ENABLED && isEmail(a.S1) && !db.prepare('SELECT 1 FROM mails WHERE pass = ?').get(r.pass)) {
+  // test addresses (@example.com, used by the screenshot and test scripts) never get mail
+  if (MAIL_ENABLED && isEmail(a.S1) && !/@example\.com$/i.test(a.S1.trim()) && !db.prepare('SELECT 1 FROM mails WHERE pass = ?').get(r.pass)) {
     const id = db.prepare('INSERT INTO mails (pass, email, status, at) VALUES (?, ?, ?, ?)').run(r.pass, a.S1.trim(), 'sending', Date.now()).lastInsertRowid;
     void mailPlan(Number(id));
     mailed = true;
