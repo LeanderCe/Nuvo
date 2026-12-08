@@ -176,12 +176,12 @@ export function App() {
 
   async function finish(p: string | null = pass) {
     if (!p) return;
+    setResult(null);
     setPhase('building');
     try {
       await api.save(p, answersRef.current);
       const r = await api.finish(p);
-      setResult(r);
-      setPhase('result');
+      setResult(r); // the Building screen fills its ring to 100 % and then shows the plan
     } catch (e) {
       setError((e as Error).message);
       setPhase('flow');
@@ -240,19 +240,7 @@ export function App() {
       </Shell>
     );
   if (phase === 'building')
-    return (
-      <Shell>
-        <div className="center">
-          <svg className="ring" viewBox="0 0 120 120" aria-hidden="true">
-            <defs><linearGradient id="rg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stopColor="#3F9C86" /><stop offset="1" stopColor="#A9C08F" /></linearGradient></defs>
-            <circle cx="60" cy="60" r="50" fill="none" stroke="#E7DFD3" strokeWidth="10" />
-            <circle className="arc" cx="60" cy="60" r="50" fill="none" stroke="url(#rg)" strokeWidth="10" strokeLinecap="round" />
-          </svg>
-          <h1>Your coaches are putting your plan together…</h1>
-          <p className="lead muted">Max, Lena and Sam are going through your answers{answers.C10?.source === 'junction' ? ' and your watch data' : ''}.</p>
-        </div>
-      </Shell>
-    );
+    return <Building name={answers.C3?.trim()} watch={answers.C10?.source === 'junction'} ready={!!result} onShown={() => setPhase('result')} />;
   if (phase === 'result' && result && pass) return <Result pass={pass} plan={result.plan} chat={result.chat} sample={result.sample} onDone={() => setPhase('thanks')} mailed={result.mailed} printing={result.printing} />;
   if (phase === 'underage')
     return (
@@ -348,6 +336,53 @@ function Thanks({ name, onNext }: { name?: string; onNext: () => void }) {
       <h1>Thanks{name ? `, ${name}` : ''}!</h1>
       <p className="lead">Enjoy your plan. Your coaches are in your corner.</p>
       <button className="btn primary" onClick={onNext}>Next visitor</button>
+    </div>
+  );
+}
+
+/**
+ * After the last question, while the plan is made: big thank-you on the left, a soft gradient in the
+ * three coach colours rising from the bottom, and a ring that fills to show how far along it is.
+ * The server sends no progress, so the ring eases towards 90 % and jumps to 100 % once the plan is back.
+ */
+function Building({ name, watch, ready, onShown }: { name?: string; watch: boolean; ready: boolean; onShown: () => void }) {
+  const [pct, setPct] = useState(0);
+  const t0 = useRef(performance.now());
+  useEffect(() => {
+    let raf = 0;
+    const tick = () => {
+      const t = (performance.now() - t0.current) / 1000;
+      setPct((cur) => (ready ? Math.min(100, cur + 3) : Math.max(cur, 90 * (1 - Math.exp(-t / 3.2)))));
+      raf = requestAnimationFrame(tick);
+    };
+    raf = requestAnimationFrame(tick);
+    return () => cancelAnimationFrame(raf);
+  }, [ready]);
+  useEffect(() => {
+    if (pct < 100) return;
+    // keep the screen up for at least 2.5 s so it never just flashes past
+    const wait = Math.max(450, 2500 - (performance.now() - t0.current));
+    const id = setTimeout(onShown, wait);
+    return () => clearTimeout(id);
+  }, [pct >= 100]);
+  const steps = ['Reading your answers', watch ? 'Adding your watch data' : 'Matching your goals', 'Building your training weeks', 'Planning your meals', 'Setting your sleep routine', 'Putting your plan together'];
+  const step = pct >= 100 ? 'Your plan is ready' : steps[Math.min(steps.length - 1, Math.floor((pct / 90) * steps.length))];
+  const r = 34, c = 2 * Math.PI * r;
+  return (
+    <div className="building">
+      <div className="building-text">
+        <p className="building-kicker">All three areas done</p>
+        <h1>Thank you{name ? `, ${name}` : ''}.</h1>
+        <p className="building-lead">Max, Sam and Lena are now turning your answers{watch ? ' and your watch data' : ''} into your own 8-week plan.</p>
+      </div>
+      <div className="building-ring" role="progressbar" aria-valuenow={Math.round(pct)} aria-valuemin={0} aria-valuemax={100} aria-label="Preparing your plan">
+        <svg viewBox="0 0 80 80" aria-hidden="true">
+          <circle cx="40" cy="40" r={r} fill="none" stroke="rgba(46, 31, 23, 0.12)" strokeWidth="5" />
+          <circle cx="40" cy="40" r={r} fill="none" stroke="#2e1f17" strokeWidth="5" strokeLinecap="round" strokeDasharray={c} strokeDashoffset={c * (1 - pct / 100)} transform="rotate(-90 40 40)" />
+        </svg>
+        <span className="building-pct"><span>{Math.round(pct)}<small>%</small></span></span>
+      </div>
+      <p key={step} className="building-step">{step}</p>
     </div>
   );
 }

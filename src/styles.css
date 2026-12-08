@@ -629,3 +629,31 @@ input[type=range] { accent-color: var(--brown); }
 .yn .chip { width: 76px; justify-content: center; text-align: center; padding-left: 0; padding-right: 0; }
 .no-all-wrap { max-width: 1050px; display: flex; justify-content: flex-end; padding-right: 16px; }
 .no-all { margin-top: 12px; width: auto; padding: 12px 20px; font-size: 16px; }
+
+/* ---------- "Preparing your plan" screen (8 Dec 2026, from David's "Welcome, Alex" reference) ---------- */
+.building {
+  position: fixed; inset: 0; display: flex; flex-direction: column; justify-content: space-between; padding: 14vh 8vw 7vh;
+  background:
+    radial-gradient(75% 70% at 8% 110%, #eb9a74 0%, rgba(235, 154, 116, 0) 72%),
+    radial-gradient(60% 70% at 50% 115%, #9fb4e0 0%, rgba(159, 180, 224, 0) 72%),
+    radial-gradient(75% 70% at 92% 110%, #a9c690 0%, rgba(169, 198, 144, 0) 72%),
+    linear-gradient(180deg, #fbf7f1 0%, #fbf7f1 30%, #f6e5d3 65%, #efd3b9 100%);
+  animation: building-in .6s ease-out both;
+}
+.building-text { max-width: 720px; }
+.building-kicker { font-size: 15px; font-weight: 650; letter-spacing: 0.16em; text-transform: uppercase; color: var(--brown); margin-bottom: 18px; }
+.building h1 { font-size: clamp(56px, 7vw, 92px); line-height: 1.02; letter-spacing: -0.03em; color: var(--esp); font-weight: 700; }
+.building-lead { margin-top: 22px; font-size: 24px; line-height: 1.4; color: #5b4335; max-width: 620px; }
+.building-ring { position: relative; align-self: center; width: 132px; height: 132px; }
+.building-ring svg { width: 100%; height: 100%; }
+.building-pct { position: absolute; inset: 0; display: grid; place-items: center; font-size: 30px; font-weight: 700; color: var(--esp); font-variant-numeric: tabular-nums; }
+.building-pct small { font-size: 16px; font-weight: 600; margin-left: 2px; }
+.building-step { position: absolute; left: 0; right: 0; bottom: 3.2vh; text-align: center; font-size: 18px; font-weight: 650; color: var(--esp); animation: step-in .45s ease-out both; }
+@keyframes building-in { from { opacity: 0; } to { opacity: 1; } }
+@keyframes step-in { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+.building-text > * { animation: step-in .7s ease-out both; }
+.building-text > :nth-child(2) { animation-delay: .1s; }
+.building-text > :nth-child(3) { animation-delay: .2s; }
+/* Yes/No lists use the full width: the No column lines up with the Continue button on the right */
+.list:has(.yn) { max-width: none; }
+.no-all-wrap { max-width: none; }

@@ -103,3 +103,5 @@ Update (8 Dec, later): "How do you eat?" (N4, answer cards with line symbols) an
 - Age: no "I'm under 16" button. An age under 16 shows "Sorry, we can't make you a plan today." on Continue, saves nothing, and goes back to the start after 6 seconds.
 - The "What do you want from the next 8 weeks?" page is gone. The goals on the plan now come from the fitness (F1) and food (N1) main picks.
 - Safety check has a "No to all" button. The sex question and the training place and sports questions use taller cards. Answer cards can show a photo (`"image"` on an option).
+- "Preparing your plan" screen: big "Thank you, <name>." on the left, a gradient in the three coach colours rising from the bottom, and a ring with a percentage and a changing step line. The server sends no progress, so the ring eases towards 90 % and fills to 100 % when the plan is back (shown at least 2.5 s).
+- Yes/No lists use the full width so the No column lines up with Continue; Yes/No chips have a fixed width.
