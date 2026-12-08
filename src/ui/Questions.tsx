@@ -46,11 +46,12 @@ function Tiles({ options, value, onChange, multi, avoid }: { options: Opt[]; val
       {options.map((o) => {
         const on = multi ? arr.includes(o.value) : value === o.value;
         return (
-          <button key={String(o.value)} className={`tile ${on ? 'on' : ''}`} aria-pressed={on}
+          <button key={String(o.value)} className={`tile ${o.image ? 'photo' : ''} ${on ? 'on' : ''}`} aria-pressed={on}
             onClick={() => (multi ? onChange(on ? arr.filter((x) => x !== o.value) : [...arr, o.value]) : onChange(o.value))}>
-            {o.image ? <img src={o.image} alt="" /> : <span className="tile-emoji" aria-hidden="true">{o.emoji}</span>}
+            {o.image ? <img src={o.image} alt="" draggable={false} /> : <span className="tile-emoji" aria-hidden="true">{o.emoji}</span>}
             <span className="tile-label">{o.label}</span>
-            {on && avoid && <span className="tile-x" aria-hidden="true">✕</span>}
+            {o.image && <span className="tile-check" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5" /></svg></span>}
+            {on && avoid && !o.image && <span className="tile-x" aria-hidden="true">✕</span>}
           </button>
         );
       })}
@@ -279,7 +280,7 @@ export function QuestionView({ q, a, update, onAuto }: { q: Q; a: Answers; updat
           {head}
           <Tiles options={q.options!} value={v} onChange={(x) => update({ N4: x } as any)} />
           <h2 className="subq">{q.avoidTitle}</h2>
-          <p className="help">Optional. Tap everything you won't eat.</p>
+          <p className="help">Optional. Tap any food you don't like.</p>
           <Tiles multi avoid options={q.avoidOptions!} value={a.N8} onChange={(x) => update({ N8: x } as any)} />
           {q.withText && (
             <>

@@ -85,3 +85,11 @@ Based on the team's app screens for the posters. Pages stay cream-white; brown i
 - Every slider is a thin horizontal **roller** (`src/ui/Roller.tsx`): the fill is one brand gradient (peach to espresso) clipped at the thumb, so it gets darker the further you slide. Glass thumb, follows the finger, springs onto the nearest step. Keyboard: arrow keys.
 - Rating screens with the same scale on every row (Sleep check, Stress check, Wellbeing check) use `RollerRows`: end labels left and right in small caps and the answer as a brown pill on the right. No glow line between rows (David took it out).
 - Single questions on a scale (days per week, session length and so on) use the big roller with the answer above and tap labels below.
+
+## Food dislike photo tiles (8 Dec 2026)
+
+The "Anything you really don't like?" part of the diet screen (N4 / answer N8) shows 25 square close-up food photos in a 5x5 grid, with the name over the photo. Picked tiles get an espresso tint and a peach check, like the answer cards. Photos live in `public/food-tiles/<value>.jpg` (600x600, made with `food-tiles/process_photo.py` in the project files). Tile values are the `avoidKey`s in `content/foods.json`, so a picked food drops out of the plate examples; the picked names also go to the coaches (`foodsTheyDislike`) so they never suggest them.
+
+## Slider numbers and liquid-glass thumb (8 Dec 2026)
+
+Every roller thumb is a small liquid-glass bubble (translucent gradient, white rim, light blur). While dragging it grows and shows a number. Rating rows (Sleep check, Stress check, Wellbeing check) show 1 to 10 along the track. Single sliders (exercise days, training days, session length, meals, cooking time, nature time) show their real amount, such as 3 days or 45 min, so the number always matches the answer.

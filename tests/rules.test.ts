@@ -188,3 +188,26 @@ describe('medication questions', () => {
     expect(cleanText('You should take creatine to get stronger in your sessions.', 300, '', 'chat')).toBeUndefined();
   });
 });
+
+describe('food dislike tiles (N8)', () => {
+  it('foods tapped as disliked never show up on the plate', () => {
+    const base = buildPlan(personas.student);
+    const all = (p: ReturnType<typeof buildPlan>) => p.nutrition.plate.flatMap((x) => x.examples).join(' | ').toLowerCase();
+    expect(all(base)).toContain('broccoli');
+    const p = buildPlan({ ...personas.student, N4: 'everything', N8: ['broccoli', 'eggs', 'tuna', 'oats', 'wholegrain', 'nuts'] });
+    const text = all(p);
+    for (const f of ['broccoli', 'eggs', 'tuna', 'oats', 'wholegrain bread', 'nuts']) expect(text).not.toContain(f);
+    expect(p.nutrition.plate.filter((x) => x.part !== 'Water to drink').every((x) => x.examples.length > 0)).toBe(true);
+  });
+
+  it('every tile value is a food-rule key, except oysters and liver (only passed to the coaches)', async () => {
+    const qs = (await import('../content/questions.json')).default as any;
+    const foods = (await import('../content/foods.json')).default as any;
+    const keys = new Set<string>();
+    for (const list of ['protein', 'grains', 'veg', 'fats']) for (const f of foods[list]) for (const k of [f.avoidKey ?? []].flat()) keys.add(k);
+    const tiles = qs.questions.find((q: any) => q.id === 'N4').avoidOptions;
+    expect(tiles).toHaveLength(25);
+    const unknown = tiles.map((t: any) => t.value).filter((v: string) => !keys.has(v));
+    expect(unknown).toEqual(['oysters', 'liver']);
+  });
+});
