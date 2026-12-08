@@ -399,7 +399,7 @@ body {
 .cc-top { display: flex; justify-content: space-between; align-items: flex-start; min-height: 30px; }
 .cc-sym { display: inline-grid; place-items: center; }
 .cc-icon { width: 30px; height: 30px; color: var(--brown); transition: color .25s, transform .35s cubic-bezier(.3, 1.6, .5, 1); }
-.cc-logo { width: 36px; height: 36px; border-radius: 9px; object-fit: contain; }
+.cc-logo { height: 40px; width: auto; max-width: 100px; border-radius: 10px; object-fit: contain; box-shadow: 0 0 0 1px rgba(107, 70, 48, 0.12); }
 .cc-radio { width: 28px; height: 28px; border-radius: 50%; border: 2px solid rgba(107, 70, 48, 0.45); display: grid; place-items: center; flex: none; transition: background .25s, border-color .25s; }
 .cc-radio svg { width: 18px; height: 18px; fill: none; stroke: var(--esp); stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; stroke-dasharray: 24; stroke-dashoffset: 24; animation: cc-tick .3s .05s ease-out forwards; }
 .cc-label { font-size: 20px; font-weight: 600; line-height: 1.2; letter-spacing: -0.01em; }
@@ -517,3 +517,4 @@ input[type=range] { accent-color: var(--brown); }
 .rend:first-child { text-align: right; }
 .rrow.done .rend { color: var(--brown); }
 @media (prefers-reduced-motion: reduce) { .rglow-path { animation: none; stroke-dashoffset: 0; } .roller-num, .rval { animation: none; } }
+.cc-logo.logo-whoop { border-radius: 50%; }

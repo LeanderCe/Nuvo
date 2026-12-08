@@ -178,7 +178,7 @@ export function ChoiceCards({ qid, options, value, onChange, multi, max, logos, 
   const cols = n <= 3 ? n : n === 4 ? 4 : n <= 6 || n === 9 ? 3 : 4;
   const iconFor = (o: Opt) => {
     const logo = logos?.[String(o.value)];
-    if (logo) return <img className="cc-logo" src={logo} alt="" />;
+    if (logo) return <img className={`cc-logo logo-${o.value}`} src={logo} alt="" />;
     const I = ICONS[`${qid}:${o.value}`];
     return I ? <I className="cc-icon" strokeWidth={1.8} aria-hidden="true" /> : null;
   };

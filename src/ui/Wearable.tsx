@@ -6,9 +6,13 @@ import { api } from '../api';
 import garminLogo from '../assets/trackers/garmin.png';
 import ouraLogo from '../assets/trackers/oura.png';
 import whoopLogo from '../assets/trackers/whoop.png';
+import appleLogo from '../assets/trackers/apple.png';
+import fitbitLogo from '../assets/trackers/fitbit.png';
+import samsungLogo from '../assets/trackers/samsung.png';
+import polarLogo from '../assets/trackers/polar.png';
 
 /** brand logos on the tracker chips (only brands that have a chip) */
-const LOGO: Record<string, string> = { garmin: garminLogo, oura: ouraLogo, whoop: whoopLogo };
+const LOGO: Record<string, string> = { apple: appleLogo, garmin: garminLogo, oura: ouraLogo, whoop: whoopLogo, fitbit: fitbitLogo, samsung: samsungLogo, polar: polarLogo };
 
 // Junction provider slugs for the tiles. Apple uses the Junction Connect app with a code. Samsung needs a phone SDK.
 // Providers that work with Junction's default app (no own developer app needed).
