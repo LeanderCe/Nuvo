@@ -666,3 +666,39 @@ input[type=range] { accent-color: var(--brown); }
 .cards.has-photos.q-F6 { grid-template-columns: repeat(5, minmax(0, 1fr)); max-width: none; }
 .has-photos.q-F6 .cc.photo { min-height: min(54vh, 460px); padding: 16px; }
 .has-photos.q-F6 .cc-label { font-size: 20px; }
+
+/* ---------- Age question: dial on a warm gradient (darker with age) ---------- */
+.age-bg { position: fixed; inset: 0; z-index: 0; pointer-events: none;
+  background:
+    radial-gradient(120% 70% at 0% 55%, #b7ae95 0%, rgba(183,174,149,0) 55%),
+    radial-gradient(90% 60% at 100% 85%, #8a4322 0%, rgba(138,67,34,0) 65%),
+    radial-gradient(70% 55% at 30% 75%, #a8703f 0%, rgba(168,112,63,0) 70%),
+    linear-gradient(160deg, #3a2a22 0%, #241813 38%, #5a3120 75%, #7a4226 100%); }
+.age-bg i { position: absolute; inset: 0; background: #120b07; transition: opacity .45s ease; }
+.shell.dark-q { position: relative; }
+.shell.dark-q > *:not(.age-bg) { position: relative; z-index: 1; }
+.shell.dark-q .logo, .shell.dark-q .qtitle, .shell.dark-q .help, .shell.dark-q .brand-sm, .shell.dark-q .coach-tag { color: #fff; }
+.shell.dark-q .help { color: rgba(255,255,255,.72); }
+.shell.dark-q .step { background: rgba(255,255,255,.1); border-color: rgba(255,255,255,.22); color: rgba(255,255,255,.7); }
+.shell.dark-q .step.now { color: #fff; border-color: #fff; }
+.shell.dark-q .pass { background: rgba(255,255,255,.1); border-color: rgba(255,255,255,.22); color: rgba(255,255,255,.8); }
+.shell.dark-q .round-back { background: rgba(255,255,255,.12); border-color: rgba(255,255,255,.25); color: #fff; }
+.shell.dark-q .btn.primary { background: #fff; color: #2a1c14; }
+.shell.dark-q .btn.primary:disabled { opacity: .35; }
+
+.agedial { --R: 300px; --cx: 110px; position: relative; height: 500px; margin-top: 0; overflow: hidden; touch-action: none;
+  -webkit-mask-image: linear-gradient(180deg, transparent 0, #000 14%, #000 86%, transparent 100%); mask-image: linear-gradient(180deg, transparent 0, #000 14%, #000 86%, transparent 100%); user-select: none; outline: none; color: #fff;
+  font-family: Inter, system-ui, sans-serif; font-variant-numeric: tabular-nums; cursor: ns-resize; }
+.ad-ring, .ad-wheel { position: absolute; left: calc(var(--cx) - var(--R)); top: 50%; width: calc(var(--R) * 2); height: calc(var(--R) * 2); margin-top: calc(var(--R) * -1); border-radius: 50%; }
+.ad-ring { border: 1.5px solid rgba(255,255,255,.32); }
+.ad-wheel { transition: transform .42s cubic-bezier(.3,1.25,.5,1); }
+.ad-item { position: absolute; left: 50%; top: 50%; width: 0; height: 0; transform-origin: 0 0; transition: opacity .3s; }
+.ad-dot { position: absolute; left: var(--R); top: 0; width: 7px; height: 7px; margin: -3.5px 0 0 -3.5px; border-radius: 50%; background: rgba(255,255,255,.5); }
+.ad-item.cur .ad-dot { width: 11px; height: 11px; margin: -5.5px 0 0 -5.5px; background: #fff; }
+.ad-num { position: absolute; left: calc(var(--R) + 26px); top: 0; transform: translateY(-50%); background: none; border: 0; padding: 4px 8px;
+  font-size: 52px; font-weight: 300; letter-spacing: -0.02em; color: rgba(255,255,255,.55); line-height: 1; transition: font-size .3s, color .3s; }
+.ad-item.cur .ad-num { font-size: 124px; font-weight: 600; letter-spacing: -0.04em; color: #fff; left: calc(var(--R) + 34px); }
+.agedial.unset .ad-item.cur .ad-num { color: rgba(255,255,255,.45); }
+.ad-label { position: absolute; left: calc(var(--cx) + var(--R) + 230px); top: 50%; transform: translateY(-50%); display: flex; flex-direction: column; gap: 6px; max-width: 320px; }
+.ad-label b { font-size: 24px; font-weight: 600; }
+.ad-label span { font-size: 17px; line-height: 1.4; color: rgba(255,255,255,.72); }

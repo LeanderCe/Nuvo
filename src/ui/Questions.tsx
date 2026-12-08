@@ -1,3 +1,4 @@
+import { useRef } from 'react';
 import type { Answers } from '../types';
 import { Plus } from 'lucide-react';
 import { Roller } from './Roller';
@@ -237,15 +238,8 @@ export function QuestionView({ q, a, update, onAuto }: { q: Q; a: Answers; updat
       return (
         <div>
           {head}
-          <div className="stepper">
-            <button className="btn round" onClick={() => update({ C4: Math.max(10, (age ?? 25) - 1) })}>−</button>
-            <input inputMode="numeric" value={age ?? ''} placeholder="25" onChange={(e) => {
-              const n = parseInt(e.target.value.replace(/\D/g, ''), 10);
-              update({ C4: Number.isFinite(n) ? Math.min(99, n) : undefined });
-            }} />
-            <button className="btn round" onClick={() => update({ C4: Math.min(99, (age ?? 24) + 1) })}>+</button>
-          </div>
-          {/* under 16: no button needed, Continue shows a short "sorry" screen and goes back to the start */}
+          <AgeDial value={age} onChange={(n) => update({ C4: n })} />
+          {/* under 16: Continue shows a short "sorry" screen and goes back to the start */}
         </div>
       );
     }
@@ -442,4 +436,53 @@ export function QuestionView({ q, a, update, onAuto }: { q: Q; a: Answers; updat
     default:
       return <div>{head}</div>;
   }
+}
+
+/** Age dial: numbers sit on a big circle (WOVE-style). Swipe up or down, scroll, use the arrow keys or tap a number. */
+const AGE_MIN = 10, AGE_MAX = 99, AGE_STEP = 18; // degrees between two numbers
+function AgeDial({ value, onChange }: { value?: number; onChange: (n: number) => void }) {
+  const shown = value ?? 25;
+  const latest = useRef(shown);
+  latest.current = shown;
+  const drag = useRef<{ y: number; start: number; moved: boolean } | null>(null);
+  const moved = useRef(false);
+  const box = useRef<HTMLDivElement>(null);
+  const set = (n: number) => { latest.current = Math.max(AGE_MIN, Math.min(AGE_MAX, n)); onChange(latest.current); };
+  const nums: number[] = [];
+  for (let n = Math.max(AGE_MIN, shown - 3); n <= Math.min(AGE_MAX, shown + 3); n++) nums.push(n);
+  return (
+    <div ref={box}
+      className={`agedial ${value === undefined ? 'unset' : ''}`}
+      role="slider" tabIndex={0} aria-label="Age" aria-valuemin={AGE_MIN} aria-valuemax={AGE_MAX} aria-valuenow={value}
+      onKeyDown={(e) => {
+        if (e.key === 'ArrowDown' || e.key === 'ArrowRight') { e.preventDefault(); set(latest.current + 1); }
+        if (e.key === 'ArrowUp' || e.key === 'ArrowLeft') { e.preventDefault(); set(latest.current - 1); }
+      }}
+      onWheel={(e) => { if (Math.abs(e.deltaY) > 4) set(latest.current + (e.deltaY > 0 ? 1 : -1)); }}
+      onPointerDown={(e) => { e.preventDefault(); box.current?.focus(); moved.current = false; drag.current = { y: e.clientY, start: shown, moved: false };  }}
+      onPointerMove={(e) => {
+        const d = drag.current; if (!d) return;
+        const steps = Math.round((d.y - e.clientY) / 34); // swipe up = older
+        if (steps !== 0) d.moved = moved.current = true;
+        if (d.moved && d.start + steps !== latest.current) set(d.start + steps);
+      }}
+      onPointerUp={() => { drag.current = null; }}
+      onPointerCancel={() => { drag.current = null; }}
+    >
+      <div className="ad-ring" />
+      <div className="ad-wheel" style={{ transform: `rotate(${-shown * AGE_STEP}deg)` }}>
+        {nums.map((n) => (
+          <div key={n} className={`ad-item ${n === shown ? 'cur' : ''}`} style={{ transform: `rotate(${n * AGE_STEP}deg)`, opacity: Math.max(0, 1 - Math.abs(n - shown) * 0.3) }}>
+            <i className="ad-dot" />
+            <button type="button" className="ad-num" tabIndex={-1}
+              onClick={() => { if (!moved.current) set(n); }}>{n}</button>
+          </div>
+        ))}
+      </div>
+      <div className="ad-label">
+        <b>years old</b>
+        <span>{value === undefined ? 'Swipe up or down, or tap a number.' : value < 16 ? 'Nuvo is for people aged 16 and over.' : 'Swipe or tap to change.'}</span>
+      </div>
+    </div>
+  );
 }

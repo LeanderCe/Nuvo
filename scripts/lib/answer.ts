@@ -14,7 +14,7 @@ export async function answerScreen(page: Page, tracker: 'garmin' | 'none' = 'non
   else if (await page.locator('.rlist').count()) for (const r of await page.locator('.rlist .roller').all()) { const b = (await r.boundingBox())!; await page.mouse.click(b.x + b.width * 0.3, b.y + b.height / 2); await page.waitForTimeout(120); }
   else if (await page.locator('.slider input[type=range]').count()) for (const r of await page.locator('.slider input[type=range]').all()) { await r.fill('4'); }
   else if (await page.locator('.scale').count()) for (const row of await page.locator('.scale').all()) await row.locator('button').nth(1).click();
-  else if (await page.locator('.stepper').count()) await page.fill('.stepper input', '24');
+  else if (await page.locator('.agedial').count()) { await page.click('.agedial .cur .ad-num'); await page.keyboard.press('ArrowUp'); }
   else if (await page.locator('text=These times are right').count()) await page.click('text=These times are right');
   else if (await page.locator('text=Height (cm)').count()) { await page.fill('input[placeholder="175"]', '180'); await page.fill('input[placeholder="70"]', '76'); }
   else if (await page.locator('text=Do you wear a tracker').count()) {

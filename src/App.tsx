@@ -258,8 +258,11 @@ export function App() {
   if (!q) return <Shell><div className="center"><p className="lead">Nothing to ask here.</p><button className="btn primary" onClick={reset}>Back to start</button></div></Shell>;
   const station = STATIONS.find((s) => s.id === q.station)!;
   const stationIds = STATION_SET[mode].filter((s) => s !== 'checkin' && s !== 'signup');
+  const ageDark = q.type === 'age';
+  const ageShade = Math.max(0, Math.min(1, ((typeof answers.C4 === 'number' ? answers.C4 : 25) - 10) / 75));
   return (
-    <Shell>
+    <Shell className={ageDark ? 'dark-q' : undefined}>
+      {ageDark && <div className="age-bg" aria-hidden="true"><i style={{ opacity: 0.08 + ageShade * 0.72 }} /></div>}
       <header className="top">
         <div className="brand-sm"><Logo /></div>
         <div className="progress">

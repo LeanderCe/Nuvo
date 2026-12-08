@@ -10,7 +10,7 @@ for (let i = 0; i < 30; i++) {
   await p.waitForTimeout(300);
   if (await p.locator('text=Do you wear a tracker').count()) break;
   if (await p.locator('.yn').count()) for (const row of await p.locator('.yn').all()) await row.locator('button:has-text("No")').click();
-  else if (await p.locator('.stepper').count()) await p.fill('.stepper input', '24');
+  else if (await p.locator('.agedial').count()) { await p.click('.agedial .cur .ad-num'); await p.keyboard.press('ArrowUp'); }
   else if (await p.locator('input.text').count() && !(await p.locator('.chips').count())) await p.fill('input.text', 'Mia');
   else if (await p.locator('.chips').count()) await p.locator('.chips').first().locator('button').first().click();
   await p.waitForTimeout(300);

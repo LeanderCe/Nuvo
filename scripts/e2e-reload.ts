@@ -8,7 +8,7 @@ await p.goto('http://localhost:8787/');
 await p.click('.consent-tick'); await p.click('button:has-text("Start")'); await p.waitForTimeout(1300);
 for (let i = 0; i < 4; i++) {
   await p.waitForTimeout(300);
-  if (await p.locator('.stepper').count()) await p.fill('.stepper input', '24');
+  if (await p.locator('.agedial').count()) { await p.click('.agedial .cur .ad-num'); await p.keyboard.press('ArrowUp'); }
   else if (await p.locator('input.text').count() && !(await p.locator('.cards, .chips').count())) await p.fill('input.text', 'Reload');
   else if (await p.locator('.cards, .chips').count()) await p.locator('.cards, .chips').first().locator('button').first().click();
   await p.waitForTimeout(300);
