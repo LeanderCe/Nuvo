@@ -99,9 +99,10 @@ Update (8 Dec, later): "How do you eat?" (N4, answer cards with line symbols) an
 ## Start screen and check-in changes (8 Dec 2026, David)
 
 - The intro page and the consent page are gone. The start screen now shows the concept line and a consent tick. Start stays see-through until the tick is set.
-- Pressing Start plays the burst (`src/ui/burst.ts`): the three colours of the logo line fill the page. Orange grows left, blue up and down, green right. Then it fades into the first question.
+- Pressing Start plays the colour flow (`src/ui/burst.ts`): the three colours of the logo line melt into soft, blurred blobs that flow down and spread, blend into one orange, blue and green wash that fills the screen, then fade into the first question. Only transform and opacity animate, so it stays smooth on the iPads.
 - Age: no "I'm under 16" button. An age under 16 shows "Sorry, we can't make you a plan today." on Continue, saves nothing, and goes back to the start after 6 seconds.
 - The "What do you want from the next 8 weeks?" page is gone. The goals on the plan now come from the fitness (F1) and food (N1) main picks.
 - Safety check has a "No to all" button. The sex question and the training place and sports questions use taller cards. Answer cards can show a photo (`"image"` on an option).
 - "Preparing your plan" screen: big "Thank you, <name>." on the left, a gradient in the three coach colours rising from the bottom, and a ring with a percentage and a changing step line. The server sends no progress, so the ring eases towards 90 % and fills to 100 % when the plan is back (shown at least 2.5 s).
 - Yes/No lists use the full width so the No column lines up with Continue; Yes/No chips have a fixed width.
+- Food questions (N9, SCOFF): a row turns light green when Yes is picked and light blue when No is picked.

@@ -376,7 +376,7 @@ export function QuestionView({ q, a, update, onAuto }: { q: Q; a: Answers; updat
           {head}
           <div className="list">
             {q.items!.map((text: string, i: number) => (
-              <div key={i} className="row">
+              <div key={i} className={`row ${q.id === 'N9' && arr[i] !== undefined ? (arr[i] ? 'ans-yes' : 'ans-no') : ''}`}>
                 <p>{text}</p>
                 <div className="yn">
                   {[true, false].map((b) => (

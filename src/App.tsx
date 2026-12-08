@@ -455,13 +455,16 @@ function Start({ mode, onStart, error, health }: { mode: Mode; onStart: (p?: str
   const [agreed, setAgreed] = useState(false);
   const [going, setGoing] = useState(false);
   const logoRef = useRef<HTMLDivElement>(null);
+  const burstRef = useRef<{ release: () => void } | null>(null);
+  useEffect(() => () => { const b = burstRef.current; if (b) requestAnimationFrame(() => requestAnimationFrame(b.release)); }, []);
   function go() {
     if (!agreed || going) return;
     setGoing(true);
     const rects = Array.from(logoRef.current?.querySelectorAll('svg rect') ?? []).map((r) => r.getBoundingClientRect());
     if (rects.length !== 3) return onStart(undefined, true);
     const b = playBurst(rects);
-    b.done.then(() => { onStart(undefined, true); setTimeout(b.release, 120); });
+    burstRef.current = b;
+    b.done.then(() => onStart(undefined, true)); // the colour fades away once the first question is on screen (unmount below)
   }
   if (mode !== 'all') {
     // one iPad per area: dark screen with the coach of this station
