@@ -31,7 +31,7 @@
 
     { "id": "F1", "plan": "core", "station": "fitness", "type": "single", "title": "Which fitness result matters most to you?", "options": [
       { "value": "strength", "label": "Get stronger / build muscle" }, { "value": "lean", "label": "Get leaner" }, { "value": "stamina", "label": "Better stamina" }, { "value": "mobility", "label": "Move more, feel less stiff" }, { "value": "healthy", "label": "Stay healthy" } ] },
-    { "id": "F2", "plan": "core", "station": "fitness", "type": "circles", "ui": "slider", "min": 0, "max": 7, "title": "In a normal week, on how many days do you exercise for 20+ minutes hard enough to breathe faster?" },
+    { "id": "F2", "plan": "core", "station": "fitness", "type": "circles", "ui": "slider", "min": 0, "max": 7, "title": "How many days a week do you usually exercise?", "help": "Anything that gets you breathing faster counts." },
     { "id": "F3", "plan": "core", "station": "fitness", "type": "single", "title": "How long have you done strength training regularly?", "options": [
       { "value": "never", "label": "Never" }, { "value": "lt6m", "label": "Less than 6 months" }, { "value": "6to24m", "label": "6–24 months" }, { "value": "2y", "label": "2+ years" } ] },
     { "id": "F4", "plan": "core", "station": "fitness", "type": "circles", "ui": "slider", "min": 1, "max": 6, "title": "How many days a week can you realistically train for the next 8 weeks?" },
