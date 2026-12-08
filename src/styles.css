@@ -603,10 +603,9 @@ input[type=range] { accent-color: var(--brown); }
 
 /* Start burst: the three logo colours fill the page (src/ui/burst.ts) */
 .burst { position: fixed; inset: 0; z-index: 1000; pointer-events: none; }
-.burst-line { position: absolute; transform-origin: 50% 0; border-radius: 0 0 999px 999px; filter: blur(6px); will-change: transform, opacity;
-  -webkit-mask-image: linear-gradient(180deg, transparent 0, #000 150px); mask-image: linear-gradient(180deg, transparent 0, #000 150px); }
-.burst-wash { position: absolute; inset: -40px; filter: blur(24px);
-  background: linear-gradient(90deg, #E5865E 0%, #e9977a 16%, #c3a5bb 35%, #91A9D7 50%, #a6b9b2 65%, #9BB786 84%, #9BB786 100%); }
+.burst-line, .burst-stripe { position: absolute; transform-origin: 50% 0; will-change: transform; }
+.burst-stripe { top: 0; }
+.burst-line { border-radius: 0 0 6px 6px; box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.04); }
 
 /* Safety check: one tap for "No" on every row */
 .no-all { margin-top: 18px; padding: 14px 26px; font-size: 17px; font-weight: 600; }
