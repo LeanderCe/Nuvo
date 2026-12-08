@@ -704,3 +704,5 @@ input[type=range] { accent-color: var(--brown); }
 .ad-label { position: absolute; left: calc(var(--cx) + var(--R) + 230px); top: 50%; transform: translateY(-50%); display: flex; flex-direction: column; gap: 6px; max-width: 320px; }
 .ad-label b { font-size: 24px; font-weight: 600; }
 .ad-label span { font-size: 17px; line-height: 1.4; color: rgba(255,255,255,.72); }
+/* black and white sport photos: picked state stays neutral, no brown tint (David, 8 Dec) */
+.q-F7 .cc.photo.on::before { background: linear-gradient(180deg, rgba(0, 0, 0, 0.12), rgba(0, 0, 0, 0.78)); }
