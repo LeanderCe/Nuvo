@@ -4,6 +4,7 @@ import { Plus } from 'lucide-react';
 import { Roller } from './Roller';
 import { ICONS } from './icons';
 import { ruledOutByDiet } from '../rules/nutrition';
+import { CoachHello } from './CoachHello';
 
 /** "image" shows a photo tile (food dislikes); "tags" are food tags that a diet can rule out */
 export interface Opt { value: string | number; label: string; emoji?: string; image?: string; tags?: string[] }
@@ -230,6 +231,7 @@ export function QuestionView({ q, a, update, onAuto }: { q: Q; a: Answers; updat
         <div>
           {head}
           <input className="text" autoFocus value={v ?? ''} placeholder={q.placeholder} maxLength={30} onChange={(e) => update({ [q.id]: e.target.value } as any)} onKeyDown={(e) => e.key === 'Enter' && onAuto()} />
+          {q.id === 'C3' && <CoachHello name={String(v ?? '')} />}
         </div>
       );
 

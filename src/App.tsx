@@ -1,10 +1,11 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
+import { FlowBg } from './ui/FlowBg';
 import { Check, ChevronLeft, Dumbbell, Salad, Moon, type LucideIcon } from 'lucide-react';
 import { playBurst } from './ui/burst';
 import LOGO_SVG from './assets/nuvo-logo.svg?raw';
 import content from '../content/questions.json';
 // dark brown glass pages, spread through the flow so the look changes between questions (David, 8 Dec)
-const DARK_PAGES = new Set(['C4', 'F1', 'F8', 'F3', 'N4', 'B2', 'B8']);
+const DARK_PAGES = new Set(['C4', 'F1', 'F8', 'F3', 'N4', 'N6', 'N1', 'B2', 'B3', 'B6', 'B8', 'B1']);
 import type { Answers, PlanData } from './types';
 import { api, type ChatMsg } from './api';
 import { QuestionView, type Q } from './ui/Questions';
@@ -263,7 +264,7 @@ export function App() {
   const ageDark = DARK_PAGES.has(q.id);
   const ageShade = Math.max(0, Math.min(1, ((typeof answers.C4 === 'number' ? answers.C4 : 25) - 10) / 75));
   return (
-    <Shell className={ageDark ? 'dark-q' : undefined}>
+    <Shell className={`${ageDark ? 'dark-q' : 'light-q'} st-${q.station}`}>
       {ageDark && <div className="age-bg" aria-hidden="true"><i style={{ opacity: q.type === 'age' ? 0.08 + ageShade * 0.72 : 0.28 }} /></div>}
       <header className="top">
         <div className="brand-sm"><Logo /></div>
@@ -504,6 +505,7 @@ function Start({ mode, onStart, error, health }: { mode: Mode; onStart: (p?: str
   }
   return (
     <Shell className="hero-dark">
+      <FlowBg />
       <div className="center start">
         <div ref={logoRef}><Logo big /></div>
         <p className="tagline">A team in your corner, every day.</p>
