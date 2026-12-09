@@ -8,7 +8,7 @@ Newest first. Add a line here whenever you change how something works and why.
 - **Saved at once.** The email and the three answers go into `contacts` as soon as they are typed, so a visitor who leaves early is still captured. Staff page: "Download sign-ups (CSV)". The daily wipe deletes emails of people who said No to all three (they only wanted the plan); opt-ins stay until the full wipe.
 - **Incentive text** is `"incentive"` on L1 in `content/questions.json`. Empty for now: the team picks the offer (ideas: 1 free month at launch, early access for the first 100, a small reward at the booth, a raffle). Only write what the team will really give.
 - **The end screen "Stay in touch" is gone.** Finish goes straight to "Enjoy your plan".
-- **Plan is emailed automatically** when it is built. **Auto-print** is a switch on the staff page, off by default, so nothing prints on the label printer by mistake.
+- **Plan is emailed automatically** when it is built. **Auto-print** is a switch on the staff page. Since 10 Dec it is on by default (David: on iPad 3 the plan goes straight to the printer); staff can switch it off, and test runs (`NUVO_TEST=1`) keep it off.
 - **More visual questions.** Diet and foods to avoid are picture tiles (emoji now; add `"image"` to an option to show a photo or icon instead, for Joshua). Training days, session length, meals a day, cooking time and time outside are sliders (`"ui": "slider"`); the saved values are the same as before, so the rules did not change. Small motion: tiles and chips pop, questions slide in, a progress bar per area. All motion is off when the iPad has Reduce Motion on.
 
 ## 7 Dec 2026 (night, after the team feedback call)
@@ -98,3 +98,12 @@ David wanted a game-like "draw your night" screen. The first three Sleep check (
 
 ## New section order: Fitness, Wellbeing, Nutrition (David, 9 Dec 2026, late)
 David moved Nutrition to the end. Order everywhere is now Fitness, Wellbeing, Nutrition. Station mode: iPad 1 = check-in + Fitness, iPad 2 = Wellbeing, iPad 3 = Nutrition + sign-up + plan. The end-of-section pages are after Fitness (go to iPad 2) and after Wellbeing (go to iPad 3), which now matches David's own words. The printed plan already had sleep before food on the back. This replaces the "Order everywhere: Fitness, Nutrition, Wellbeing" decision of 7 Dec.
+
+## Second round after the test run (David, 10 Dec 2026)
+
+- Intro: stays fast, but the next page now loads under the colour wash and the colour dissolves over it (0.75 s) instead of a hard cut.
+- Recentred: age dial sits centre-left, and single-control pages (age, height and weight, sliders, pills, night timeline) sit in the middle of the page.
+- "Where will you train?": photo cards in two rows (3 + 2) so the pictures are visible.
+- Night timeline (B10): only two moves, drag the moon to when you fall asleep and the sun to when you wake up. The wake-up taps are gone. Still unscored, plan "unused".
+- Sleep check (ISI): now looks like the Stress check, on a dark page with one line symbol per question and numbered answers 0 to 4 with their labels instead of half moons. Items and scale are unchanged.
+- Auto-print is on by default (see above). The 3-iPad hand-over is unchanged: iPad 1 and iPad 2 end on a page with the code and "Next visitor", so the visitor cannot go on there; iPad 2 and iPad 3 start by typing the code.

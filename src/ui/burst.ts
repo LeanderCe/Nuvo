@@ -19,7 +19,7 @@ export function playBurst(rects: DOMRect[]): { done: Promise<void>; release: () 
   const wash = document.createElement('div');
   wash.className = 'burst-wash';
   box.appendChild(wash);
-  const washIn = wash.animate([{ opacity: 0 }, { opacity: 1 }], { duration: d(600), delay: d(300), easing: 'ease-in-out', fill: 'both' }).finished;
+  const washIn = wash.animate([{ opacity: 0 }, { opacity: 1 }], { duration: d(550), delay: d(250), easing: 'ease-in-out', fill: 'both' }).finished;
 
   const S = Math.hypot(W, H) * 1.25; // blob size: big enough to cover the screen once grown
   const blobs: [string, DOMRect, number][] = [['#E5865E', rects[0], -0.3], ['#91A9D7', rects[1], 0], ['#9BB786', rects[2], 0.3]];
@@ -50,7 +50,8 @@ export function playBurst(rects: DOMRect[]): { done: Promise<void>; release: () 
 
   const done = Promise.all([...anims, washIn]).then(() => undefined);
   const release = () => {
-    const f = box.animate([{ opacity: 1 }, { opacity: 0 }], { duration: d(450), easing: 'cubic-bezier(.4,0,.2,1)', fill: 'forwards' });
+    // slow, soft hand-over: the colour dissolves over the next page instead of cutting away (David, 9 Dec)
+    const f = box.animate([{ opacity: 1, filter: 'blur(0px)' }, { opacity: 0, filter: 'blur(12px)' }], { duration: d(750), easing: 'cubic-bezier(.33,0,.2,1)', fill: 'forwards' });
     f.finished.then(() => box.remove());
   };
   return { done, release };

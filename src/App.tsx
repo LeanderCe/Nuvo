@@ -5,7 +5,7 @@ import { playBurst } from './ui/burst';
 import LOGO_SVG from './assets/nuvo-logo.svg?raw';
 import content from '../content/questions.json';
 // dark brown glass pages, spread through the flow so the look changes between questions (David, 8 Dec)
-const DARK_PAGES = new Set(['C4', 'F1', 'F8', 'F3', 'N4', 'N6', 'N1', 'B2', 'B10', 'B6', 'B8', 'B1']);
+const DARK_PAGES = new Set(['C4', 'F1', 'F8', 'F3', 'N4', 'N6', 'N1', 'B2', 'B10', 'B3', 'B6', 'B8', 'B1']);
 import type { Answers, PlanData } from './types';
 import { api, type ChatMsg } from './api';
 import { QuestionView, type Q } from './ui/Questions';
@@ -308,7 +308,8 @@ export function App() {
           {q.id}: {q.plan === 'core' ? 'Builds the PDF or a safety rule (no skip)' : q.plan === 'detail' ? 'Only fine-tunes one line in the PDF (can skip)' : 'Not used in the PDF at all (can skip)'}
         </div>
       )}
-      <main className="qwrap">
+      {/* short screens (dials, sliders, pill lists) sit in the middle of the page instead of the top (David, 9 Dec) */}
+      <main className={`qwrap ${q.type === 'age' || q.type === 'height-weight' || q.type === 'night' || q.ui === 'slider' || q.ui === 'pills' ? 'mid' : ''}`}>
         {q.type === 'wearable' ? (
           <Wearable q={q} pass={pass!} a={answers} update={update} junction={!!health?.junction} whoop={!!health?.whoop} mail={!!health?.mail} />
         ) : q.type === 'signup' ? (
@@ -486,9 +487,9 @@ function Start({ mode, onStart, error, health }: { mode: Mode; onStart: (p?: str
     if (rects.length !== 3) return onStart(undefined, true);
     const b = playBurst(rects);
     burstRef.current = b;
-    // David 9 Dec: no long hold in the three colours. The next page loads while the colour is still flowing,
-    // and the colour fades out as soon as that page is on screen (unmount below).
-    setTimeout(() => onStart(undefined, true), 750);
+    // David 9 Dec: no long hold in the three colours, but no hard cut either. The next page loads once the
+    // colour wash covers the screen (about 0.8 s), then the colour dissolves over it (release, 0.75 s).
+    setTimeout(() => onStart(undefined, true), 820);
   }
   if (mode !== 'all') {
     // one iPad per area: dark screen with the coach of this station

@@ -5,23 +5,6 @@ import { useEffect, useRef, useState } from 'react';
  * The statements and answer scales stay exactly the same (ISI, PSS-4), so the scores do not change.
  */
 
-/** A moon that empties from full (index 0, no problem) to new moon (last index, the worst answer). */
-function Moon({ k, n }: { k: number; n: number }) {
-  const lit = 1 - k / (n - 1); // 1 = full, 0 = new
-  const dx = 2 * 30 * lit;     // the shadow disc slides from right to cover the moon
-  return (
-    <svg viewBox="0 0 64 64" className="moon" aria-hidden="true">
-      <defs>
-        <radialGradient id={`mg${k}`} cx="40%" cy="35%" r="70%"><stop offset="0" stopColor="#fff8ec" /><stop offset="1" stopColor="#f1d3ae" /></radialGradient>
-        <mask id={`mm${k}`}><rect width="64" height="64" fill="#fff" /><circle cx={32 + dx} cy="32" r="30.5" fill="#000" /></mask>
-      </defs>
-      <circle className="moon-base" cx="32" cy="32" r="28" fill="rgba(255,255,255,0.08)" stroke="rgba(255,255,255,0.35)" strokeWidth="1.2" />
-      <circle cx="32" cy="32" r="28" fill={`url(#mg${k})`} mask={lit >= 0.999 ? undefined : `url(#mm${k})`} />
-    </svg>
-  );
-}
-
-
 /** A sun that rises over the horizon: index 0 just under it, last index high and full. */
 function Sun({ k, n }: { k: number; n: number }) {
   const up = k / (n - 1);
@@ -103,7 +86,7 @@ export function MoonCards({ items, values, onSet, icon = 'moon', numbers, glyphs
           <div className="mc-scale">
             {items[cur].anchors.map((lab, k) => (
               <button key={k} className={`mc-opt ${values[cur] === k ? 'on' : ''}`} onClick={() => pick(k)}>
-                {icon === 'moon' ? <Moon k={k} n={items[cur].anchors.length} /> : <Sun k={k} n={items[cur].anchors.length} />}
+                {icon === 'moon' ? <b className="mc-k">{k}</b> : <Sun k={k} n={items[cur].anchors.length} />}
                 <span>{lab}</span>
               </button>
             ))}

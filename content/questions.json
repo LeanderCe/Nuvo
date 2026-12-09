@@ -44,8 +44,8 @@
     { "id": "B5", "plan": "core", "station": "wellbeing", "type": "single", "title": "What do you usually do in the last hour before bed?", "options": [
       { "value": "screen", "label": "Phone or laptop" }, { "value": "social", "label": "Social media" }, { "value": "work", "label": "Work or study" }, { "value": "gaming", "label": "Gaming" }, { "value": "tv", "label": "TV or streaming" },
       { "value": "read", "label": "Read" }, { "value": "music", "label": "Music or podcast" }, { "value": "stretch", "label": "Stretch or meditate" }, { "value": "noscreen", "label": "Wind down without screens" } ] },
-    { "id": "B10", "plan": "unused", "station": "wellbeing", "type": "night", "title": "Draw your usual work night", "help": "A quick picture of your night. It is not part of any score." },
-    { "id": "B3", "plan": "core", "station": "wellbeing", "type": "scale-list", "ui": "cards", "title": "Sleep check", "help": "Think about the last 2 weeks. Tap the moon that fits.", "items": [
+    { "id": "B10", "plan": "unused", "station": "wellbeing", "type": "night", "title": "Draw your usual work night", "help": "Two moves, that is all. It is not part of any score." },
+    { "id": "B3", "plan": "core", "station": "wellbeing", "type": "scale-list", "ui": "cards", "title": "Sleep check", "help": "Think about the last 2 weeks. Tap the answer that fits.", "items": [
       { "text": "Difficulty falling asleep", "anchors": ["None", "Mild", "Moderate", "Severe", "Very severe"] },
       { "text": "Difficulty staying asleep", "anchors": ["None", "Mild", "Moderate", "Severe", "Very severe"] },
       { "text": "Problems waking up too early", "anchors": ["None", "Mild", "Moderate", "Severe", "Very severe"] },

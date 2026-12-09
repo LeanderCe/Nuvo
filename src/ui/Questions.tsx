@@ -6,10 +6,12 @@ import { ICONS } from './icons';
 import { ruledOutByDiet } from '../rules/nutrition';
 import { CoachHello } from './CoachHello';
 import { MoonCards, PictureRows } from './CheckFormats';
-import { Tornado, ShieldCheck, Signpost, Layers } from 'lucide-react';
+import { Tornado, ShieldCheck, Signpost, Layers, BedDouble, MoonStar, AlarmClock, Smile, Users, CloudDrizzle, BatteryLow } from 'lucide-react';
 
 /** Stress check: one picture per statement (control, confidence, things going your way, piling up) */
 const STRESS_GLYPHS = [Tornado, ShieldCheck, Signpost, Layers].map((I, k) => <I key={k} size={44} strokeWidth={1.6} />);
+/** Sleep check (ISI): one symbol per statement, like the stress check (David, 9 Dec: no moons) */
+const SLEEP_GLYPHS = [BedDouble, MoonStar, AlarmClock, Smile, Users, CloudDrizzle, BatteryLow].map((I, k) => <I key={k} size={44} strokeWidth={1.6} />);
 import { NightTimeline } from './NightTimeline';
 
 /** "image" shows a photo tile (food dislikes); "tags" are food tags that a diet can rule out */
@@ -434,7 +436,7 @@ export function QuestionView({ q, a, update, onAuto }: { q: Q; a: Answers; updat
       if (q.ui === 'cards') return (
         <div>
           {head}
-          <MoonCards items={items} values={arr} onSet={(i, n) => { const x = [...arr]; x[i] = n; update({ [q.id]: x } as any); }} />
+          <MoonCards items={items} glyphs={q.id === 'B3' ? SLEEP_GLYPHS : undefined} values={arr} onSet={(i, n) => { const x = [...arr]; x[i] = n; update({ [q.id]: x } as any); }} />
         </div>
       );
       return (
