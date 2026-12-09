@@ -38,9 +38,9 @@ for (let step = 0; step < 70; step++) {
   else if (await page.locator('.rlist').count()) for (const r of await page.locator('.rlist .roller').all()) { const b = (await r.boundingBox())!; await page.mouse.click(b.x + b.width * 0.3, b.y + b.height / 2); await page.waitForTimeout(120); }
   else if (await page.locator('.slider input[type=range]').count()) for (const r of await page.locator('.slider input[type=range]').all()) await r.fill('4');
   else if (await page.locator('.scale').count()) for (const row of await page.locator('.scale').all()) await row.locator('button').nth(1).click();
-  else if (await page.locator('.agedial').count()) { await page.click('.agedial .cur .ad-num'); await page.keyboard.press('ArrowUp'); }
+  else if (await page.locator('.agedial:not(.numdial)').count()) { await page.click('.agedial .cur .ad-num'); await page.keyboard.press('ArrowUp'); }
   else if (await page.locator('text=These times are right').count()) await page.click('text=These times are right');
-  else if (await page.locator('text=Height (cm)').count()) { await page.fill('input[placeholder="175"]', '180'); await page.fill('input[placeholder="70"]', '76'); }
+  else if (await page.locator('.numdials').count()) { for (const d of await page.locator('.numdial').all()) { await d.focus(); await page.keyboard.press('ArrowDown'); } }
   else if (await page.locator('text=Do you wear a tracker').count() && process.env.TRACKER === 'none') { await page.click('button.cc:has-text("None")'); await page.screenshot({ path: `out/ui/${String(step + 1).padStart(2, '0')}b.png` }); }
   else if (await page.locator('text=Do you wear a tracker').count()) { await page.click('button.cc:has-text("Garmin")'); await page.fill('input[placeholder="7"]', '6'); await page.fill('input[placeholder="00"]', '40'); await page.fill('input[placeholder="6000"]', '5400'); await page.screenshot({ path: `out/ui/${String(step + 1).padStart(2, '0')}b.png` }); }
   else if (await page.locator('.row.col .chips').count()) for (const row of await page.locator('.row.col .chips').all()) await row.locator('button').nth(1).click();

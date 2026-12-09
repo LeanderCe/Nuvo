@@ -8,8 +8,8 @@ import { useEffect, useRef, useState } from 'react';
  */
 const COACHES = [
   { area: 'fitness', name: 'Max', role: 'Fitness coach', from: 'left', line: (n: string) => `Hi ${n}, I'm Max. I'll build training that fits the weeks you really have.` },
-  { area: 'nutrition', name: 'Sam', role: 'Nutrition coach', from: 'bottom', line: (n: string) => `Good to meet you, ${n}. I'm Sam. I'll keep food simple and realistic for you.` },
-  { area: 'wellbeing', name: 'Lena', role: 'Wellbeing coach', from: 'right', line: (n: string) => `Hi ${n}, I'm Lena. Sleep and stress are my part. We start from where you are.` },
+  { area: 'nutrition', name: 'Sam', role: 'Nutrition coach', from: 'right', line: (n: string) => `Good to meet you, ${n}. I'm Sam. I'll keep food simple and realistic for you.` },
+  { area: 'wellbeing', name: 'Lena', role: 'Wellbeing coach', from: 'left', line: (n: string) => `Hi ${n}, I'm Lena. Sleep and stress are my part. We start from where you are.` },
 ] as const;
 
 export function CoachHello({ name }: { name: string }) {
@@ -20,7 +20,7 @@ export function CoachHello({ name }: { name: string }) {
   // wait until typing pauses so the coaches don't flicker on every letter
   useEffect(() => {
     if (clean.length < 2) { setShown(''); return; }
-    const t = setTimeout(() => setShown(clean), 650);
+    const t = setTimeout(() => setShown(clean), 450);
     return () => clearTimeout(t);
   }, [clean]);
 
@@ -46,7 +46,7 @@ export function CoachHello({ name }: { name: string }) {
   return (
     <div className="coach-hello" key={shown} aria-live="polite">
       {COACHES.map((c, i) => (
-        <div key={c.area} className={`ch-card ch-${c.from} ch-${c.area}`} style={{ animationDelay: `${0.15 + i * 0.55}s` }}>
+        <div key={c.area} className={`ch-card ch-${c.from} ch-n${i} ch-${c.area}`} style={{ animationDelay: `${0.05 + i * 0.32}s` }}>
           <img src={`/coaches/${c.area}.svg`} alt="" className="ch-face" />
           <div className="ch-text">
             <div className="ch-who"><b>{c.name}</b> <span>{c.role}</span></div>

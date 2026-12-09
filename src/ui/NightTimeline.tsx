@@ -53,6 +53,10 @@ export function NightTimeline({ bed = '23:30', wake = '07:00', value, onChange }
       </div>
       <div ref={strip} className="nt-strip" onPointerDown={() => { if (!drag.current) moved.current = false; }} onPointerMove={onMove} onPointerUp={onUp} onPointerCancel={() => (drag.current = null)}>
         <div className="nt-stars" aria-hidden="true" />
+        {/* hour marks along the night */}
+        {Array.from({ length: 30 }, (_, k) => (Math.ceil(b / 60) + k) * 60 - b).filter((m) => m > 0 && m < span).map((m) => (
+          <div key={m} className="nt-hour" style={{ left: pct(m) }} aria-hidden="true"><i /><span>{fmt(b + m).slice(0, 2)}</span></div>
+        ))}
         <div className="nt-awake start" style={{ left: 0, width: pct(fall) }} />
         <div className="nt-awake end" style={{ right: 0, width: pct(early) }} />
         {wakes.map((m, i) => (

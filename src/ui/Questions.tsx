@@ -451,9 +451,9 @@ export function QuestionView({ q, a, update, onAuto }: { q: Q; a: Answers; updat
       return (
         <div>
           {head}
-          <div className="times">
-            <label><span>Height (cm)</span><input inputMode="numeric" value={n2.heightCm ?? ''} placeholder="175" onChange={(e) => update({ N2: { ...n2, skipped: false, heightCm: Number(e.target.value.replace(/\D/g, '')) || undefined } })} /></label>
-            <label><span>Weight (kg)</span><input inputMode="decimal" value={n2.weightKg ?? ''} placeholder="70" onChange={(e) => update({ N2: { ...n2, skipped: false, weightKg: Number(e.target.value.replace(/[^\d.]/g, '')) || undefined } })} /></label>
+          <div className="numdials">
+            <NumDial label="Height" unit="cm" min={130} max={220} def={170} value={n2.heightCm} onChange={(n) => update({ N2: { ...n2, skipped: false, heightCm: n } })} />
+            <NumDial label="Weight" unit="kg" min={35} max={200} def={70} value={n2.weightKg} onChange={(n) => update({ N2: { ...n2, skipped: false, weightKg: n } })} />
           </div>
           <button className={`chip ${n2.skipped ? 'on' : ''}`} onClick={() => { update({ N2: { skipped: true } }); setTimeout(onAuto, 220); }}>{q.skipLabel}</button>
         </div>
@@ -527,6 +527,51 @@ function AgeDial({ value, onChange }: { value?: number; onChange: (n: number) =>
         <b>years old</b>
         <span>{value === undefined ? 'Swipe up or down, or tap a number.' : value < 16 ? 'Nuvo is for people aged 16 and over.' : 'Swipe or tap to change.'}</span>
       </div>
+    </div>
+  );
+}
+
+
+/** Number dial for height and weight: the same circle as the age dial, on a light page (David, 9 Dec). */
+function NumDial({ value, def, min, max, unit, label, onChange }: { value?: number; def: number; min: number; max: number; unit: string; label: string; onChange: (n: number) => void }) {
+  const shown = value ?? def;
+  const latest = useRef(shown);
+  latest.current = shown;
+  const drag = useRef<{ y: number; start: number; moved: boolean } | null>(null);
+  const moved = useRef(false);
+  const box = useRef<HTMLDivElement>(null);
+  const set = (n: number) => { latest.current = Math.max(min, Math.min(max, n)); onChange(latest.current); };
+  const nums: number[] = [];
+  for (let n = Math.max(min, shown - 3); n <= Math.min(max, shown + 3); n++) nums.push(n);
+  return (
+    <div ref={box}
+      className={`agedial numdial ${value === undefined ? 'unset' : ''}`}
+      role="slider" tabIndex={0} aria-label={label} aria-valuemin={min} aria-valuemax={max} aria-valuenow={value}
+      onKeyDown={(e) => {
+        if (e.key === 'ArrowDown' || e.key === 'ArrowRight') { e.preventDefault(); set(latest.current + 1); }
+        if (e.key === 'ArrowUp' || e.key === 'ArrowLeft') { e.preventDefault(); set(latest.current - 1); }
+      }}
+      onWheel={(e) => { if (Math.abs(e.deltaY) > 4) set(latest.current + (e.deltaY > 0 ? 1 : -1)); }}
+      onPointerDown={(e) => { e.preventDefault(); box.current?.focus(); moved.current = false; drag.current = { y: e.clientY, start: shown, moved: false }; }}
+      onPointerMove={(e) => {
+        const d = drag.current; if (!d) return;
+        const steps = Math.round((d.y - e.clientY) / 30);
+        if (steps !== 0) d.moved = moved.current = true;
+        if (d.moved && d.start + steps !== latest.current) set(d.start + steps);
+      }}
+      onPointerUp={() => { drag.current = null; }}
+      onPointerCancel={() => { drag.current = null; }}
+    >
+      <div className="ad-ring" />
+      <div className="ad-wheel" style={{ transform: `rotate(${-shown * AGE_STEP}deg)` }}>
+        {nums.map((n) => (
+          <div key={n} className={`ad-item ${n === shown ? 'cur' : ''}`} style={{ transform: `rotate(${n * AGE_STEP}deg)`, opacity: Math.max(0, 1 - Math.abs(n - shown) * 0.3) }}>
+            <i className="ad-dot" />
+            <button type="button" className="ad-num" tabIndex={-1} onClick={() => { if (!moved.current) set(n); }}>{n}</button>
+          </div>
+        ))}
+      </div>
+      <div className="ad-label" style={{ left: `calc(var(--cx) + var(--R) + ${60 + String(shown).length * 60}px)` }}><b>{unit}</b><span>{label}</span></div>
     </div>
   );
 }
