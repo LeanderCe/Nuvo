@@ -110,6 +110,7 @@ const CARDIO: Record<string, { name: string; easy: string }> = {
   climbing: { name: 'Bouldering', easy: 'Easy routes for 10 minutes, then work on 3–4 problems.' },
   team: { name: 'Team sport', easy: 'Your usual game or training counts.' },
   hiit: { name: 'Class', easy: 'Any class you enjoy, at your own pace.' },
+  martial_arts: { name: 'Martial arts', easy: 'Your usual class or training counts.' },
   yoga: { name: 'Yoga or Pilates', easy: 'A full class or a 30-minute video at home.' },
   lifting: { name: 'Brisk walk', easy: 'Walk fast enough to breathe a bit harder.' },
 };

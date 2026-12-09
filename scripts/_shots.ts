@@ -5,7 +5,7 @@ const OUT = '/home/claude/shots';
 const b = await chromium.launch({ executablePath: '/usr/bin/google-chrome' });
 const p = await b.newPage({ viewport: { width: 1180, height: 820 }, deviceScaleFactor: 2 });
 await p.goto('http://localhost:8787/');
-await p.click('button:has-text("Start")'); await p.waitForTimeout(400);
+await p.click('.consent-tick'); await p.click('button:has-text("Start")'); await p.waitForTimeout(1300); await p.waitForTimeout(400);
 let gotWear = false, gotDiet = false;
 for (let i = 0; i < 70; i++) {
   await p.waitForTimeout(350);
@@ -17,7 +17,7 @@ for (let i = 0; i < 70; i++) {
     await p.waitForTimeout(300); await p.screenshot({ path: `${OUT}/email.png` });
   }
   if (!gotWear && await p.locator('text=Do you wear a tracker').count()) {
-    await p.click('button.chip:has-text("Garmin")'); await p.waitForTimeout(600);
+    await p.click('button.cc:has-text("Garmin")'); await p.waitForTimeout(600);
     await p.screenshot({ path: `${OUT}/wearable.png` }); gotWear = true;
   }
   if (!gotDiet && await p.locator('.tiles.avoid').count()) {

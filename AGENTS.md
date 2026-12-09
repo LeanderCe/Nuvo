@@ -9,7 +9,7 @@ Nuvo is a health coaching startup idea from a CODE University Berlin team. This 
 1. A visitor answers about 12 minutes of questions in three stations: Fitness, Nutrition, Wellbeing (always in this order).
 2. Optionally they connect a wearable through Junction. Most visitors will not have one.
 3. They get a printed 8-week plan on one double-sided A4 sheet.
-4. They can chat with three AI coaches in one group chat: Max (Fitness), Sam (Nutrition), Lena (Wellbeing). For every message the coach whose topic it is answers.
+4. They can chat with three AI coaches in one group chat: Marcus (Fitness), Victoria (Nutrition), Daniel (Wellbeing). For every message the coach whose topic it is answers.
 
 Long term the product moves to an EU-hosted model (for example Mistral) and a Supabase + MCP data layer. See `docs/ROADMAP.md`.
 

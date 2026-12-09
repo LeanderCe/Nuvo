@@ -1,7 +1,19 @@
+import { useRef } from 'react';
 import type { Answers } from '../types';
+import { Plus } from 'lucide-react';
+import { Roller } from './Roller';
+import { ICONS } from './icons';
+import { ruledOutByDiet } from '../rules/nutrition';
+import { CoachHello } from './CoachHello';
+import { MoonCards, PictureRows } from './CheckFormats';
+import { Tornado, ShieldCheck, Signpost, Layers } from 'lucide-react';
 
-/** emoji now; Joshua can add "image": "/img/foods/eggs.png" later and it is shown instead */
-export interface Opt { value: string | number; label: string; emoji?: string; image?: string }
+/** Stress check: one picture per statement (control, confidence, things going your way, piling up) */
+const STRESS_GLYPHS = [Tornado, ShieldCheck, Signpost, Layers].map((I, k) => <I key={k} size={44} strokeWidth={1.6} />);
+import { NightTimeline } from './NightTimeline';
+
+/** "image" shows a photo tile (food dislikes); "tags" are food tags that a diet can rule out */
+export interface Opt { value: string | number; label: string; emoji?: string; image?: string; tags?: string[] }
 export interface Q {
   id: string;
   station: string;
@@ -19,7 +31,7 @@ export interface Q {
   max?: number;
   min?: number;
   /** "slider": show a single choice or a number as a touch slider */
-  ui?: 'slider';
+  ui?: 'slider' | 'pills' | 'cards' | 'pictures';
   showIf?: string;
   /** core = builds the PDF or a safety rule (no skip); detail = fine-tunes one line; unused = not in the PDF */
   plan?: 'core' | 'detail' | 'unused';
@@ -36,18 +48,20 @@ export interface Q {
 type Upd = (p: Partial<Answers>) => void;
 
 /** Big picture tiles. "avoid" tiles get a cross when picked (foods you won't eat). */
-function Tiles({ options, value, onChange, multi, avoid }: { options: Opt[]; value: unknown; onChange: (v: any) => void; multi?: boolean; avoid?: boolean }) {
+function Tiles({ options, value, onChange, multi, avoid, diet }: { options: Opt[]; value: unknown; onChange: (v: any) => void; multi?: boolean; avoid?: boolean; diet?: string }) {
   const arr: unknown[] = Array.isArray(value) ? value : [];
   return (
     <div className={`tiles ${avoid ? 'avoid' : ''}`}>
       {options.map((o) => {
-        const on = multi ? arr.includes(o.value) : value === o.value;
+        const out = ruledOutByDiet(o.tags, diet); // e.g. lamb for a vegetarian: greyed out, can't be tapped
+        const on = !out && (multi ? arr.includes(o.value) : value === o.value);
         return (
-          <button key={String(o.value)} className={`tile ${on ? 'on' : ''}`} aria-pressed={on}
+          <button key={String(o.value)} className={`tile ${o.image ? 'photo' : ''} ${on ? 'on' : ''} ${out ? 'out' : ''}`} aria-pressed={on} disabled={out}
             onClick={() => (multi ? onChange(on ? arr.filter((x) => x !== o.value) : [...arr, o.value]) : onChange(o.value))}>
-            {o.image ? <img src={o.image} alt="" /> : <span className="tile-emoji" aria-hidden="true">{o.emoji}</span>}
+            {o.image ? <img src={o.image} alt="" draggable={false} /> : <span className="tile-emoji" aria-hidden="true">{o.emoji}</span>}
             <span className="tile-label">{o.label}</span>
-            {on && avoid && <span className="tile-x" aria-hidden="true">✕</span>}
+            {o.image && <span className="tile-check" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5" /></svg></span>}
+            {on && avoid && !o.image && <span className="tile-x" aria-hidden="true">✕</span>}
           </button>
         );
       })}
@@ -55,21 +69,111 @@ function Tiles({ options, value, onChange, multi, avoid }: { options: Opt[]; val
   );
 }
 
-/** Touch slider over ordered steps; nothing counts until the visitor moves or taps it. */
+/** The number on every roller thumb: 1 to 10 along the track, like the team's slider video. */
+export const oneToTen = (_i: number, p: number) => String(Math.round(1 + p * 9));
+
+/** Single questions show their own amount on the thumb ("3" days, "45" min, "<1" h). */
+export function shortValue(label: string): string {
+  if (/^none$/i.test(label)) return '0';
+  const n = label.match(/\d+(?:–\d+)?/);
+  if (!n) return label;
+  return (/^less than/i.test(label) ? '<' : '') + n[0] + (label.includes('+') ? '+' : '');
+}
+
+/** Touch slider over ordered steps (the roller); nothing counts until the visitor moves or taps it. */
 function StepSlider({ steps, value, onChange }: { steps: Opt[]; value: unknown; onChange: (v: any) => void }) {
   const i = steps.findIndex((s) => s.value === value);
-  const shown = i >= 0 ? i : Math.floor((steps.length - 1) / 2);
+  const n = steps.length;
   return (
     <div className={`stepslider ${i < 0 ? 'untouched' : ''}`}>
       <div className="stepslider-val" key={String(value)}>{i >= 0 ? steps[i].label : 'Slide or tap'}</div>
-      <input type="range" min={0} max={steps.length - 1} step={1} value={shown} aria-label="Your answer"
-        onChange={(e) => onChange(steps[Number(e.target.value)].value)} onPointerUp={(e) => onChange(steps[Number((e.target as HTMLInputElement).value)].value)} />
+      <Roller big steps={n} value={i >= 0 ? i : undefined} label="Your answer" thumbText={(k) => shortValue(steps[k].label)} onChange={(k) => onChange(steps[k].value)} />
       <div className="stepslider-ticks">
         {steps.map((s, k) => (
-          <button key={String(s.value)} className={k === i ? 'on' : ''} onClick={() => onChange(s.value)}>{s.label}</button>
+          <button key={String(s.value)} className={k === i ? 'on' : ''} style={{ left: `${(k / (n - 1)) * 100}%` }} onClick={() => onChange(s.value)}>{s.label}</button>
         ))}
       </div>
     </div>
+  );
+}
+
+/**
+ * Several rating rows of the same kind (Sleep check, Stress check, Wellbeing check):
+ * one roller per row, end labels left and right. Nothing moves beside the question while sliding.
+ */
+function RollerRows({ rows, values, steps, onSet }: {
+  rows: { text: string; left: string; right: string }[];
+  values: (number | undefined)[];
+  steps: number;
+  onSet: (i: number, v: number) => void;
+}) {
+  return (
+    <div className="rlist">
+      {rows.map((r, i) => (
+        <div key={i} className={`rrow ${values[i] !== undefined ? 'done' : ''}`}>
+          <div className="rhead">
+            <p className="rq">{r.text}</p>
+          </div>
+          <div className="rline">
+            <span className="rend">{r.left}</span>
+            <div className="rcell">
+              <Roller steps={steps} value={values[i]} label={r.text} thumbText={oneToTen} onChange={(v) => onSet(i, v)} />
+            </div>
+            <span className="rend">{r.right}</span>
+          </div>
+        </div>
+      ))}
+    </div>
+  );
+}
+
+
+/**
+ * Answer cards in the style of the team's app screens: glass cards with a symbol,
+ * a round check and a short pop when picked. Multi questions with a max show slots on top.
+ */
+export function ChoiceCards({ qid, options, value, onChange, multi, max, logos, slots }: { qid: string; options: Opt[]; value: unknown; onChange: (v: any) => void; multi?: boolean; max?: number; logos?: Record<string, string>; slots?: boolean }) {
+  const arr: unknown[] = Array.isArray(value) ? value : [];
+  const n = options.length;
+  const cols = n <= 3 ? n : n === 4 ? 4 : n <= 6 || n === 9 ? 3 : 4;
+  const iconFor = (o: Opt) => {
+    const logo = logos?.[String(o.value)];
+    if (logo) return <img className={`cc-logo logo-${o.value}`} src={logo} alt="" />;
+    const I = ICONS[`${qid}:${o.value}`];
+    return I ? <I className="cc-icon" strokeWidth={1.8} aria-hidden="true" /> : null;
+  };
+  return (
+    <>
+      {multi && max && slots && (
+        <div className="cc-slots" aria-hidden="true">
+          {Array.from({ length: max }, (_, k) => {
+            const o = options.find((x) => x.value === arr[k]);
+            return <div key={k} className={`cc-slot ${o ? 'full' : ''}`}>{o ? <span key={String(o.value)} className="cc-slot-in">{iconFor(o) ?? <b>{k + 1}</b>}</span> : <Plus strokeWidth={1.6} />}</div>;
+          })}
+        </div>
+      )}
+      <div className={`cards cols-${cols} q-${qid} ${options.some((o) => o.image) ? 'has-photos' : ''}`}>
+        {options.map((o, i) => {
+          const on = multi ? arr.includes(o.value) : value === o.value;
+          const full = !!(multi && max && arr.length >= max && !on);
+          return (
+            <button key={String(o.value)} className={`cc ${o.image ? 'photo' : ''} ${on ? 'on' : ''} ${full ? 'full' : ''}`} style={{ ['--i' as any]: i, ...(o.image ? { backgroundImage: `url(${o.image})` } : {}) }} aria-pressed={on}
+              onClick={() => {
+                if (!multi) return onChange(o.value);
+                if (on) return onChange(arr.filter((x) => x !== o.value));
+                if (max && arr.length >= max) return;
+                onChange([...arr, o.value]);
+              }}>
+              <span className="cc-top">
+                <span className="cc-sym">{iconFor(o)}</span>
+                <span className="cc-radio" aria-hidden="true">{on && <svg viewBox="0 0 24 24"><path d="M6 12.5l4 4 8-9" /></svg>}</span>
+              </span>
+              <span className="cc-label">{o.label}</span>
+            </button>
+          );
+        })}
+      </div>
+    </>
   );
 }
 
@@ -123,13 +227,7 @@ export function QuestionView({ q, a, update, onAuto }: { q: Q; a: Answers; updat
         <div>
           {head}
           <p className="consent">{q.body}</p>
-          <div className="chips">
-            {q.options!.map((o) => (
-              <button key={o.value} className={`chip big ${v === o.value ? 'on' : ''}`} onClick={() => { update({ C2: o.value as any }); setTimeout(onAuto, 150); }}>
-                {o.label}
-              </button>
-            ))}
-          </div>
+          <ChoiceCards qid={q.id} options={q.options!} value={v} onChange={(x) => { update({ C2: x }); setTimeout(onAuto, 260); }} />
           {v === 'decline' && <p className="help">No problem. You'll get a sample plan to take home instead.</p>}
         </div>
       );
@@ -139,6 +237,7 @@ export function QuestionView({ q, a, update, onAuto }: { q: Q; a: Answers; updat
         <div>
           {head}
           <input className="text" autoFocus value={v ?? ''} placeholder={q.placeholder} maxLength={30} onChange={(e) => update({ [q.id]: e.target.value } as any)} onKeyDown={(e) => e.key === 'Enter' && onAuto()} />
+          {q.id === 'C3' && <CoachHello name={String(v ?? '')} />}
         </div>
       );
 
@@ -147,17 +246,8 @@ export function QuestionView({ q, a, update, onAuto }: { q: Q; a: Answers; updat
       return (
         <div>
           {head}
-          <div className="stepper">
-            <button className="btn round" onClick={() => update({ C4: Math.max(16, (age ?? 25) - 1) })}>−</button>
-            <input inputMode="numeric" value={age ?? ''} placeholder="25" onChange={(e) => {
-              const n = parseInt(e.target.value.replace(/\D/g, ''), 10);
-              update({ C4: Number.isFinite(n) ? Math.min(99, n) : undefined });
-            }} />
-            <button className="btn round" onClick={() => update({ C4: Math.min(99, (age ?? 24) + 1) })}>+</button>
-          </div>
-          {age !== undefined && age < 16 && <p className="help">For under 16, tap the button below.</p>}
-          <button className={`chip ${v === 'under16' ? 'on' : ''}`} onClick={() => update({ C4: 'under16' })}>{q.under16Label}</button>
-          {v === 'under16' && <p className="help">Thanks for stopping by! You'll get a sample plan to take home.</p>}
+          <AgeDial value={age} onChange={(n) => update({ C4: n })} />
+          {/* under 16: Continue shows a short "sorry" screen and goes back to the start */}
         </div>
       );
     }
@@ -170,10 +260,22 @@ export function QuestionView({ q, a, update, onAuto }: { q: Q; a: Answers; updat
             <StepSlider steps={q.options!} value={v} onChange={(x) => update({ [q.id]: x } as any)} />
           </div>
         );
+      if (q.ui === 'pills')
+        return (
+          <div>
+            {head}
+            <div className={`cards pills q-${q.id}`}>
+              {q.options!.map((o, i) => (
+                <button key={String(o.value)} className={`pill ${v === o.value ? 'on' : ''}`} style={{ ['--i' as any]: i }} aria-pressed={v === o.value}
+                  onClick={() => { update({ [q.id]: o.value } as any); setTimeout(onAuto, 320); }}>{o.label}</button>
+              ))}
+            </div>
+          </div>
+        );
       return (
         <div>
           {head}
-          <Chips options={q.options!} value={v} onChange={(x) => { update({ [q.id]: x } as any); if (!q.withText) setTimeout(onAuto, 220); }} />
+          <ChoiceCards qid={q.id} options={q.options!} value={v} onChange={(x) => { update({ [q.id]: x } as any); if (!q.withText) setTimeout(onAuto, 320); }} />
           {q.withText && (
             <>
               <p className="help" style={{ marginTop: 24 }}>{q.withText}</p>
@@ -183,15 +285,12 @@ export function QuestionView({ q, a, update, onAuto }: { q: Q; a: Answers; updat
         </div>
       );
 
-    case 'diet':
-      // one screen: how you eat (N4) + foods you won't eat (N8) + free text (N4text)
+    case 'dislikes':
+      // food photo tiles (N8): foods the visitor's diet (N4) already rules out are greyed out; then allergies (N4text)
       return (
         <div>
           {head}
-          <Tiles options={q.options!} value={v} onChange={(x) => update({ N4: x } as any)} />
-          <h2 className="subq">{q.avoidTitle}</h2>
-          <p className="help">Optional. Tap everything you won't eat.</p>
-          <Tiles multi avoid options={q.avoidOptions!} value={a.N8} onChange={(x) => update({ N8: x } as any)} />
+          <Tiles multi avoid diet={a.N4} options={q.options!} value={a.N8} onChange={(x) => update({ N8: x } as any)} />
           {q.withText && (
             <>
               <p className="help" style={{ marginTop: 20 }}>{q.withText}</p>
@@ -202,26 +301,20 @@ export function QuestionView({ q, a, update, onAuto }: { q: Q; a: Answers; updat
       );
 
     case 'slider-list': {
-      // 0 to 10 touch sliders; the visitor must move or tap each one
+      // 1 to 10 rollers; the visitor must move or tap each one
       const arr: (number | undefined)[] = Array.isArray(v) ? v : [];
       const set = (i: number, n: number) => { const x = [...arr]; x[i] = n; update({ [q.id]: x } as any); };
+      if (q.ui === 'cards') return (
+        <div>
+          {head}
+          <MoonCards icon="stress" numbers glyphs={STRESS_GLYPHS} items={q.items!} values={arr} onSet={set} />
+        </div>
+      );
       return (
         <div>
           {head}
-          <div className="list">
-            {q.items!.map((it: { text: string; anchors: string[] }, i: number) => (
-              <div key={i} className="row col slider-row">
-                <p className="scale-q">{it.text}</p>
-                <div className="slider">
-                  <input type="range" min={0} max={10} step={1} value={arr[i] ?? 5} className={arr[i] === undefined ? 'untouched' : ''}
-                    onChange={(e) => set(i, Number(e.target.value))} onPointerUp={(e) => set(i, Number((e.target as HTMLInputElement).value))}
-                    aria-label={it.text} />
-                  <span className="slider-val">{arr[i] ?? '–'}</span>
-                </div>
-                <div className="slider-ends"><span>0 · {it.anchors[0]}</span><span>10 · {it.anchors[1]}</span></div>
-              </div>
-            ))}
-          </div>
+          <RollerRows steps={10} values={arr.map((x) => (x === undefined ? undefined : x - 1))} onSet={(i, k) => set(i, k + 1)}
+            rows={q.items!.map((it: { text: string; anchors: string[] }) => ({ text: it.text, left: `1 · ${it.anchors[0]}`, right: `10 · ${it.anchors[1]}` }))} />
         </div>
       );
     }
@@ -230,7 +323,7 @@ export function QuestionView({ q, a, update, onAuto }: { q: Q; a: Answers; updat
       return (
         <div>
           {head}
-          <Chips multi max={q.max} options={q.options!} value={v} onChange={(x) => update({ [q.id]: x } as any)} />
+          <ChoiceCards qid={q.id} multi max={q.max} slots={!!q.max} options={q.options!} value={v} onChange={(x) => update({ [q.id]: x } as any)} />
         </div>
       );
 
@@ -259,7 +352,7 @@ export function QuestionView({ q, a, update, onAuto }: { q: Q; a: Answers; updat
       return (
         <div>
           {head}
-          <Chips multi max={2} options={q.options!} value={a.F8barriers} onChange={(x) => update({ F8barriers: x })} />
+          <ChoiceCards qid={q.id} multi max={2} slots options={q.options!} value={a.F8barriers} onChange={(x) => update({ F8barriers: x })} />
           <h2 className="sub">{q.painTitle}</h2>
           <Chips multi options={q.painOptions!} value={a.F8pain} onChange={(x: string[]) => {
             const last = x[x.length - 1];
@@ -272,26 +365,32 @@ export function QuestionView({ q, a, update, onAuto }: { q: Q; a: Answers; updat
       return (
         <div>
           {head}
-          <Chips multi options={q.options!} value={a.B1} onChange={(x) => update({ B1: x })} />
+          <ChoiceCards qid={q.id} multi options={q.options!} value={a.B1} onChange={(x) => update({ B1: x })} />
           <input className="text" style={{ marginTop: 20 }} value={a.B1text ?? ''} placeholder={q.placeholder} maxLength={120} onChange={(e) => update({ B1text: e.target.value })} />
         </div>
       );
 
-    case 'times': {
-      const t = a.B2 ?? {};
+    case 'night':
       return (
         <div>
           {head}
-          <div className="times">
+          <NightTimeline bed={a.B2?.workBed ?? '23:30'} wake={a.B2?.workWake ?? '07:00'} value={a.B10 ?? {}} onChange={(x) => update({ B10: x })} />
+        </div>
+      );
+
+    case 'times': {
+      const t = (a.B2 ?? {}) as Record<string, string>;
+      const all = () => q.fields!.reduce((o, x) => ({ ...o, [x.key]: t[x.key] ?? x.default }), {} as Record<string, string>);
+      return (
+        <div>
+          {head}
+          <div className="timewheels">
             {q.fields!.map((f) => (
-              <label key={f.key}>
-                <span>{f.label}</span>
-                <input type="time" value={(t as any)[f.key] ?? f.default} onChange={(e) => update({ B2: { ...q.fields!.reduce((o, x) => ({ ...o, [x.key]: (t as any)[x.key] ?? x.default }), {}), [f.key]: e.target.value } })}
-                  onFocus={() => { if (!(t as any)[f.key]) update({ B2: q.fields!.reduce((o, x) => ({ ...o, [x.key]: (t as any)[x.key] ?? x.default }), {}) }); }} />
-              </label>
+              <TimeWheel key={f.key} label={f.label} value={t[f.key] ?? f.default} set={!!a.B2}
+                onChange={(hhmm) => update({ B2: { ...all(), [f.key]: hhmm } })} />
             ))}
           </div>
-          {!a.B2 && <button className="chip" onClick={() => update({ B2: q.fields!.reduce((o, x) => ({ ...o, [x.key]: x.default }), {}) })}>These times are right</button>}
+          {!a.B2 && <div className="tw-ok"><button className="btn glass" onClick={() => update({ B2: all() })}>These times are right</button></div>}
         </div>
       );
     }
@@ -303,7 +402,7 @@ export function QuestionView({ q, a, update, onAuto }: { q: Q; a: Answers; updat
           {head}
           <div className="list">
             {q.items!.map((text: string, i: number) => (
-              <div key={i} className="row">
+              <div key={i} className={`row ${q.id === 'N9' && arr[i] !== undefined ? (arr[i] ? 'ans-yes' : 'ans-no') : ''}`}>
                 <p>{text}</p>
                 <div className="yn">
                   {[true, false].map((b) => (
@@ -315,27 +414,34 @@ export function QuestionView({ q, a, update, onAuto }: { q: Q; a: Answers; updat
               </div>
             ))}
           </div>
+          {q.id === 'C8' && (
+            <div className="no-all-wrap"><button className="btn glass no-all" onClick={() => update({ [q.id]: q.items!.map(() => false) } as any)}>No to all</button></div>
+          )}
         </div>
       );
     }
 
     case 'scale-list': {
+      // same answer scale on every row: one roller per row, linked by the glow line
       const arr: (number | undefined)[] = Array.isArray(v) ? v : [];
+      const items = q.items as { text: string; anchors: string[] }[];
+      if (q.ui === 'pictures') return (
+        <div>
+          {head}
+          <PictureRows items={items} values={arr} onSet={(i, n) => { const x = [...arr]; x[i] = n; update({ [q.id]: x } as any); }} />
+        </div>
+      );
+      if (q.ui === 'cards') return (
+        <div>
+          {head}
+          <MoonCards items={items} values={arr} onSet={(i, n) => { const x = [...arr]; x[i] = n; update({ [q.id]: x } as any); }} />
+        </div>
+      );
       return (
         <div>
           {head}
-          <div className="list">
-            {q.items!.map((it: { text: string; anchors: string[] }, i: number) => (
-              <div key={i} className="row col">
-                <p className="scale-q">{it.text}</p>
-                <div className="scale">
-                  {it.anchors.map((label, n) => (
-                    <button key={n} className={`chip sm ${arr[i] === n ? 'on' : ''}`} onClick={() => { const x = [...arr]; x[i] = n; update({ [q.id]: x } as any); }}>{label}</button>
-                  ))}
-                </div>
-              </div>
-            ))}
-          </div>
+          <RollerRows steps={items[0].anchors.length} values={arr} onSet={(i, n) => { const x = [...arr]; x[i] = n; update({ [q.id]: x } as any); }}
+            rows={items.map((it) => ({ text: it.text, left: it.anchors[0], right: it.anchors[it.anchors.length - 1] }))} />
         </div>
       );
     }
@@ -345,9 +451,9 @@ export function QuestionView({ q, a, update, onAuto }: { q: Q; a: Answers; updat
       return (
         <div>
           {head}
-          <div className="times">
-            <label><span>Height (cm)</span><input inputMode="numeric" value={n2.heightCm ?? ''} placeholder="175" onChange={(e) => update({ N2: { ...n2, skipped: false, heightCm: Number(e.target.value.replace(/\D/g, '')) || undefined } })} /></label>
-            <label><span>Weight (kg)</span><input inputMode="decimal" value={n2.weightKg ?? ''} placeholder="70" onChange={(e) => update({ N2: { ...n2, skipped: false, weightKg: Number(e.target.value.replace(/[^\d.]/g, '')) || undefined } })} /></label>
+          <div className="numdials">
+            <NumDial label="Height" unit="cm" min={130} max={220} def={170} value={n2.heightCm} onChange={(n) => update({ N2: { ...n2, skipped: false, heightCm: n } })} />
+            <NumDial label="Weight" unit="kg" min={35} max={200} def={70} value={n2.weightKg} onChange={(n) => update({ N2: { ...n2, skipped: false, weightKg: n } })} />
           </div>
           <button className={`chip ${n2.skipped ? 'on' : ''}`} onClick={() => { update({ N2: { skipped: true } }); setTimeout(onAuto, 220); }}>{q.skipLabel}</button>
         </div>
@@ -374,4 +480,134 @@ export function QuestionView({ q, a, update, onAuto }: { q: Q; a: Answers; updat
     default:
       return <div>{head}</div>;
   }
+}
+
+/** Age dial: numbers sit on a big circle (WOVE-style). Swipe up or down, scroll, use the arrow keys or tap a number. */
+const AGE_MIN = 10, AGE_MAX = 99, AGE_STEP = 18; // degrees between two numbers
+function AgeDial({ value, onChange }: { value?: number; onChange: (n: number) => void }) {
+  const shown = value ?? 25;
+  const latest = useRef(shown);
+  latest.current = shown;
+  const drag = useRef<{ y: number; start: number; moved: boolean } | null>(null);
+  const moved = useRef(false);
+  const box = useRef<HTMLDivElement>(null);
+  const set = (n: number) => { latest.current = Math.max(AGE_MIN, Math.min(AGE_MAX, n)); onChange(latest.current); };
+  const nums: number[] = [];
+  for (let n = Math.max(AGE_MIN, shown - 3); n <= Math.min(AGE_MAX, shown + 3); n++) nums.push(n);
+  return (
+    <div ref={box}
+      className={`agedial ${value === undefined ? 'unset' : ''}`}
+      role="slider" tabIndex={0} aria-label="Age" aria-valuemin={AGE_MIN} aria-valuemax={AGE_MAX} aria-valuenow={value}
+      onKeyDown={(e) => {
+        if (e.key === 'ArrowDown' || e.key === 'ArrowRight') { e.preventDefault(); set(latest.current + 1); }
+        if (e.key === 'ArrowUp' || e.key === 'ArrowLeft') { e.preventDefault(); set(latest.current - 1); }
+      }}
+      onWheel={(e) => { if (Math.abs(e.deltaY) > 4) set(latest.current + (e.deltaY > 0 ? 1 : -1)); }}
+      onPointerDown={(e) => { e.preventDefault(); box.current?.focus(); moved.current = false; drag.current = { y: e.clientY, start: shown, moved: false };  }}
+      onPointerMove={(e) => {
+        const d = drag.current; if (!d) return;
+        const steps = Math.round((d.y - e.clientY) / 34); // swipe up = older
+        if (steps !== 0) d.moved = moved.current = true;
+        if (d.moved && d.start + steps !== latest.current) set(d.start + steps);
+      }}
+      onPointerUp={() => { drag.current = null; }}
+      onPointerCancel={() => { drag.current = null; }}
+    >
+      <div className="ad-ring" />
+      <div className="ad-wheel" style={{ transform: `rotate(${-shown * AGE_STEP}deg)` }}>
+        {nums.map((n) => (
+          <div key={n} className={`ad-item ${n === shown ? 'cur' : ''}`} style={{ transform: `rotate(${n * AGE_STEP}deg)`, opacity: Math.max(0, 1 - Math.abs(n - shown) * 0.3) }}>
+            <i className="ad-dot" />
+            <button type="button" className="ad-num" tabIndex={-1}
+              onClick={() => { if (!moved.current) set(n); }}>{n}</button>
+          </div>
+        ))}
+      </div>
+      <div className="ad-label">
+        <b>years old</b>
+        <span>{value === undefined ? 'Swipe up or down, or tap a number.' : value < 16 ? 'Nuvo is for people aged 16 and over.' : 'Swipe or tap to change.'}</span>
+      </div>
+    </div>
+  );
+}
+
+
+/** Number dial for height and weight: the same circle as the age dial, on a light page (David, 9 Dec). */
+function NumDial({ value, def, min, max, unit, label, onChange }: { value?: number; def: number; min: number; max: number; unit: string; label: string; onChange: (n: number) => void }) {
+  const shown = value ?? def;
+  const latest = useRef(shown);
+  latest.current = shown;
+  const drag = useRef<{ y: number; start: number; moved: boolean } | null>(null);
+  const moved = useRef(false);
+  const box = useRef<HTMLDivElement>(null);
+  const set = (n: number) => { latest.current = Math.max(min, Math.min(max, n)); onChange(latest.current); };
+  const nums: number[] = [];
+  for (let n = Math.max(min, shown - 3); n <= Math.min(max, shown + 3); n++) nums.push(n);
+  return (
+    <div ref={box}
+      className={`agedial numdial ${value === undefined ? 'unset' : ''}`}
+      role="slider" tabIndex={0} aria-label={label} aria-valuemin={min} aria-valuemax={max} aria-valuenow={value}
+      onKeyDown={(e) => {
+        if (e.key === 'ArrowDown' || e.key === 'ArrowRight') { e.preventDefault(); set(latest.current + 1); }
+        if (e.key === 'ArrowUp' || e.key === 'ArrowLeft') { e.preventDefault(); set(latest.current - 1); }
+      }}
+      onWheel={(e) => { if (Math.abs(e.deltaY) > 4) set(latest.current + (e.deltaY > 0 ? 1 : -1)); }}
+      onPointerDown={(e) => { e.preventDefault(); box.current?.focus(); moved.current = false; drag.current = { y: e.clientY, start: shown, moved: false }; }}
+      onPointerMove={(e) => {
+        const d = drag.current; if (!d) return;
+        const steps = Math.round((d.y - e.clientY) / 30);
+        if (steps !== 0) d.moved = moved.current = true;
+        if (d.moved && d.start + steps !== latest.current) set(d.start + steps);
+      }}
+      onPointerUp={() => { drag.current = null; }}
+      onPointerCancel={() => { drag.current = null; }}
+    >
+      <div className="ad-ring" />
+      <div className="ad-wheel" style={{ transform: `rotate(${-shown * AGE_STEP}deg)` }}>
+        {nums.map((n) => (
+          <div key={n} className={`ad-item ${n === shown ? 'cur' : ''}`} style={{ transform: `rotate(${n * AGE_STEP}deg)`, opacity: Math.max(0, 1 - Math.abs(n - shown) * 0.3) }}>
+            <i className="ad-dot" />
+            <button type="button" className="ad-num" tabIndex={-1} onClick={() => { if (!moved.current) set(n); }}>{n}</button>
+          </div>
+        ))}
+      </div>
+      <div className="ad-label" style={{ left: `calc(var(--cx) + var(--R) + ${60 + String(shown).length * 60}px)` }}><b>{unit}</b><span>{label}</span></div>
+    </div>
+  );
+}
+
+/** One column of a time wheel: the value in the middle, its neighbours fading above and below. */
+function WheelCol({ value, values, onChange, fmt }: { value: number; values: number[]; onChange: (n: number) => void; fmt: (n: number) => string }) {
+  const i = Math.max(0, values.indexOf(value));
+  const drag = useRef<{ y: number; i: number } | null>(null);
+  const at = (k: number) => values[(k + values.length) % values.length];
+  return (
+    <div className="tw-col" onWheel={(e) => { if (Math.abs(e.deltaY) > 4) onChange(at(i + (e.deltaY > 0 ? 1 : -1))); }}
+      onPointerDown={(e) => { drag.current = { y: e.clientY, i }; (e.currentTarget as Element).setPointerCapture?.(e.pointerId); }}
+      onPointerMove={(e) => { const d = drag.current; if (!d) return; const steps = Math.round((d.y - e.clientY) / 30); if (at(d.i + steps) !== value) onChange(at(d.i + steps)); }}
+      onPointerUp={(e) => { const d = drag.current; drag.current = null; if (d && Math.abs(d.y - e.clientY) < 6) { const r = (e.currentTarget as Element).getBoundingClientRect(); const y = e.clientY - r.top; if (y < r.height / 3) onChange(at(i - 1)); else if (y > (r.height * 2) / 3) onChange(at(i + 1)); } }}
+      onPointerCancel={() => { drag.current = null; }}>
+      <span className="tw-n far">{fmt(at(i - 1))}</span>
+      <span className="tw-n cur" key={value}>{fmt(value)}</span>
+      <span className="tw-n far">{fmt(at(i + 1))}</span>
+    </div>
+  );
+}
+const HOURS = Array.from({ length: 24 }, (_, k) => k);
+const MINS = Array.from({ length: 12 }, (_, k) => k * 5);
+const pad = (n: number) => String(n).padStart(2, '0');
+/** Bedtime / wake-up wheel in a glass panel (David's "Set your bedtime" template), 24-hour clock. */
+function TimeWheel({ label, value, set, onChange }: { label: string; value: string; set: boolean; onChange: (hhmm: string) => void }) {
+  const [h, m] = value.split(':').map(Number);
+  const mm = Math.round(m / 5) * 5 % 60;
+  return (
+    <div className={`tw ${set ? '' : 'unset'}`}>
+      <p className="tw-label">{label}</p>
+      <div className="tw-cols">
+        <WheelCol value={h} values={HOURS} fmt={pad} onChange={(n) => onChange(`${pad(n)}:${pad(mm)}`)} />
+        <span className="tw-colon">:</span>
+        <WheelCol value={mm} values={MINS} fmt={pad} onChange={(n) => onChange(`${pad(h)}:${pad(n)}`)} />
+      </div>
+    </div>
+  );
 }

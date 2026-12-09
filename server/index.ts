@@ -33,15 +33,19 @@ CREATE TABLE IF NOT EXISTS mails (id INTEGER PRIMARY KEY AUTOINCREMENT, pass TEX
 CREATE TABLE IF NOT EXISTS settings (key TEXT PRIMARY KEY, value TEXT);`);
 try { db.exec('ALTER TABLE contacts ADD COLUMN pass TEXT'); } catch { /* column exists */ }
 try { db.exec('ALTER TABLE contacts ADD COLUMN name TEXT'); } catch { /* column exists */ }
+try { db.exec('ALTER TABLE contacts ADD COLUMN beta_at INTEGER'); } catch { /* column exists */ }
 const setting = (k: string) => (db.prepare('SELECT value FROM settings WHERE key = ?').get(k) as { value: string } | undefined)?.value;
 const setSetting = (k: string, v: string) => db.prepare('INSERT INTO settings (key, value) VALUES (?, ?) ON CONFLICT(key) DO UPDATE SET value = excluded.value').run(k, v);
 
 /** Lead capture: keep one row per visitor, updated whenever their email or ticks change (also if they leave early). */
 function saveContact(pass: string, a: Answers) {
   if (!isEmail(a.S1)) return;
+  // keep the moment someone first said yes to beta, so their beta number never changes
+  const prev = db.prepare('SELECT beta_at FROM contacts WHERE pass = ?').get(pass) as { beta_at: number | null } | undefined;
+  const betaAt = a.S4 ? (prev?.beta_at ?? Date.now()) : null;
   db.prepare('DELETE FROM contacts WHERE pass = ?').run(pass);
-  db.prepare('INSERT INTO contacts (pass, name, email, waitlist, beta, phone, tracker, research, at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)').run(
-    pass, a.C3 ?? null, a.S1.trim(), a.S3 ? 1 : 0, a.S4 ? 1 : 0, null, a.C9 ?? null, a.S5 ? 1 : 0, Date.now(),
+  db.prepare('INSERT INTO contacts (pass, name, email, waitlist, beta, phone, tracker, research, at, beta_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)').run(
+    pass, a.C3 ?? null, a.S1.trim(), a.S3 ? 1 : 0, a.S4 ? 1 : 0, null, a.C9 ?? null, a.S5 ? 1 : 0, Date.now(), betaAt,
   );
 }
 
@@ -59,6 +63,16 @@ const save = (pass: string, fields: Partial<Record<'answers' | 'plan' | 'chat' |
 const app = Fastify({ logger: { level: 'warn' }, bodyLimit: 1_000_000 });
 
 // ---------- health ----------
+/** Beta spots (David, 9 Dec): a real cap of 50. Counts real yeses only (test addresses @example.com are left out). */
+const BETA_CAP = 50;
+app.get('/api/beta', async (req) => {
+  const pass = String((req.query as { pass?: string }).pass ?? '');
+  const real = "beta = 1 AND beta_at IS NOT NULL AND email NOT LIKE '%@example.com'";
+  const taken = (db.prepare(`SELECT COUNT(*) AS n FROM contacts WHERE ${real}`).get() as { n: number }).n;
+  const me = pass ? db.prepare(`SELECT beta_at FROM contacts WHERE pass = ? AND ${real}`).get(pass) as { beta_at: number } | undefined : undefined;
+  const mine = me ? (db.prepare(`SELECT COUNT(*) AS n FROM contacts WHERE ${real} AND beta_at <= ?`).get(me.beta_at) as { n: number }).n : null;
+  return { cap: BETA_CAP, taken, mine };
+});
 app.get('/api/health', async () => ({ ok: true, ai: AI_ENABLED, junction: junction.JUNCTION_ENABLED, whoop: process.env.JUNCTION_WHOOP === '1', mail: MAIL_ENABLED, model: process.env.ANTHROPIC_MODEL || 'claude-sonnet-5-5' }));
 
 // ---------- sessions ----------

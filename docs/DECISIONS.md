@@ -4,7 +4,7 @@ Newest first. Add a line here whenever you change how something works and why.
 
 ## 7 Dec 2026 (late night, David's feedback)
 
-- **Lead capture first.** New screen L1 right after age on iPad 1: email is required (the plan is sent there), plus three Yes/No questions that are never pre-set: beta tester, waitlist, more questions later. Under 16 are not asked. Visitors without consent are asked too and get the sample plan by email.
+- **Lead capture first** (moved 9 Dec, see below). New screen L1, at first right after age on iPad 1: email is required (the plan is sent there), plus three Yes/No questions that are never pre-set: beta tester, waitlist, more questions later. Under 16 are not asked. Visitors without consent are asked too and get the sample plan by email.
 - **Saved at once.** The email and the three answers go into `contacts` as soon as they are typed, so a visitor who leaves early is still captured. Staff page: "Download sign-ups (CSV)". The daily wipe deletes emails of people who said No to all three (they only wanted the plan); opt-ins stay until the full wipe.
 - **Incentive text** is `"incentive"` on L1 in `content/questions.json`. Empty for now: the team picks the offer (ideas: 1 free month at launch, early access for the first 100, a small reward at the booth, a raffle). Only write what the team will really give.
 - **The end screen "Stay in touch" is gone.** Finish goes straight to "Enjoy your plan".
@@ -27,7 +27,7 @@ Newest first. Add a line here whenever you change how something works and why.
 ## 7 Dec 2026 (night, after the team call prep)
 
 - **Feedback questions removed.** No "would you recommend Nuvo" score and no price question. The end screen is only "Stay in touch".
-- **Skip only where the plan does not need the answer.** Each question is tagged `core`, `detail` or `unused`. Only `detail` and `unused` show "Skip". Unused today: N7 and B6. Detail only: C3, F7, N3, N5, N8, B7, B8. Open `?review=1` to see the tags. The team decides whether to keep the unused ones.
+- **Skip only where the plan does not need the answer.** Each question is tagged `core`, `detail` or `unused`. Only `detail` and `unused` show "Skip". Unused today: B6 (N7 was removed on 9 Dec). Detail only: C3, F7, N3, N5, N8, B7, B8. Open `?review=1` to see the tags. The team decides whether to keep the unused ones.
 - **The right coach answers.** A tapped coach or a named coach always answers. Otherwise topic words in English and German decide, and only then the AI. Reason: a vegetarian food question was answered by Max with a strength exercise.
 - **Chat answers are personal.** The coaches get the visitor's goals, diet and barriers, so a weight-loss visitor gets a weight-loss answer.
 - **Vegetarian and vegan knowledge added** (DGE 2024 position, Harvard plate, NHS iron).
@@ -71,3 +71,18 @@ Newest first. Add a line here whenever you change how something works and why.
 - **WHOOP** only works through Junction with our own WHOOP developer app (paid plans). Fallback: manual numbers or demo data.
 - **Privacy.** Keys only in `.env` on the server; the browser only gets short-lived link tokens. Consent at the start, "not medical advice" note. Visitor data is deleted at the end of each day, Junction users too.
 - **Repo.** Private GitHub repo `LeanderCe/Nuvo`, shared with the team later.
+
+## 8 Dec 2026: goals page removed (David)
+
+The check-in goals question (C7, "What do you want from the next 8 weeks?") was removed because each area asks about goals in more detail. The plan intro now lists the fitness goal (F1) and the food goal (N1). `weightGoal` already preferred N1, so calorie targets only change for visitors who picked "lose weight" in C7 but something else in N1.
+- **Question order (8 Dec, David).** Inside each area, questions about what people do now come first and questions about what they want come last (goals at the end of each area), and two screens with the same format never follow each other. Only the order changed: every question, option and plan rule is the same, so the PDF is built from the same answers. The last question of an area no longer moves on by itself, so a quick double tap cannot skip the handover screen.
+
+## Beta sign-up: cap of 50 (9 Dec 2026)
+David set the beta cap to 50 people. The counter is real (rows with beta = 1, not example.com emails). The perks are only what the team can give now: a personal email from the founders, a call with the team, a vote on the next coach feature. No referrals at the Expo. Open point: when all 50 spots are taken, the card says so, "I'm in" is disabled, and visitors are pointed to the waitlist with first pick if a spot opens. The team can change this.
+
+## Night timeline stays an extra, unscored screen (9 Dec 2026)
+David wanted a game-like "draw your night" screen. The first three Sleep check (ISI) items ask for severity (none to very severe); minutes and taps on a timeline are a different answer, and turning them into an ISI score would mean inventing rules. So the timeline (B10) is an extra screen with plan "unused": it saves fallAsleepMin, wakeUps and earlyMin but changes no score and nothing on the printed plan. If the team wants it on the plan or in the scoring, that needs a new rule in src/rules/ first.
+- **Cooking time question (N7) removed from the flow** (David, 9 Dec 2026). It was tagged `unused` and no rule read it (found by Yannik). The answer type stays in `src/types` so old sessions still load. The stress check (B6) is also unused but stays for now.
+- **Coach names Marcus, Victoria, Daniel** (David, 9 Dec 2026), replacing Ben, Sofia, Elin. The wellbeing coach is now a man with a new photo. Earlier entries above keep the names used at the time.
+- **Sign-up split from Yannik's notes is not built** (David, 9 Dec 2026). Email and opt-ins stay on L1 after the age question.
+- **Email and opt-ins (L1) moved to the end** (David, 9 Dec 2026): L1 is now the last screen, right before the plan is built, because that is the peak of excitement. In 3-iPad mode it is on iPad 3. Trade-off: visitors who leave early are no longer captured.

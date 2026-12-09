@@ -17,7 +17,7 @@ async function shot(p: Page, name: string) { await p.mouse.move(2, 2); await p.w
 
 // 1. walk through once, stop for the two screens we want
 await ipad.goto(BASE);
-await ipad.click('button:has-text("Start")');
+await ipad.click('.consent-tick'); await ipad.click('button:has-text("Start")'); await ipad.waitForTimeout(1300);
 let wear = false, diet = false;
 for (let i = 0; i < 80; i++) {
   await ipad.waitForTimeout(350);
@@ -28,7 +28,7 @@ for (let i = 0; i < 80; i++) {
     for (const g of await ipad.locator('.optin-btns').all()) await g.locator('button').first().click();
   }
   if (!wear && (await ipad.locator('text=Do you wear a tracker').count())) {
-    await ipad.click('button.chip:has-text("Garmin")');
+    await ipad.click('button.cc:has-text("Garmin")');
     await shot(ipad, 'Nuvo-1-wearable.png'); wear = true;
   }
   if (!diet && (await ipad.locator('.tiles.avoid').count())) {
@@ -66,7 +66,7 @@ b{font-size:22px;font-weight:600;display:block}span{font-size:15px;color:#786456
 </style></head><body><div class="row">
 <div class="col"><img src="${img('Nuvo-1-wearable.png')}"><div class="l"><div class="n">1</div><div><b>Connect your wearable</b><span>Sleep, steps and heart rate, or type three numbers.</span></div></div></div>
 <div class="col"><img src="${img('Nuvo-2-questions.png')}"><div class="l"><div class="n">2</div><div><b>Answer short questions</b><span>Fitness, Nutrition, Wellbeing: one iPad each.</span></div></div></div>
-<div class="col"><img src="${img('Nuvo-3-plan-page-1.png')}"><div class="l"><div class="n">3</div><div><b>Take home your 8-week plan</b><span>Printed and emailed. Then ask Max, Sam and Lena.</span></div></div></div>
+<div class="col"><img src="${img('Nuvo-3-plan-page-1.png')}"><div class="l"><div class="n">3</div><div><b>Take home your 8-week plan</b><span>Printed and emailed. Then ask Marcus, Victoria and Daniel.</span></div></div></div>
 </div></body></html>`);
 await over.waitForTimeout(500);
 const box = await over.locator('.row').boundingBox();

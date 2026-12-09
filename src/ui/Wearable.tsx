@@ -1,8 +1,19 @@
 import { useEffect, useRef, useState } from 'react';
 import type { Answers, WearableNumbers } from '../types';
-import type { Q } from './Questions';
+import { ChoiceCards, type Q } from './Questions';
 import { api } from '../api';
 import { isEmail } from './Signup';
+
+import garminLogo from '../assets/trackers/garmin.png';
+import ouraLogo from '../assets/trackers/oura.png';
+import whoopLogo from '../assets/trackers/whoop.png';
+import appleLogo from '../assets/trackers/apple.png';
+import fitbitLogo from '../assets/trackers/fitbit.png';
+import samsungLogo from '../assets/trackers/samsung.png';
+import polarLogo from '../assets/trackers/polar.png';
+
+/** brand logos on the tracker chips (only brands that have a chip) */
+const LOGO: Record<string, string> = { apple: appleLogo, garmin: garminLogo, oura: ouraLogo, whoop: whoopLogo, fitbit: fitbitLogo, samsung: samsungLogo, polar: polarLogo };
 
 // Junction provider slugs for the tiles. Apple uses the Junction Connect app with a code. Samsung needs a phone SDK.
 // Providers that work with Junction's default app (no own developer app needed).
@@ -137,11 +148,8 @@ export function Wearable({ q, pass, a, update, junction, whoop = false, mail = f
     <div>
       <h1 className="qtitle">{q.title}</h1>
       <p className="help">{q.help}</p>
-      <div className="chips">
-        {q.options!.map((o) => (
-          <button key={o.value} className={`chip ${tracker === o.value ? 'on' : ''}`} onClick={() => { update({ C9: o.value as string, C10: o.value === 'none' ? undefined : a.C10 }); setState('idle'); setCode(null); setMsg(''); }}>{o.label}</button>
-        ))}
-      </div>
+      <ChoiceCards qid={q.id} options={q.options!} value={tracker} logos={LOGO}
+        onChange={(x) => { update({ C9: x as string, C10: x === 'none' ? undefined : a.C10 }); setState('idle'); setCode(null); setMsg(''); }} />
 
       {tracker === 'none' && <p className="help ok">No problem. Your plan is built from your answers, and the coaches work with those too.</p>}
       {tracker && tracker !== 'none' && (

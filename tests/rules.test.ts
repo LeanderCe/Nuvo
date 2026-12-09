@@ -149,9 +149,9 @@ describe('chat routing', () => {
       ['Ich habe Muskelkater', 'fitness'],
       ['I only have 15 minutes today', 'fitness'],
       ['Ich bin morgens immer so müde', 'wellbeing'],
-      ['Sam, is coffee bad for me?', 'nutrition'],
-      ['@Lena what should I eat in the evening?', 'wellbeing'],
-      ['Max what should I eat?', 'fitness'],
+      ['Victoria, is coffee bad for me?', 'nutrition'],
+      ['@Daniel what should I eat in the evening?', 'wellbeing'],
+      ['Marcus what should I eat?', 'fitness'],
     ];
     for (const [q, want] of cases) expect(routeCoach(q)?.coach, q).toBe(want);
   });
@@ -186,5 +186,41 @@ describe('medication questions', () => {
   it('blocks medicine talk in AI replies', () => {
     expect(cleanText('Try 3 mg of melatonin before bed to fall asleep faster.', 300, '3', 'chat')).toBeUndefined();
     expect(cleanText('You should take creatine to get stronger in your sessions.', 300, '', 'chat')).toBeUndefined();
+  });
+});
+
+describe('food dislike tiles (N8)', () => {
+  it('foods tapped as disliked never show up on the plate', () => {
+    const base = buildPlan(personas.student);
+    const all = (p: ReturnType<typeof buildPlan>) => p.nutrition.plate.flatMap((x) => x.examples).join(' | ').toLowerCase();
+    expect(all(base)).toContain('broccoli');
+    const p = buildPlan({ ...personas.student, N4: 'everything', N8: ['broccoli', 'eggs', 'tuna', 'oats', 'wholegrain', 'nuts'] });
+    const text = all(p);
+    for (const f of ['broccoli', 'eggs', 'tuna', 'oats', 'wholegrain bread', 'nuts']) expect(text).not.toContain(f);
+    expect(p.nutrition.plate.filter((x) => x.part !== 'Water to drink').every((x) => x.examples.length > 0)).toBe(true);
+  });
+
+  it('every tile value is a food-rule key, except oysters and liver (only passed to the coaches)', async () => {
+    const qs = (await import('../content/questions.json')).default as any;
+    const foods = (await import('../content/foods.json')).default as any;
+    const keys = new Set<string>();
+    for (const list of ['protein', 'grains', 'veg', 'fats']) for (const f of foods[list]) for (const k of [f.avoidKey ?? []].flat()) keys.add(k);
+    const tiles = qs.questions.find((q: any) => q.id === 'N8').options;
+    expect(tiles).toHaveLength(25);
+    const unknown = tiles.map((t: any) => t.value).filter((v: string) => !keys.has(v));
+    expect(unknown).toEqual(['oysters', 'liver']);
+  });
+
+  it('each diet greys out exactly the foods it never eats', async () => {
+    const { ruledOutByDiet } = await import('../src/rules/nutrition');
+    const qs = (await import('../content/questions.json')).default as any;
+    const tiles = qs.questions.find((q: any) => q.id === 'N8').options as { value: string; tags?: string[] }[];
+    const out = (diet: string) => tiles.filter((t) => ruledOutByDiet(t.tags, diet)).map((t) => t.value).sort();
+    expect(out('everything')).toEqual([]);
+    expect(out('vegetarian')).toEqual(['fish', 'lamb', 'liver', 'oysters', 'shellfish', 'tuna']);
+    expect(out('vegan')).toEqual(['cottage_cheese', 'eggs', 'fish', 'lamb', 'liver', 'oysters', 'shellfish', 'tuna', 'yogurt']);
+    expect(out('pescatarian')).toEqual(['lamb', 'liver']);
+    expect(out('halal')).toEqual([]);
+    expect(out('kosher')).toEqual(['oysters', 'shellfish']);
   });
 });

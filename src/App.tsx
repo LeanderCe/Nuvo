@@ -1,12 +1,18 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
+import { FlowBg } from './ui/FlowBg';
+import { Check, ChevronLeft, Dumbbell, Apple, MoonStar, type LucideIcon } from 'lucide-react';
+import { playBurst } from './ui/burst';
 import LOGO_SVG from './assets/nuvo-logo.svg?raw';
 import content from '../content/questions.json';
+// dark brown glass pages, spread through the flow so the look changes between questions (David, 8 Dec)
+const DARK_PAGES = new Set(['C4', 'F1', 'F8', 'F3', 'N4', 'N6', 'N1', 'B2', 'B10', 'B6', 'B8', 'B1']);
 import type { Answers, PlanData } from './types';
 import { api, type ChatMsg } from './api';
 import { QuestionView, type Q } from './ui/Questions';
 import { Wearable } from './ui/Wearable';
 import { Signup, isEmail } from './ui/Signup';
 import { Result } from './ui/Result';
+import { Cover, COVER } from './ui/Cover';
 
 const QUESTIONS = content.questions as unknown as Q[];
 const STATIONS = content.stations;
@@ -20,7 +26,7 @@ const STATION_SET: Record<Mode, string[]> = {
   '2': ['nutrition'],
   '3': ['wellbeing'],
 };
-const NEXT_TABLE: Record<Mode, string | null> = { all: null, '1': 'iPad 2 · Nutrition with Sam', '2': 'iPad 3 · Wellbeing with Lena', '3': null };
+const NEXT_TABLE: Record<Mode, string | null> = { all: null, '1': 'iPad 2 · Nutrition with Victoria', '2': 'iPad 3 · Wellbeing with Daniel', '3': null };
 const ORDER = ['checkin', 'fitness', 'nutrition', 'wellbeing'];
 /** what each station needs to be done before it, and where that is */
 const NEEDS: Record<Mode, { stations: string[]; label: string; where: string }[]> = {
@@ -32,11 +38,11 @@ const NEEDS: Record<Mode, { stations: string[]; label: string; where: string }[]
 const sectionDone = (st: string, a: Answers, extra: string[]) =>
   (a._done ?? []).includes(st) || extra.includes(st) ||
   (st === 'checkin' && !!a.C2) || (st === 'fitness' && !!a.F1) || (st === 'nutrition' && !!a.N1);
-const STATION_LOOK: Record<Mode, { emoji: string; coach: string; area: string; cls: string }> = {
-  all: { emoji: '', coach: '', area: '', cls: '' },
-  '1': { emoji: '💪', coach: 'Max', area: 'Fitness', cls: 's1' },
-  '2': { emoji: '🥗', coach: 'Sam', area: 'Nutrition', cls: 's2' },
-  '3': { emoji: '🌙', coach: 'Lena', area: 'Wellbeing', cls: 's3' },
+const STATION_LOOK: Record<Mode, { icon?: LucideIcon; coach: string; area: string; cls: string }> = {
+  all: { coach: '', area: '', cls: '' },
+  '1': { icon: Dumbbell, coach: 'Marcus', area: 'Fitness', cls: 's1' },
+  '2': { icon: Apple, coach: 'Victoria', area: 'Nutrition', cls: 's2' },
+  '3': { icon: MoonStar, coach: 'Daniel', area: 'Wellbeing', cls: 's3' },
 };
 const IDLE_MS = 3 * 60 * 1000;
 
@@ -54,7 +60,8 @@ export function App() {
   const [pass, setPass] = useState<string | null>(null);
   const [answers, setAnswers] = useState<Answers>({});
   const [idx, setIdx] = useState(0);
-  const [phase, setPhase] = useState<'start' | 'code' | 'missing' | 'flow' | 'handover' | 'building' | 'result' | 'thanks'>('start');
+  const [phase, setPhase] = useState<'start' | 'code' | 'missing' | 'flow' | 'handover' | 'building' | 'result' | 'thanks' | 'underage'>('start');
+  const [covers, setCovers] = useState<string[]>([]); // coach cover screens already passed
   const [extra, setExtra] = useState<string[]>([]); // sections answered here because they were skipped on their own iPad
   const [result, setResult] = useState<{ plan: PlanData; chat: ChatMsg[]; sample: boolean; mailed?: string | null; printing?: boolean } | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -117,15 +124,18 @@ export function App() {
     setResult(null);
     setError(null);
     setExtra([]);
+    setCovers([]);
     setPhase('start');
   }
 
-  async function begin(p?: string) {
+  async function begin(p?: string, agreed?: boolean) {
     try {
       setError(null);
       const s = await api.start(p, mode === '2' || mode === '3');
       setPass(s.pass);
-      answersRef.current = s.answers ?? {};
+      // consent is ticked on the start screen now (it used to be its own page)
+      answersRef.current = { ...(s.answers ?? {}), ...(agreed ? { C2: 'agree' as const } : {}) };
+      if (agreed) api.save(s.pass, answersRef.current).catch(() => {});
       setAnswers(answersRef.current);
       setIdx(0);
       remember(s.pass, 0);
@@ -147,6 +157,10 @@ export function App() {
   }
 
   async function next() {
+    // an age under 16 ends the questions, as the old "I'm under 16" button did
+    if (q?.type === 'age' && typeof answersRef.current.C4 === 'number' && answersRef.current.C4 < 16) {
+      return setPhase('underage'); // nothing is saved; the screen goes back to the start by itself
+    }
     if (pass) api.save(pass, answersRef.current).catch(() => {});
     if (idx < flow.length - 1) {
       setIdx(idx + 1);
@@ -168,12 +182,12 @@ export function App() {
 
   async function finish(p: string | null = pass) {
     if (!p) return;
+    setResult(null);
     setPhase('building');
     try {
       await api.save(p, answersRef.current);
       const r = await api.finish(p);
-      setResult(r);
-      setPhase('result');
+      setResult(r); // the Building screen fills its ring to 100 % and then shows the plan
     } catch (e) {
       setError((e as Error).message);
       setPhase('flow');
@@ -232,20 +246,14 @@ export function App() {
       </Shell>
     );
   if (phase === 'building')
+    return <Building name={answers.C3?.trim()} watch={answers.C10?.source === 'junction'} ready={!!result} onShown={() => setPhase('result')} />;
+  if (phase === 'result' && result && pass) return <Result pass={pass} plan={result.plan} chat={result.chat} sample={result.sample} onDone={() => setPhase('thanks')} mailed={result.mailed} printing={result.printing} />;
+  if (phase === 'underage')
     return (
       <Shell>
-        <div className="center">
-          <svg className="ring" viewBox="0 0 120 120" aria-hidden="true">
-            <defs><linearGradient id="rg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stopColor="#3F9C86" /><stop offset="1" stopColor="#A9C08F" /></linearGradient></defs>
-            <circle cx="60" cy="60" r="50" fill="none" stroke="#E7DFD3" strokeWidth="10" />
-            <circle className="arc" cx="60" cy="60" r="50" fill="none" stroke="url(#rg)" strokeWidth="10" strokeLinecap="round" />
-          </svg>
-          <h1>Your coaches are putting your plan together…</h1>
-          <p className="lead muted">Max, Lena and Sam are going through your answers{answers.C10?.source === 'junction' ? ' and your watch data' : ''}.</p>
-        </div>
+        <Underage onDone={reset} />
       </Shell>
     );
-  if (phase === 'result' && result && pass) return <Result pass={pass} plan={result.plan} chat={result.chat} sample={result.sample} onDone={() => setPhase('thanks')} mailed={result.mailed} printing={result.printing} />;
   if (phase === 'thanks')
     return (
       <Shell>
@@ -255,9 +263,20 @@ export function App() {
 
   if (!q) return <Shell><div className="center"><p className="lead">Nothing to ask here.</p><button className="btn primary" onClick={reset}>Back to start</button></div></Shell>;
   const station = STATIONS.find((s) => s.id === q.station)!;
+  // cover screen once before each coach's part; on iPad 2 and 3 the start screen already is that cover
+  const prevSt = idx > 0 ? flow[idx - 1]?.station : null;
+  if (COVER[q.station] && !covers.includes(q.station) && (prevSt ? prevSt !== q.station : mode === 'all' || mode === '1'))
+    return (
+      <Shell className="cover-shell">
+        <Cover area={q.station as 'fitness' | 'nutrition' | 'wellbeing'} onContinue={() => setCovers((c) => [...c, q.station])} onBack={idx > 0 ? back : undefined} />
+      </Shell>
+    );
   const stationIds = STATION_SET[mode].filter((s) => s !== 'checkin' && s !== 'signup');
+  const ageDark = DARK_PAGES.has(q.id);
+  const ageShade = Math.max(0, Math.min(1, ((typeof answers.C4 === 'number' ? answers.C4 : 25) - 10) / 75));
   return (
-    <Shell>
+    <Shell className={`${ageDark ? 'dark-q' : 'light-q'} st-${q.station}`}>
+      {ageDark && <div className="age-bg" aria-hidden="true"><i style={{ opacity: q.type === 'age' ? 0.08 + ageShade * 0.72 : 0.28 }} /></div>}
       <header className="top">
         <div className="brand-sm"><Logo /></div>
         <div className="progress">
@@ -273,10 +292,12 @@ export function App() {
             );
           })}
         </div>
-        <div className="pass">Code {pass}</div>
+        <div className="top-right">
+          <ProgressPill pct={Math.round(((idx + 1) / flow.length) * 100)} color="#6b4630" />
+          <div className="pass">Code {pass}</div>
+        </div>
       </header>
-      <div className="qprogress" aria-hidden="true"><i style={{ width: `${Math.round(((idx + 1) / flow.length) * 100)}%`, background: station.color }} /></div>
-      {'coach' in station && station.coach && <div className="coach-tag" style={{ color: station.color }}>{station.coach as string}</div>}
+      {'coach' in station && station.coach && q.type !== 'signup' && <div className="coach-tag" style={{ color: station.color }}>{station.coach as string}</div>}
       {REVIEW && q.plan && q.type !== 'info' && (
         <div className={`review-tag ${q.plan}`}>
           {q.id}: {q.plan === 'core' ? 'Builds the PDF or a safety rule (no skip)' : q.plan === 'detail' ? 'Only fine-tunes one line in the PDF (can skip)' : 'Not used in the PDF at all (can skip)'}
@@ -286,13 +307,13 @@ export function App() {
         {q.type === 'wearable' ? (
           <Wearable q={q} pass={pass!} a={answers} update={update} junction={!!health?.junction} whoop={!!health?.whoop} mail={!!health?.mail} />
         ) : q.type === 'signup' ? (
-          <Signup q={q} a={answers} update={update} />
+          <Signup q={q} a={answers} update={update} pass={pass} />
         ) : (
-          <QuestionView key={q.id} q={q} a={answers} update={update} onAuto={next} />
+          <QuestionView key={q.id} q={q} a={answers} update={update} onAuto={idx < flow.length - 1 ? next : () => {}} />
         )}
       </main>
       <footer className="nav">
-        <button className="btn ghost" onClick={back} disabled={idx === 0}>Back</button>
+        <button className="btn glass round-back" onClick={back} disabled={idx === 0} aria-label="Back"><ChevronLeft size={30} strokeWidth={2} /></button>
         <div className="grow" />
         {canSkip && <button className="btn ghost skip" onClick={skip}>Skip</button>}
         {q.type === 'wearable' && <button className="btn ghost skip" onClick={skipWearable}>Skip for now</button>}
@@ -336,6 +357,68 @@ function Thanks({ name, onNext }: { name?: string; onNext: () => void }) {
   );
 }
 
+/**
+ * After the last question, while the plan is made: big thank-you on the left, a soft gradient in the
+ * three coach colours rising from the bottom, and a ring that fills to show how far along it is.
+ * The server sends no progress, so the ring eases towards 90 % and jumps to 100 % once the plan is back.
+ */
+function Building({ name, watch, ready, onShown }: { name?: string; watch: boolean; ready: boolean; onShown: () => void }) {
+  const [pct, setPct] = useState(0);
+  const t0 = useRef(performance.now());
+  useEffect(() => {
+    let raf = 0;
+    const tick = () => {
+      const t = (performance.now() - t0.current) / 1000;
+      setPct((cur) => (ready ? Math.min(100, cur + 3) : Math.max(cur, 90 * (1 - Math.exp(-t / 3.2)))));
+      raf = requestAnimationFrame(tick);
+    };
+    raf = requestAnimationFrame(tick);
+    return () => cancelAnimationFrame(raf);
+  }, [ready]);
+  useEffect(() => {
+    if (pct < 100) return;
+    // keep the screen up for at least 2.5 s so it never just flashes past
+    const wait = Math.max(450, 2500 - (performance.now() - t0.current));
+    const id = setTimeout(onShown, wait);
+    return () => clearTimeout(id);
+  }, [pct >= 100]);
+  const steps = ['Reading your answers', watch ? 'Adding your watch data' : 'Matching your goals', 'Building your training weeks', 'Planning your meals', 'Setting your sleep routine', 'Putting your plan together'];
+  const step = pct >= 100 ? 'Your plan is ready' : steps[Math.min(steps.length - 1, Math.floor((pct / 90) * steps.length))];
+  const r = 34, c = 2 * Math.PI * r;
+  return (
+    <div className="building">
+      <div className="building-text">
+        <p className="building-kicker">All three areas done</p>
+        <h1>Thank you{name ? `, ${name}` : ''}.</h1>
+        <p className="building-lead">Marcus, Victoria and Daniel are now turning your answers{watch ? ' and your watch data' : ''} into your own 8-week plan.</p>
+      </div>
+      <div className="building-ring" role="progressbar" aria-valuenow={Math.round(pct)} aria-valuemin={0} aria-valuemax={100} aria-label="Preparing your plan">
+        <svg viewBox="0 0 80 80" aria-hidden="true">
+          <circle cx="40" cy="40" r={r} fill="none" stroke="rgba(46, 31, 23, 0.12)" strokeWidth="5" />
+          <circle cx="40" cy="40" r={r} fill="none" stroke="#2e1f17" strokeWidth="5" strokeLinecap="round" strokeDasharray={c} strokeDashoffset={c * (1 - pct / 100)} transform="rotate(-90 40 40)" />
+        </svg>
+        <span className="building-pct"><span>{Math.round(pct)}<small>%</small></span></span>
+      </div>
+      <p key={step} className="building-step">{step}</p>
+    </div>
+  );
+}
+
+/** Under 16: a short, polite stop, then back to the start screen. */
+function Underage({ onDone }: { onDone: () => void }) {
+  useEffect(() => {
+    const t = setTimeout(onDone, 6000);
+    return () => clearTimeout(t);
+  }, []);
+  return (
+    <div className="center underage">
+      <h1>Sorry, we can't make you a plan today.</h1>
+      <p className="lead">Nuvo is for people aged 16 and over. Thanks for stopping by!</p>
+      <button className="btn primary" onClick={onDone}>Back to the start</button>
+    </div>
+  );
+}
+
 export function answered(q: Q, a: Answers): boolean {
   const v = (a as any)[q.id];
   switch (q.type) {
@@ -356,8 +439,8 @@ export function answered(q: Q, a: Answers): boolean {
     case 'scale-list':
     case 'slider-list':
       return Array.isArray(v) && v.length === q.items!.length && v.every((x: unknown) => typeof x === 'number');
-    case 'diet':
-      return !!a.N4;
+    case 'dislikes':
+      return true; // optional
     case 'times':
       return !!(a.B2?.workBed && a.B2?.workWake && a.B2?.freeWake);
     case 'height-weight':
@@ -371,20 +454,50 @@ export function answered(q: Q, a: Answers): boolean {
   }
 }
 
-function Start({ mode, onStart, error, health }: { mode: Mode; onStart: (p?: string) => void; error: string | null; health: { ai: boolean; junction: boolean } | null }) {
+const CONCEPT = 'A fitness coach, a nutrition coach and a wellbeing coach look at your answers, and your tracker data if you have one, then print your personal plan.';
+const CONSENT = 'I agree that Nuvo uses my answers, including health information and data from my tracker, to make my plan today. My answers are deleted at the end of the day.';
+
+/** Consent tick on the start screen: Start stays see-through until it is ticked. */
+function ConsentTick({ on, onToggle }: { on: boolean; onToggle: () => void }) {
+  return (
+    <button type="button" className={`consent-tick ${on ? 'on' : ''}`} role="checkbox" aria-checked={on} onClick={(e) => { e.stopPropagation(); onToggle(); }}>
+      <span className="ct-box" aria-hidden="true">{on && <Check strokeWidth={3} />}</span>
+      <span className="ct-text">{CONSENT}</span>
+    </button>
+  );
+}
+
+function Start({ mode, onStart, error, health }: { mode: Mode; onStart: (p?: string, agreed?: boolean) => void; error: string | null; health: { ai: boolean; junction: boolean } | null }) {
   const [p, setP] = useState('');
+  const [agreed, setAgreed] = useState(false);
+  const [going, setGoing] = useState(false);
+  const logoRef = useRef<HTMLDivElement>(null);
+  const burstRef = useRef<{ release: () => void } | null>(null);
+  useEffect(() => () => { const b = burstRef.current; if (b) requestAnimationFrame(() => requestAnimationFrame(b.release)); }, []);
+  function go() {
+    if (!agreed || going) return;
+    setGoing(true);
+    const rects = Array.from(logoRef.current?.querySelectorAll('svg rect') ?? []).map((r) => r.getBoundingClientRect());
+    if (rects.length !== 3) return onStart(undefined, true);
+    const b = playBurst(rects);
+    burstRef.current = b;
+    b.done.then(() => onStart(undefined, true)); // the colour fades away once the first question is on screen (unmount below)
+  }
   if (mode !== 'all') {
     // one iPad per area: dark screen with the coach of this station
     const look = STATION_LOOK[mode];
     return (
       <Shell className={`station-idle ${look.cls}`}>
-        <div className="center start" onClick={mode === '1' ? () => onStart() : undefined}>
-          <div className="coach-big" aria-hidden="true">{look.emoji}</div>
+        <FlowBg palette={mode === '1' ? 'fitness' : mode === '2' ? 'nutrition' : 'wellbeing'} />
+        <div className="center start">
+          <div className="coach-big" aria-hidden="true">{look.icon && <look.icon strokeWidth={1.4} />}</div>
           <p className="tagline">{look.area} with {look.coach}</p>
           {mode === '1' ? (
             <>
               <h1 className="hero">Three coaches. Three iPads.<br />One 8-week plan.</h1>
-              <button className="btn primary xl">Tap to start</button>
+              <p className="concept">{CONCEPT}</p>
+              <ConsentTick on={agreed} onToggle={() => setAgreed(!agreed)} />
+              <button className="btn primary xl start-btn" disabled={!agreed} onClick={() => onStart(undefined, true)}>Start</button>
             </>
           ) : (
             <>
@@ -393,7 +506,7 @@ function Start({ mode, onStart, error, health }: { mode: Mode; onStart: (p?: str
                 <input inputMode="numeric" maxLength={3} value={p} onChange={(e) => setP(e.target.value.replace(/\D/g, ''))} placeholder="123" aria-label="Your code" />
                 <button className="btn primary xl" disabled={p.length < 3} onClick={() => onStart(p)}>Continue</button>
               </div>
-              <p className="tiny light">No code yet? Start at iPad 1 with Max.</p>
+              <p className="tiny light">No code yet? Start at iPad 1 with Marcus.</p>
             </>
           )}
           {error && <p className="err">{error}</p>}
@@ -404,18 +517,35 @@ function Start({ mode, onStart, error, health }: { mode: Mode; onStart: (p?: str
   }
   return (
     <Shell className="hero-dark">
+      <FlowBg />
       <div className="center start">
-        <Logo big />
+        <div ref={logoRef}><Logo big /></div>
         <p className="tagline">A team in your corner, every day.</p>
         <p className="topics">Fitness <i /> Nutrition <i /> Wellbeing</p>
         <h1 className="hero">Three coaches. 12 minutes.<br />An 8-week plan to take home.</h1>
-        <button className="btn primary xl" onClick={() => onStart()}>Start</button>
+        <p className="concept">{CONCEPT}</p>
+        <ConsentTick on={agreed} onToggle={() => setAgreed(!agreed)} />
+        <button className="btn primary xl start-btn" disabled={!agreed} onClick={go}>Start</button>
         {error && <p className="err">{error}</p>}
         <p className="tiny muted">
           All areas on this device · AI coaches {health?.ai ? 'on' : 'off'} · Wearables {health?.junction ? 'on' : 'off'}
         </p>
       </div>
     </Shell>
+  );
+}
+
+/** "17 %" pill with a small ring, like the team's app screens */
+function ProgressPill({ pct, color }: { pct: number; color: string }) {
+  const r = 11, c = 2 * Math.PI * r;
+  return (
+    <div className="pct" aria-label={`${pct} percent done`}>
+      <span>{pct} %</span>
+      <svg viewBox="0 0 28 28" aria-hidden="true">
+        <circle cx="14" cy="14" r={r} fill="none" stroke="#e7dccf" strokeWidth="3" />
+        <circle cx="14" cy="14" r={r} fill="none" stroke={color} strokeWidth="3" strokeLinecap="round" strokeDasharray={c} strokeDashoffset={c * (1 - pct / 100)} transform="rotate(-90 14 14)" style={{ transition: 'stroke-dashoffset .5s ease' }} />
+      </svg>
+    </div>
   );
 }
 

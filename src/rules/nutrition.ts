@@ -29,22 +29,41 @@ export function weightGoal(a: Answers): 'lose' | 'gain' | undefined {
   return undefined;
 }
 
-function allowedFood(item: { tags: string[]; avoidKey?: string }, a: Answers): boolean {
+function allowedFood(item: { tags: string[]; avoidKey?: string | string[] }, a: Answers): boolean {
   const diet = a.N4 ?? 'everything';
   const avoid = a.N8 ?? [];
-  if (item.avoidKey && avoid.includes(item.avoidKey)) return false;
+  const keys = item.avoidKey === undefined ? [] : Array.isArray(item.avoidKey) ? item.avoidKey : [item.avoidKey];
+  if (keys.some((k) => avoid.includes(k))) return false;
   const t = item.tags;
   if (t.some((tag) => avoid.includes(tag))) return false; // e.g. "dairy", "gluten" from the avoid list
-  if (diet === 'vegetarian' && (t.includes('meat') || t.includes('fish'))) return false;
-  if (diet === 'vegan' && (t.includes('meat') || t.includes('fish') || t.includes('dairy') || t.includes('egg'))) return false;
-  if (diet === 'pescatarian' && t.includes('meat')) return false;
-  if (diet === 'nodairy' && t.includes('dairy')) return false;
-  if (diet === 'nogluten' && t.includes('gluten')) return false;
-  if ((diet === 'halal' || diet === 'kosher') && t.includes('pork')) return false;
-  return true;
+  const out = DIET_EXCLUDES[diet] ?? [];
+  return !t.some((tag) => out.includes(tag));
 }
 
-const pickFoods = (list: { name: string; tags: string[]; avoidKey?: string }[], a: Answers, n = 2) =>
+/**
+ * Food tags each diet leaves out. Used for the plate examples and to grey out
+ * the food photo tiles (N8) a visitor would never eat anyway.
+ * Vegetarian: no meat, fish or seafood. Vegan: also no eggs or dairy.
+ * Pescatarian: fish and seafood, no meat. Halal: no pork (shellfish is allowed in
+ * most schools, so it stays). Kosher: no pork, no shellfish (fish need fins and scales).
+ * Halal and kosher meat must be slaughtered the right way, so lamb and liver stay open.
+ */
+export const DIET_EXCLUDES: Record<string, string[]> = {
+  everything: [],
+  vegetarian: ['meat', 'fish', 'pork', 'shellfish'],
+  vegan: ['meat', 'fish', 'pork', 'shellfish', 'dairy', 'egg'],
+  pescatarian: ['meat', 'pork'],
+  halal: ['pork'],
+  kosher: ['pork', 'shellfish'],
+  nodairy: ['dairy'],
+  nogluten: ['gluten'],
+};
+
+/** True when the visitor's diet already rules this food out (its tile is greyed out). */
+export const ruledOutByDiet = (tags: string[] | undefined, diet: string | undefined) =>
+  !!tags?.some((t) => (DIET_EXCLUDES[diet ?? 'everything'] ?? []).includes(t));
+
+const pickFoods = (list: { name: string; tags: string[]; avoidKey?: string | string[] }[], a: Answers, n = 2) =>
   list.filter((f) => allowedFood(f, a)).slice(0, n).map((f) => f.name);
 
 export function fibreBand(a: Answers): string {
@@ -141,7 +160,11 @@ export function buildNutrition(a: Answers, flags: Flags): PlanData['nutrition'] 
   if (h.pulses === '0' && !(a.N8 ?? []).includes('pulses')) more.push('Beans, lentils or chickpeas, two or three times a week');
   if (h.protein === 'sometimes' || h.protein === 'rarely') more.push('A protein food at every meal');
   if (goal === 'lose') more.push('Volume foods: soups, salads, veg-heavy meals');
-  if (goal === 'gain') more.push('Energy-dense whole foods: nuts, olive oil, oats, whole-milk yogurt');
+  if (goal === 'gain') {
+    const dense = [['nuts', 'nuts'], ['olive oil', ''], ['oats', 'oats'], ['whole-milk yogurt', 'yogurt']]
+      .filter(([, k]) => !k || !(a.N8 ?? []).includes(k)).map(([n]) => n);
+    more.push(`Energy-dense whole foods: ${dense.join(', ')}`);
+  }
   if (more.length < 3) more.push('Water through the day, a glass with every meal');
   if (more.length < 3) more.push('Colourful vegetables at lunch and dinner');
 

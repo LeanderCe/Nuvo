@@ -10,6 +10,7 @@ async function j<T>(method: string, url: string, body?: unknown): Promise<T> {
 }
 
 export const api = {
+  beta: (pass?: string | null) => j<{ cap: number; taken: number; mine: number | null }>('GET', `/api/beta${pass ? `?pass=${pass}` : ''}`),
   health: () => j<{ ai: boolean; junction: boolean; whoop?: boolean; mail?: boolean }>('GET', '/api/health'),
   start: (pass?: string, mustExist?: boolean) => j<{ pass: string; answers: Answers }>('POST', '/api/session', { pass, mustExist }),
   get: (pass: string) => j<{ answers: Answers; plan: PlanData | null; chat: ChatMsg[]; finished: boolean }>('GET', `/api/session/${pass}`),

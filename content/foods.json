@@ -1,18 +1,20 @@
 {
-  "_note": "Plate examples. tags: meat, fish, dairy, egg, gluten, pulses, soy, nuts, pork. avoidKey matches N8 tiles.",
+  "_note": "Plate examples. tags: meat, fish, shellfish, dairy, egg, gluten, pulses, soy, nuts, pork. avoidKey (one key or a list) matches the N8 food tiles.",
   "protein": [
     { "name": "chicken", "tags": ["meat"], "avoidKey": "chicken" },
     { "name": "eggs", "tags": ["egg"], "avoidKey": "eggs" },
     { "name": "Greek yogurt or quark", "tags": ["dairy"], "avoidKey": "yogurt" },
     { "name": "tofu", "tags": ["soy"], "avoidKey": "tofu" },
-    { "name": "salmon or tuna", "tags": ["fish"], "avoidKey": "fish" },
+    { "name": "salmon or tuna", "tags": ["fish"], "avoidKey": ["fish", "tuna"] },
     { "name": "lentils or chickpeas", "tags": ["pulses"], "avoidKey": "pulses" },
     { "name": "lean beef", "tags": ["meat"], "avoidKey": "redmeat" },
+    { "name": "lamb", "tags": ["meat"], "avoidKey": ["redmeat", "lamb"] },
+    { "name": "prawns", "tags": ["fish", "shellfish"], "avoidKey": "shellfish" },
     { "name": "tempeh", "tags": ["soy"], "avoidKey": "tofu" },
-    { "name": "cottage cheese", "tags": ["dairy"], "avoidKey": "yogurt" }
+    { "name": "cottage cheese", "tags": ["dairy"], "avoidKey": "cottage_cheese" }
   ],
   "grains": [
-    { "name": "wholegrain bread", "tags": ["gluten"] },
+    { "name": "wholegrain bread", "tags": ["gluten"], "avoidKey": "wholegrain" },
     { "name": "oats", "tags": [], "avoidKey": "oats" },
     { "name": "brown rice", "tags": [], "avoidKey": "rice" },
     { "name": "wholegrain pasta", "tags": ["gluten"] },
@@ -27,7 +29,14 @@
     { "name": "mushrooms", "tags": [], "avoidKey": "mushrooms" },
     { "name": "frozen mixed veg", "tags": [] },
     { "name": "apples or berries", "tags": [] },
-    { "name": "spinach", "tags": [], "avoidKey": "spinach" }
+    { "name": "spinach", "tags": [], "avoidKey": "spinach" },
+    { "name": "cauliflower", "tags": [], "avoidKey": "cauliflower" },
+    { "name": "kale", "tags": [], "avoidKey": "kale" },
+    { "name": "Brussels sprouts", "tags": [], "avoidKey": "brussels" },
+    { "name": "aubergine", "tags": [], "avoidKey": "aubergine" },
+    { "name": "beetroot", "tags": [], "avoidKey": "beetroot" },
+    { "name": "celery sticks", "tags": [], "avoidKey": "celery" },
+    { "name": "onions", "tags": [], "avoidKey": "onion" }
   ],
   "fats": [
     { "name": "olive oil", "tags": [] },

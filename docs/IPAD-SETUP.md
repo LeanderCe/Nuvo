@@ -10,9 +10,9 @@ The laptop is the server. The iPads only open the app in Safari. Printing, the A
 3. The first time, macOS asks whether "node" may accept incoming connections: click **Allow**.
 4. On each iPad open Safari and type the address:
    - Three iPads, one per area:
-     - **iPad 1** `?station=1`: start, check-in, wearable and Fitness with Max. Shows a big 3-digit **code** at the start and again at the end.
-     - **iPad 2** `?station=2`: the visitor types the code, then Nutrition with Sam.
-     - **iPad 3** `?station=3`: the visitor types the code, then Wellbeing with Lena. At the end: the plan, the PDF and the coach chat.
+     - **iPad 1** `?station=1`: start, check-in, wearable and Fitness with Marcus. Shows a big 3-digit **code** at the start and again at the end.
+     - **iPad 2** `?station=2`: the visitor types the code, then Nutrition with Victoria.
+     - **iPad 3** `?station=3`: the visitor types the code, then Wellbeing with Daniel. At the end: the plan, the PDF and the coach chat.
    - One iPad does everything: the address without `?station`.
 5. In Safari tap Share, then **Add to Home Screen**. Open Nuvo from the home screen: it runs full screen without the address bar.
 6. Lock each iPad to the app: Settings, Accessibility, **Guided Access** on, set a code. Open Nuvo, triple-click the top button, Start. Visitors can then not leave the app.

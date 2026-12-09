@@ -1,24 +1,25 @@
 import { useEffect, useRef, useState } from 'react';
 import type { PlanData } from '../types';
+import { Dumbbell, Salad, Moon, Timer, Coffee, type LucideIcon } from 'lucide-react';
 import { api, type ChatMsg } from '../api';
 
-const COACH: Record<string, { name: string; role: string; color: string; tint: string; emoji: string }> = {
-  fitness: { name: 'Max', role: 'Fitness', color: '#C9693B', tint: '#FBE3D6', emoji: '💪' },
-  nutrition: { name: 'Sam', role: 'Nutrition', color: '#5F8241', tint: '#E6EFDC', emoji: '🥗' },
-  wellbeing: { name: 'Lena', role: 'Wellbeing', color: '#5A77A8', tint: '#E3EAF6', emoji: '🌙' },
+const COACH: Record<string, { name: string; role: string; color: string; tint: string; icon: LucideIcon }> = {
+  fitness: { name: 'Marcus', role: 'Fitness', color: '#C9693B', tint: '#FBE3D6', icon: Dumbbell },
+  nutrition: { name: 'Victoria', role: 'Nutrition', color: '#5F8241', tint: '#E6EFDC', icon: Salad },
+  wellbeing: { name: 'Daniel', role: 'Wellbeing', color: '#5A77A8', tint: '#E3EAF6', icon: Moon },
 };
 
 const SUGGESTIONS = [
-  { e: '💪', t: 'How do I start my first session?' },
-  { e: '⏱️', t: 'I only have 15 minutes today' },
-  { e: '🥗', t: 'What should I eat before training?' },
-  { e: '🌙', t: 'I can’t fall asleep, what helps?' },
-  { e: '☕', t: 'When is my last coffee?' },
+  { e: Dumbbell, t: 'How do I start my first session?' },
+  { e: Timer, t: 'I only have 15 minutes today' },
+  { e: Salad, t: 'What should I eat before training?' },
+  { e: Moon, t: 'I can’t fall asleep, what helps?' },
+  { e: Coffee, t: 'When is my last coffee?' },
 ];
 
 function Avatar({ who, size = 32 }: { who: string; size?: number }) {
   const c = COACH[who];
-  return <span className="av" style={{ background: c.tint, width: size, height: size, fontSize: size * 0.5 }}>{c.emoji}</span>;
+  return <span className="av photo" style={{ width: size, height: size, boxShadow: `0 0 0 2px #fff, 0 0 0 3.5px ${c.color}` }}><img src={`/coaches/${who}.jpg`} alt={c.name} /></span>;
 }
 
 export function Result({ pass, plan, chat, sample, onDone, mailed, printing: autoPrinting }: { pass: string; plan: PlanData; chat: ChatMsg[]; sample: boolean; onDone: () => void; mailed?: string | null; printing?: boolean }) {
@@ -90,7 +91,7 @@ export function Result({ pass, plan, chat, sample, onDone, mailed, printing: aut
                 {mailed && <span>✉️ Sent to {mailed}</span>}
               </p>
             )}
-            <p className="help">{printing === 'sent' ? 'While it prints, ask Max, Sam or Lena anything.' : sample ? 'A sample made with invented answers. Your own plan needs your answers and your OK to use them.' : 'Two pages: training on the front, sleep, stress and food on the back.'}</p>
+            <p className="help">{printing === 'sent' ? 'While it prints, ask Marcus, Victoria or Daniel anything.' : sample ? 'A sample made with invented answers. Your own plan needs your answers and your OK to use them.' : 'Two pages: training on the front, sleep, stress and food on the back.'}</p>
           </div>
           <div className="actions">
             <button className="btn primary" onClick={print} disabled={printing === 'sending'}>{printing === 'sending' ? 'Printing…' : printing === 'sent' ? 'Print again' : sample ? 'Print the sample' : 'Print my plan'}</button>
@@ -107,7 +108,7 @@ export function Result({ pass, plan, chat, sample, onDone, mailed, printing: aut
           <header className="chathead">
             <div className="avatars">{Object.keys(COACH).map((k) => <Avatar key={k} who={k} size={36} />)}</div>
             <div>
-              <b>Max, Sam &amp; Lena</b>
+              <b>Marcus, Victoria &amp; Daniel</b>
               <p><i className="live" /> Your Nuvo coaches</p>
             </div>
           </header>
@@ -115,7 +116,7 @@ export function Result({ pass, plan, chat, sample, onDone, mailed, printing: aut
             <span>Ask</span>
             <button className={`pill ${to === null ? 'on' : ''}`} onClick={() => setTo(null)}>All three</button>
             {Object.entries(COACH).map(([k, c]) => (
-              <button key={k} className={`pill ${to === k ? 'on' : ''}`} onClick={() => setTo(to === k ? null : k)}><span>{c.emoji}</span>{c.name}</button>
+              <button key={k} className={`pill ${to === k ? 'on' : ''}`} onClick={() => setTo(to === k ? null : k)}><c.icon width={16} height={16} strokeWidth={2} style={{ color: c.color }} />{c.name}</button>
             ))}
           </div>
           <div className="msgs">
@@ -147,7 +148,7 @@ export function Result({ pass, plan, chat, sample, onDone, mailed, printing: aut
             <div ref={end} />
           </div>
           {msgs.length >= Math.min(chat.length, 3) && (
-            <div className="sugg">{SUGGESTIONS.map((s) => <button key={s.t} className="pill" onClick={() => send(s.t)}><span>{s.e}</span>{s.t}</button>)}</div>
+            <div className="sugg">{SUGGESTIONS.map((s) => <button key={s.t} className="pill" onClick={() => send(s.t)}><s.e width={16} height={16} strokeWidth={2} />{s.t}</button>)}</div>
           )}
           <form className="composer" onSubmit={(e) => { e.preventDefault(); send(text); }}>
             <input value={text} onChange={(e) => setText(e.target.value)} placeholder={to ? `Ask ${COACH[to].name}…` : 'Ask your coaches…'} maxLength={500} />
