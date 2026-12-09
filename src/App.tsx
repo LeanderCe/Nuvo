@@ -305,7 +305,7 @@ export function App() {
       )}
       <main className="qwrap">
         {q.type === 'wearable' ? (
-          <Wearable q={q} pass={pass!} a={answers} update={update} junction={!!health?.junction} whoop={!!health?.whoop} />
+          <Wearable q={q} pass={pass!} a={answers} update={update} junction={!!health?.junction} whoop={!!health?.whoop} mail={!!health?.mail} />
         ) : q.type === 'signup' ? (
           <Signup q={q} a={answers} update={update} pass={pass} />
         ) : (

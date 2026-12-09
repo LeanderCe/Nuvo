@@ -2,7 +2,9 @@
 
 ## 1. Test Junction on the laptop (first thing)
 The build machine could not reach Junction, so `server/junction.ts` is written from the API reference but **not tested yet**.
-- Start the app, pick a tracker, tap **Connect**. The Junction window should open.
+- Start the app, pick Garmin or Oura. A QR code should appear. Scan it with a phone, sign in, check the iPad shows "Connected" with numbers.
+- Also try "Email me the link instead" once (needs Gmail in `.env`).
+- Offline test of both ways: `npx tsx scripts/fake-junction.ts`, then start Nuvo with `NUVO_TEST=1 JUNCTION_API_KEY=fake JUNCTION_BASE_URL=http://localhost:8799 MAIL_DRY_RUN=1` and run `npx tsx scripts/e2e-phone-connect.ts`.
 - Tap **Staff: use demo data** once: this checks the key, user creation and data reading in one go.
 - If something fails, the error text is shown on screen. Send it to Claude.
 

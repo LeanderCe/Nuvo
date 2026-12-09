@@ -24,7 +24,8 @@ The laptop is the server. The iPads only open the app in Safari. Printing, the A
 - If an iPad reloads, the visitor keeps their place.
 - The staff page `http://<laptop-ip>:8787/staff` works from any iPad or phone (PIN from `.env`).
 - If the laptop's IP changes (new Wi-Fi), the iPad addresses change too. Re-add the home screen icon.
-- Junction login windows open as a new Safari tab and close themselves after login. Not yet tested on a real iPad: try it once before Friday.
+- Wearables: the iPad shows a QR code. The visitor signs in on **their own phone**, the iPad updates by itself. Or "Email me the link instead". The phone does not need the stand Wi-Fi: the sign-in happens at Junction. Only the last "Done" page loads from the laptop, so on mobile data it may not open. That is fine, the connection still worked. Not yet tested with a real watch: try it once before Friday.
+- "Sign in on this iPad" still opens the brand's page in a new Safari tab.
 
 ## How the code works (three iPads)
 

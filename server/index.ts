@@ -10,7 +10,7 @@ import { buildPlan } from '../src/rules/plan';
 import { sampleAlex } from '../fixtures/personas';
 import { AI_ENABLED, checkAiKey, personalisePlan, applyTexts, coachReply, fallbackWelcome, offlineReply, type ChatMsg } from './ai';
 import * as junction from './junction';
-import { MAIL_ENABLED, isEmail, sendPlanMail } from './mail';
+import { MAIL_ENABLED, isEmail, sendPlanMail, sendLinkMail } from './mail';
 import { renderPlanHtml } from './template';
 import { renderFitted } from './pdf';
 
@@ -270,13 +270,37 @@ async function junctionUser(pass: string): Promise<string> {
   return id;
 }
 
-app.post<{ Params: { pass: string }; Body: { provider?: string; returnUrl?: string } }>('/api/session/:pass/junction/link', async (req, reply) => {
+/** Junction's sign-in page for one provider. phone=true: it will open on the visitor's own phone (QR or email). */
+async function junctionLinkFor(pass: string, origin: string, provider?: string, phone = false) {
+  const uid = await junctionUser(pass);
+  return junction.linkUrl(uid, `${origin.replace(/\/$/, '')}/api/junction/done?pass=${pass}${phone ? '&phone=1' : ''}`, provider);
+}
+const originOf = (req: { protocol: string; headers: Record<string, unknown> }, given?: string) => given || `${req.protocol}://${req.headers.host}`;
+
+app.post<{ Params: { pass: string }; Body: { provider?: string; returnUrl?: string; phone?: boolean } }>('/api/session/:pass/junction/link', async (req, reply) => {
   if (!junction.JUNCTION_ENABLED) return reply.code(503).send({ error: 'Junction not configured' });
   try {
-    const uid = await junctionUser(req.params.pass);
-    const origin = req.body?.returnUrl || `${req.protocol}://${req.headers.host}`;
-    const { url } = await junction.linkUrl(uid, `${origin.replace(/\/$/, '')}/api/junction/done?pass=${req.params.pass}`, req.body?.provider);
-    return { url };
+    const { url } = await junctionLinkFor(req.params.pass, originOf(req, req.body?.returnUrl), req.body?.provider, !!req.body?.phone);
+    if (!req.body?.phone) return { url };
+    // QR code for the visitor's phone: they sign in there, where their password is saved
+    const QRCode = (await import('qrcode')).default;
+    const qr = await QRCode.toString(url, { type: 'svg', margin: 1, errorCorrectionLevel: 'M', color: { dark: '#2B211B', light: '#FFFFFF' } });
+    return { url, qr };
+  } catch (e) {
+    return reply.code(502).send({ error: (e as Error).message });
+  }
+});
+
+/** Same sign-in page, sent to the email the visitor typed at the start. */
+app.post<{ Params: { pass: string }; Body: { provider?: string; returnUrl?: string; label?: string } }>('/api/session/:pass/junction/email', async (req, reply) => {
+  if (!junction.JUNCTION_ENABLED || !MAIL_ENABLED) return reply.code(503).send({ error: 'Email or wearables not set up' });
+  const r = getRow(req.params.pass);
+  const a = (r ? JSON.parse(r.answers || '{}') : {}) as Answers;
+  if (!isEmail(a.S1)) return reply.code(400).send({ error: 'No email address yet' });
+  try {
+    const { url } = await junctionLinkFor(req.params.pass, originOf(req, req.body?.returnUrl), req.body?.provider, true);
+    await sendLinkMail(a.S1.trim(), a.C3, String(req.body?.label || 'your watch').slice(0, 40), url, DATA);
+    return { sentTo: a.S1.trim() };
   } catch (e) {
     return reply.code(502).send({ error: (e as Error).message });
   }
@@ -316,8 +340,12 @@ app.get<{ Params: { pass: string } }>('/api/session/:pass/junction/status', asyn
 app.get('/api/junction/done', async (req, reply) => {
   const q = req.query as Record<string, string>;
   const ok = !q.error;
-  reply.type('text/html').send(`<!doctype html><meta name="viewport" content="width=device-width"><body style="font-family:system-ui;padding:40px;text-align:center;color:#3B2A20">
-<h2>${ok ? 'Connected' : 'Not connected'}</h2><p>${ok ? 'Your data is on its way. You can close this window.' : 'You can close this window and try again.'}</p>
+  const phone = q.phone === '1';
+  const msg = ok
+    ? (phone ? 'Done. Go back to the iPad: it fills in your numbers by itself. You can close this page.' : 'Your data is on its way. You can close this window.')
+    : (phone ? 'That did not work. Go back to the iPad and try again, or type your numbers there.' : 'You can close this window and try again.');
+  reply.type('text/html').send(`<!doctype html><meta name="viewport" content="width=device-width"><body style="font-family:system-ui;padding:40px;text-align:center;color:#3B2A20;background:#F8F2EA">
+<div style="font-size:56px">${ok ? '✓' : '✕'}</div><h2>${ok ? 'Connected' : 'Not connected'}</h2><p style="font-size:18px;line-height:1.5">${msg}</p>
 <script>try{window.opener&&window.opener.postMessage({nuvoJunction:${ok ? 'true' : 'false'}},'*')}catch(e){};setTimeout(()=>window.close(),900)</script></body>`);
 });
 

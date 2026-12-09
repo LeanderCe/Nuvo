@@ -18,7 +18,7 @@ src/ui/Result.tsx  chat ── POST chat ────► server/ai.ts coachReply
 
 1. **Start.** `POST /api/session` creates a 3-digit pass number. The browser remembers it in `sessionStorage`, so a reload does not lose anything.
 2. **Questions.** `content/questions.json` defines every question in visitor order: check-in C1 to C9, Fitness F1 to F8, Nutrition N1 to N9, Wellbeing B1 to B9. `src/ui/Questions.tsx` renders them by `input` type. Answers are saved with `PUT /api/session/:pass/answers` after every step.
-3. **Wearable (optional).** `src/ui/Wearable.tsx` offers: a Junction login popup, a one-time code for Apple Health (Vital Connect app), manual entry of three numbers, or staff demo data. `server/junction.ts` turns 7 days of data into averages (`weekNumbers`).
+3. **Wearable (optional).** `src/ui/Wearable.tsx` offers: a QR code to sign in on the visitor's own phone (or the same link by email, or a popup on the iPad), a one-time code for Apple Health (Vital Connect app), manual entry of three numbers, or staff demo data. `server/junction.ts` turns 7 days of data into averages (`weekNumbers`).
 4. **Finish.** `POST /api/session/:pass/finish`:
    - `buildPlan(answers)` in `src/rules/plan.ts` makes the full `PlanData` (types in `src/types/index.ts`). This is pure, fast and tested.
    - `personalisePlan()` in `server/ai.ts` asks the AI for the intro, three "because" lines and the chat welcome messages. Every text is checked; if anything fails, the rule text stays.
@@ -58,7 +58,7 @@ src/ui/Result.tsx  chat ── POST chat ────► server/ai.ts coachReply
 | `POST /api/session/:pass/print` | Print double-sided with `lp` |
 | `POST /api/session/:pass/chat` | One coach reply |
 | `POST /api/session/:pass/feedback` | Sign-ups after the plan (waitlist, beta, research) |
-| `POST /api/session/:pass/junction/link`, `/code`, `/demo`; `GET /status` | Wearable connection |
+| `POST /api/session/:pass/junction/link` (`phone: true` adds a QR SVG), `/email`, `/code`, `/demo`; `GET /status` | Wearable connection |
 | `GET /api/sample.pdf` | Sample plan |
 | `GET /api/qr/:id` | QR codes from a fixed allow-list |
 | `GET /staff`, `GET /api/staff`, `POST /api/admin/wipe` | Staff page (needs `STAFF_PIN`) |

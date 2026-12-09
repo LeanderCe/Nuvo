@@ -1198,3 +1198,14 @@ body:has(.shell.dark-q) { background: #2b1a12; }
 @media (prefers-reduced-motion: reduce) { .cv-card, .cv-icon { animation: none; } }
 .station-idle > .flow-bg { position: fixed; inset: -4%; width: 108%; height: 108%; z-index: 0; filter: blur(18px) saturate(1.1); pointer-events: none; }
 .station-idle > .center { position: relative; z-index: 1; }
+/* ---- wearable: sign in on your own phone ---- */
+.connect.phone { display: grid; grid-template-columns: 240px 1fr; gap: 28px; align-items: start; }
+.qr.big { width: 240px; height: 240px; padding: 12px; background: #fff; border-radius: 18px; border: 1.5px solid var(--line, #e4d8c9); box-sizing: border-box; }
+.qr.big svg { width: 100%; height: 100%; display: block; }
+.qr.big.loading { background: repeating-linear-gradient(45deg, #fff, #fff 10px, #f6efe6 10px, #f6efe6 20px); animation: qr-wait 1.2s ease-in-out infinite; }
+@keyframes qr-wait { 50% { opacity: .55; } }
+@media (prefers-reduced-motion: reduce) { .qr.big.loading { animation: none; } }
+.phone-text h3 { font-size: 22px; margin: 0 0 8px; }
+.phone-text ol { margin: 0 0 10px; padding-left: 22px; display: flex; flex-direction: column; gap: 6px; font-size: 17px; }
+.phone-alt { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; margin-top: 6px; }
+@media (max-width: 760px) { .connect.phone { grid-template-columns: 1fr; } }
