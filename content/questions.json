@@ -9,7 +9,6 @@
   "questions": [
     { "id": "C3", "plan": "detail", "station": "checkin", "type": "text", "title": "What's your first name?", "help": "It goes on top of your plan.", "optional": true, "placeholder": "First name" },
     { "id": "C4", "plan": "core", "station": "checkin", "type": "age", "title": "How old are you?", "min": 16, "max": 99, "under16Label": "I'm under 16" },
-    { "id": "L1", "plan": "core", "station": "checkin", "type": "signup", "title": "Where should we send your plan?", "help": "You get your 8-week plan as a PDF by email when you finish.", "incentive": "" },
     { "id": "C5", "plan": "core", "station": "checkin", "type": "single", "title": "Which sex should we use for the estimates?", "help": "Only used for energy and portion estimates.", "options": [ { "value": "female", "label": "Female" }, { "value": "male", "label": "Male" }, { "value": "na", "label": "Prefer not to say" } ] },
     { "id": "C6", "plan": "core", "station": "checkin", "type": "single", "title": "Are you pregnant, or have you had a baby in the last 6 months?", "showIf": "notMale", "options": [ { "value": "no", "label": "No" }, { "value": "yes", "label": "Yes" }, { "value": "na", "label": "Prefer not to say" } ] },
     { "id": "C8", "plan": "core", "station": "checkin", "type": "yesno-list", "title": "Quick safety check", "help": "Seven questions from the PAR-Q+, the standard check trainers use.", "items": [
@@ -95,6 +94,7 @@
       { "text": "I woke up feeling fresh and rested", "anchors": ["At no time", "Some of the time", "Less than half of the time", "More than half of the time", "Most of the time", "All of the time"] },
       { "text": "My daily life has been filled with things that interest me", "anchors": ["At no time", "Some of the time", "Less than half of the time", "More than half of the time", "Most of the time", "All of the time"] } ] },
     { "id": "B1", "plan": "core", "station": "wellbeing", "type": "vision", "title": "In 8 weeks, what would feeling better look like for you?", "help": "Select all that apply. Add your own words if you like.", "options": [
-      { "value": "fall_asleep", "label": "Fall asleep easily" }, { "value": "wake_rested", "label": "Wake up rested" }, { "value": "calmer", "label": "Feel calmer" }, { "value": "switch_off", "label": "Switch off after work" }, { "value": "focus", "label": "Focus better" }, { "value": "mood", "label": "Better mood" } ], "placeholder": "In my own words…" }
+      { "value": "fall_asleep", "label": "Fall asleep easily" }, { "value": "wake_rested", "label": "Wake up rested" }, { "value": "calmer", "label": "Feel calmer" }, { "value": "switch_off", "label": "Switch off after work" }, { "value": "focus", "label": "Focus better" }, { "value": "mood", "label": "Better mood" } ], "placeholder": "In my own words…" },
+    { "id": "L1", "plan": "core", "station": "wellbeing", "type": "signup", "title": "Where should we send your plan?", "help": "You get your 8-week plan as a PDF by email in a moment.", "incentive": "" }
   ]
 }

@@ -4,7 +4,7 @@ Newest first. Add a line here whenever you change how something works and why.
 
 ## 7 Dec 2026 (late night, David's feedback)
 
-- **Lead capture first.** New screen L1 right after age on iPad 1: email is required (the plan is sent there), plus three Yes/No questions that are never pre-set: beta tester, waitlist, more questions later. Under 16 are not asked. Visitors without consent are asked too and get the sample plan by email.
+- **Lead capture first** (moved 9 Dec, see below). New screen L1, at first right after age on iPad 1: email is required (the plan is sent there), plus three Yes/No questions that are never pre-set: beta tester, waitlist, more questions later. Under 16 are not asked. Visitors without consent are asked too and get the sample plan by email.
 - **Saved at once.** The email and the three answers go into `contacts` as soon as they are typed, so a visitor who leaves early is still captured. Staff page: "Download sign-ups (CSV)". The daily wipe deletes emails of people who said No to all three (they only wanted the plan); opt-ins stay until the full wipe.
 - **Incentive text** is `"incentive"` on L1 in `content/questions.json`. Empty for now: the team picks the offer (ideas: 1 free month at launch, early access for the first 100, a small reward at the booth, a raffle). Only write what the team will really give.
 - **The end screen "Stay in touch" is gone.** Finish goes straight to "Enjoy your plan".
@@ -84,3 +84,4 @@ David wanted a game-like "draw your night" screen. The first three Sleep check (
 - **Cooking time question (N7) removed from the flow** (David, 9 Dec 2026). It was tagged `unused` and no rule read it (found by Yannik). The answer type stays in `src/types` so old sessions still load. The stress check (B6) is also unused but stays for now.
 - **Coach names Marcus, Victoria, Daniel** (David, 9 Dec 2026), replacing Ben, Sofia, Elin. The wellbeing coach is now a man with a new photo. Earlier entries above keep the names used at the time.
 - **Sign-up split from Yannik's notes is not built** (David, 9 Dec 2026). Email and opt-ins stay on L1 after the age question.
+- **Email and opt-ins (L1) moved to the end** (David, 9 Dec 2026): L1 is now the last screen, right before the plan is built, because that is the peak of excitement. In 3-iPad mode it is on iPad 3. Trade-off: visitors who leave early are no longer captured.

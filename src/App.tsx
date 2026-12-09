@@ -297,7 +297,7 @@ export function App() {
           <div className="pass">Code {pass}</div>
         </div>
       </header>
-      {'coach' in station && station.coach && <div className="coach-tag" style={{ color: station.color }}>{station.coach as string}</div>}
+      {'coach' in station && station.coach && q.type !== 'signup' && <div className="coach-tag" style={{ color: station.color }}>{station.coach as string}</div>}
       {REVIEW && q.plan && q.type !== 'info' && (
         <div className={`review-tag ${q.plan}`}>
           {q.id}: {q.plan === 'core' ? 'Builds the PDF or a safety rule (no skip)' : q.plan === 'detail' ? 'Only fine-tunes one line in the PDF (can skip)' : 'Not used in the PDF at all (can skip)'}

@@ -130,3 +130,4 @@ Update (8 Dec, later): "How do you eat?" (N4, answer cards with line symbols) an
 - Selection hints use one style: "Select all that apply.", "Select up to N.", "Select one." (Yannik).
 - Coaches are Marcus (Fitness), Victoria (Nutrition) and Daniel (Wellbeing) since 9 Dec (David asked for more formal, mature names; Daniel has a new photo on the wellbeing blue).
 - Sign-up confetti is bigger and slower (120 pieces, about 3 s, with a gentle sway; David 9 Dec).
+- The email and opt-in screen (L1) is the last screen before the plan is built, with no coach line above it (David, 9 Dec).
