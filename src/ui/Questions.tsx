@@ -1,4 +1,4 @@
-import { useRef } from 'react';
+import { useRef, useState } from 'react';
 import type { Answers } from '../types';
 import { Plus } from 'lucide-react';
 import { Roller } from './Roller';
@@ -227,7 +227,7 @@ export function QuestionView({ q, a, update, onAuto }: { q: Q; a: Answers; updat
         <div>
           {head}
           <p className="consent">{q.body}</p>
-          <ChoiceCards qid={q.id} options={q.options!} value={v} onChange={(x) => { update({ C2: x }); setTimeout(onAuto, 260); }} />
+          <ChoiceCards qid={q.id} options={q.options!} value={v} onChange={(x) => update({ C2: x })} />
           {v === 'decline' && <p className="help">No problem. You'll get a sample plan to take home instead.</p>}
         </div>
       );
@@ -267,7 +267,7 @@ export function QuestionView({ q, a, update, onAuto }: { q: Q; a: Answers; updat
             <div className={`cards pills q-${q.id}`}>
               {q.options!.map((o, i) => (
                 <button key={String(o.value)} className={`pill ${v === o.value ? 'on' : ''}`} style={{ ['--i' as any]: i }} aria-pressed={v === o.value}
-                  onClick={() => { update({ [q.id]: o.value } as any); setTimeout(onAuto, 320); }}>{o.label}</button>
+                  onClick={() => update({ [q.id]: o.value } as any)}>{o.label}</button>
               ))}
             </div>
           </div>
@@ -275,7 +275,7 @@ export function QuestionView({ q, a, update, onAuto }: { q: Q; a: Answers; updat
       return (
         <div>
           {head}
-          <ChoiceCards qid={q.id} options={q.options!} value={v} onChange={(x) => { update({ [q.id]: x } as any); if (!q.withText) setTimeout(onAuto, 320); }} />
+          <ChoiceCards qid={q.id} options={q.options!} value={v} onChange={(x) => update({ [q.id]: x } as any)} />
           {q.withText && (
             <>
               <p className="help" style={{ marginTop: 24 }}>{q.withText}</p>
@@ -342,7 +342,7 @@ export function QuestionView({ q, a, update, onAuto }: { q: Q; a: Answers; updat
           {head}
           <div className="circles">
             {Array.from({ length: (q.max ?? 7) - (q.min ?? 0) + 1 }, (_, i) => i + (q.min ?? 0)).map((n) => (
-              <button key={n} className={`circle ${v === n ? 'on' : ''}`} onClick={() => { update({ [q.id]: n } as any); setTimeout(onAuto, 220); }}>{n}</button>
+              <button key={n} className={`circle ${v === n ? 'on' : ''}`} onClick={() => update({ [q.id]: n } as any)}>{n}</button>
             ))}
           </div>
         </div>
@@ -455,7 +455,7 @@ export function QuestionView({ q, a, update, onAuto }: { q: Q; a: Answers; updat
             <NumDial label="Height" unit="cm" min={130} max={220} def={170} value={n2.heightCm} onChange={(n) => update({ N2: { ...n2, skipped: false, heightCm: n } })} />
             <NumDial label="Weight" unit="kg" min={35} max={200} def={70} value={n2.weightKg} onChange={(n) => update({ N2: { ...n2, skipped: false, weightKg: n } })} />
           </div>
-          <button className={`chip ${n2.skipped ? 'on' : ''}`} onClick={() => { update({ N2: { skipped: true } }); setTimeout(onAuto, 220); }}>{q.skipLabel}</button>
+          <button className={`chip ${n2.skipped ? 'on' : ''}`} onClick={() => update({ N2: { skipped: true } })}>{q.skipLabel}</button>
         </div>
       );
     }
@@ -482,44 +482,82 @@ export function QuestionView({ q, a, update, onAuto }: { q: Q; a: Answers; updat
   }
 }
 
+
+/**
+ * Drag logic shared by the age, height and weight dials (David, 9 Dec: "has to go with the finger").
+ * While the finger is down the wheel turns continuously with it (frac = the part between two numbers),
+ * the value changes as each number passes the marker, and on release the wheel settles gently on the nearest number.
+ * Trackpad and mouse wheel are summed up, so one flick moves a few numbers instead of flying to the end.
+ */
+function useDial(shown: number, min: number, max: number, set: (n: number) => void, px: number) {
+  const [frac, setFrac] = useState(0);
+  const [dragging, setDragging] = useState(false);
+  const drag = useRef<{ y: number; start: number; moved: boolean } | null>(null);
+  const wheelAcc = useRef(0);
+  const end = (e: React.PointerEvent) => {
+    const d = drag.current; drag.current = null; setDragging(false); setFrac(0);
+    if (d && !d.moved) {
+      // a tap on a number picks it
+      const el = document.elementFromPoint(e.clientX, e.clientY) as HTMLElement | null;
+      const n = Number(el?.closest('[data-n]')?.getAttribute('data-n'));
+      if (Number.isFinite(n) && n > 0) set(n);
+      else set(shown);
+    }
+  };
+  return {
+    frac, dragging,
+    handlers: {
+      onPointerDown: (e: React.PointerEvent) => {
+        e.preventDefault(); (e.currentTarget as HTMLElement).focus();
+        (e.currentTarget as HTMLElement).setPointerCapture?.(e.pointerId);
+        drag.current = { y: e.clientY, start: shown, moved: false }; setDragging(true);
+      },
+      onPointerMove: (e: React.PointerEvent) => {
+        const d = drag.current; if (!d) return;
+        const dy = d.y - e.clientY;
+        if (Math.abs(dy) > 6) d.moved = true;
+        if (!d.moved) return;
+        const raw = d.start + dy / px;
+        const n = Math.max(min, Math.min(max, Math.round(raw)));
+        const f = raw - n;
+        setFrac(Math.abs(f) > 0.5 ? Math.sign(f) * 0.5 * 0.35 : f); // a soft stop at both ends
+        if (n !== shown) set(n);
+      },
+      onPointerUp: end,
+      onPointerCancel: () => { drag.current = null; setDragging(false); setFrac(0); },
+      onWheel: (e: React.WheelEvent) => {
+        wheelAcc.current += e.deltaY;
+        const steps = Math.trunc(wheelAcc.current / 40);
+        if (steps) { wheelAcc.current -= steps * 40; set(Math.max(min, Math.min(max, shown + steps))); }
+      },
+    },
+  };
+}
+
 /** Age dial: numbers sit on a big circle (WOVE-style). Swipe up or down, scroll, use the arrow keys or tap a number. */
 const AGE_MIN = 10, AGE_MAX = 99, AGE_STEP = 18; // degrees between two numbers
 function AgeDial({ value, onChange }: { value?: number; onChange: (n: number) => void }) {
   const shown = value ?? 25;
-  const latest = useRef(shown);
-  latest.current = shown;
-  const drag = useRef<{ y: number; start: number; moved: boolean } | null>(null);
-  const moved = useRef(false);
-  const box = useRef<HTMLDivElement>(null);
-  const set = (n: number) => { latest.current = Math.max(AGE_MIN, Math.min(AGE_MAX, n)); onChange(latest.current); };
+  const set = (n: number) => onChange(Math.max(AGE_MIN, Math.min(AGE_MAX, n)));
+  const dial = useDial(shown, AGE_MIN, AGE_MAX, set, 40);
   const nums: number[] = [];
   for (let n = Math.max(AGE_MIN, shown - 3); n <= Math.min(AGE_MAX, shown + 3); n++) nums.push(n);
   return (
-    <div ref={box}
-      className={`agedial ${value === undefined ? 'unset' : ''}`}
+    <div
+      className={`agedial ${value === undefined ? 'unset' : ''} ${dial.dragging ? 'dragging' : ''}`}
       role="slider" tabIndex={0} aria-label="Age" aria-valuemin={AGE_MIN} aria-valuemax={AGE_MAX} aria-valuenow={value}
       onKeyDown={(e) => {
-        if (e.key === 'ArrowDown' || e.key === 'ArrowRight') { e.preventDefault(); set(latest.current + 1); }
-        if (e.key === 'ArrowUp' || e.key === 'ArrowLeft') { e.preventDefault(); set(latest.current - 1); }
+        if (e.key === 'ArrowDown' || e.key === 'ArrowRight') { e.preventDefault(); set(shown + 1); }
+        if (e.key === 'ArrowUp' || e.key === 'ArrowLeft') { e.preventDefault(); set(shown - 1); }
       }}
-      onWheel={(e) => { if (Math.abs(e.deltaY) > 4) set(latest.current + (e.deltaY > 0 ? 1 : -1)); }}
-      onPointerDown={(e) => { e.preventDefault(); box.current?.focus(); moved.current = false; drag.current = { y: e.clientY, start: shown, moved: false };  }}
-      onPointerMove={(e) => {
-        const d = drag.current; if (!d) return;
-        const steps = Math.round((d.y - e.clientY) / 34); // swipe up = older
-        if (steps !== 0) d.moved = moved.current = true;
-        if (d.moved && d.start + steps !== latest.current) set(d.start + steps);
-      }}
-      onPointerUp={() => { drag.current = null; }}
-      onPointerCancel={() => { drag.current = null; }}
+      {...dial.handlers}
     >
       <div className="ad-ring" />
-      <div className="ad-wheel" style={{ transform: `rotate(${-shown * AGE_STEP}deg)` }}>
+      <div className="ad-wheel" style={{ transform: `rotate(${-(shown + dial.frac) * AGE_STEP}deg)` }}>
         {nums.map((n) => (
-          <div key={n} className={`ad-item ${n === shown ? 'cur' : ''}`} style={{ transform: `rotate(${n * AGE_STEP}deg)`, opacity: Math.max(0, 1 - Math.abs(n - shown) * 0.3) }}>
+          <div key={n} className={`ad-item ${n === shown ? 'cur' : ''}`} style={{ transform: `rotate(${n * AGE_STEP}deg)`, opacity: Math.max(0, 1 - Math.abs(n - shown - dial.frac) * 0.3) }}>
             <i className="ad-dot" />
-            <button type="button" className="ad-num" tabIndex={-1}
-              onClick={() => { if (!moved.current) set(n); }}>{n}</button>
+            <button type="button" className="ad-num" tabIndex={-1} data-n={n}>{n}</button>
           </div>
         ))}
       </div>
@@ -535,39 +573,26 @@ function AgeDial({ value, onChange }: { value?: number; onChange: (n: number) =>
 /** Number dial for height and weight: the same circle as the age dial, on a light page (David, 9 Dec). */
 function NumDial({ value, def, min, max, unit, label, onChange }: { value?: number; def: number; min: number; max: number; unit: string; label: string; onChange: (n: number) => void }) {
   const shown = value ?? def;
-  const latest = useRef(shown);
-  latest.current = shown;
-  const drag = useRef<{ y: number; start: number; moved: boolean } | null>(null);
-  const moved = useRef(false);
-  const box = useRef<HTMLDivElement>(null);
-  const set = (n: number) => { latest.current = Math.max(min, Math.min(max, n)); onChange(latest.current); };
+  const set = (n: number) => onChange(Math.max(min, Math.min(max, n)));
+  const dial = useDial(shown, min, max, set, 30);
   const nums: number[] = [];
   for (let n = Math.max(min, shown - 3); n <= Math.min(max, shown + 3); n++) nums.push(n);
   return (
-    <div ref={box}
-      className={`agedial numdial ${value === undefined ? 'unset' : ''}`}
+    <div
+      className={`agedial numdial ${value === undefined ? 'unset' : ''} ${dial.dragging ? 'dragging' : ''}`}
       role="slider" tabIndex={0} aria-label={label} aria-valuemin={min} aria-valuemax={max} aria-valuenow={value}
       onKeyDown={(e) => {
-        if (e.key === 'ArrowDown' || e.key === 'ArrowRight') { e.preventDefault(); set(latest.current + 1); }
-        if (e.key === 'ArrowUp' || e.key === 'ArrowLeft') { e.preventDefault(); set(latest.current - 1); }
+        if (e.key === 'ArrowDown' || e.key === 'ArrowRight') { e.preventDefault(); set(shown + 1); }
+        if (e.key === 'ArrowUp' || e.key === 'ArrowLeft') { e.preventDefault(); set(shown - 1); }
       }}
-      onWheel={(e) => { if (Math.abs(e.deltaY) > 4) set(latest.current + (e.deltaY > 0 ? 1 : -1)); }}
-      onPointerDown={(e) => { e.preventDefault(); box.current?.focus(); moved.current = false; drag.current = { y: e.clientY, start: shown, moved: false }; }}
-      onPointerMove={(e) => {
-        const d = drag.current; if (!d) return;
-        const steps = Math.round((d.y - e.clientY) / 30);
-        if (steps !== 0) d.moved = moved.current = true;
-        if (d.moved && d.start + steps !== latest.current) set(d.start + steps);
-      }}
-      onPointerUp={() => { drag.current = null; }}
-      onPointerCancel={() => { drag.current = null; }}
+      {...dial.handlers}
     >
       <div className="ad-ring" />
-      <div className="ad-wheel" style={{ transform: `rotate(${-shown * AGE_STEP}deg)` }}>
+      <div className="ad-wheel" style={{ transform: `rotate(${-(shown + dial.frac) * AGE_STEP}deg)` }}>
         {nums.map((n) => (
-          <div key={n} className={`ad-item ${n === shown ? 'cur' : ''}`} style={{ transform: `rotate(${n * AGE_STEP}deg)`, opacity: Math.max(0, 1 - Math.abs(n - shown) * 0.3) }}>
+          <div key={n} className={`ad-item ${n === shown ? 'cur' : ''}`} style={{ transform: `rotate(${n * AGE_STEP}deg)`, opacity: Math.max(0, 1 - Math.abs(n - shown - dial.frac) * 0.3) }}>
             <i className="ad-dot" />
-            <button type="button" className="ad-num" tabIndex={-1} onClick={() => { if (!moved.current) set(n); }}>{n}</button>
+            <button type="button" className="ad-num" tabIndex={-1} data-n={n}>{n}</button>
           </div>
         ))}
       </div>
@@ -579,17 +604,29 @@ function NumDial({ value, def, min, max, unit, label, onChange }: { value?: numb
 /** One column of a time wheel: the value in the middle, its neighbours fading above and below. */
 function WheelCol({ value, values, onChange, fmt }: { value: number; values: number[]; onChange: (n: number) => void; fmt: (n: number) => string }) {
   const i = Math.max(0, values.indexOf(value));
-  const drag = useRef<{ y: number; i: number } | null>(null);
-  const at = (k: number) => values[(k + values.length) % values.length];
+  const drag = useRef<{ y: number; i: number; moved: boolean } | null>(null);
+  const [off, setOff] = useState(0); // px the column is pulled by the finger, between two numbers
+  const wheelAcc = useRef(0);
+  const ROW = 44;
+  const at = (k: number) => values[((k % values.length) + values.length) % values.length];
   return (
-    <div className="tw-col" onWheel={(e) => { if (Math.abs(e.deltaY) > 4) onChange(at(i + (e.deltaY > 0 ? 1 : -1))); }}
-      onPointerDown={(e) => { drag.current = { y: e.clientY, i }; (e.currentTarget as Element).setPointerCapture?.(e.pointerId); }}
-      onPointerMove={(e) => { const d = drag.current; if (!d) return; const steps = Math.round((d.y - e.clientY) / 30); if (at(d.i + steps) !== value) onChange(at(d.i + steps)); }}
-      onPointerUp={(e) => { const d = drag.current; drag.current = null; if (d && Math.abs(d.y - e.clientY) < 6) { const r = (e.currentTarget as Element).getBoundingClientRect(); const y = e.clientY - r.top; if (y < r.height / 3) onChange(at(i - 1)); else if (y > (r.height * 2) / 3) onChange(at(i + 1)); } }}
-      onPointerCancel={() => { drag.current = null; }}>
-      <span className="tw-n far">{fmt(at(i - 1))}</span>
-      <span className="tw-n cur" key={value}>{fmt(value)}</span>
-      <span className="tw-n far">{fmt(at(i + 1))}</span>
+    <div className={`tw-col ${drag.current ? 'dragging' : ''}`}
+      onWheel={(e) => { wheelAcc.current += e.deltaY; const st = Math.trunc(wheelAcc.current / 40); if (st) { wheelAcc.current -= st * 40; onChange(at(i + st)); } }}
+      onPointerDown={(e) => { drag.current = { y: e.clientY, i, moved: false }; (e.currentTarget as Element).setPointerCapture?.(e.pointerId); }}
+      onPointerMove={(e) => {
+        const d = drag.current; if (!d) return;
+        const dy = d.y - e.clientY; if (Math.abs(dy) > 6) d.moved = true; if (!d.moved) return;
+        const raw = dy / ROW; const st = Math.round(raw);
+        setOff(-(raw - st) * ROW);
+        if (at(d.i + st) !== value) onChange(at(d.i + st));
+      }}
+      onPointerUp={(e) => { const d = drag.current; drag.current = null; setOff(0); if (d && !d.moved) { const r = (e.currentTarget as Element).getBoundingClientRect(); const y = e.clientY - r.top; if (y < r.height / 3) onChange(at(i - 1)); else if (y > (r.height * 2) / 3) onChange(at(i + 1)); } }}
+      onPointerCancel={() => { drag.current = null; setOff(0); }}>
+      <div className="tw-inner" style={{ transform: `translateY(${off}px)`, transition: off === 0 ? 'transform .25s cubic-bezier(.25,.8,.3,1)' : 'none' }}>
+        <span className="tw-n far">{fmt(at(i - 1))}</span>
+        <span className="tw-n cur">{fmt(value)}</span>
+        <span className="tw-n far">{fmt(at(i + 1))}</span>
+      </div>
     </div>
   );
 }

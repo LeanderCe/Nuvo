@@ -1209,3 +1209,44 @@ body:has(.shell.dark-q) { background: #2b1a12; }
 .phone-text ol { margin: 0 0 10px; padding-left: 22px; display: flex; flex-direction: column; gap: 6px; font-size: 17px; }
 .phone-alt { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; margin-top: 6px; }
 @media (max-width: 760px) { .connect.phone { grid-template-columns: 1fr; } }
+/* code tiles on the code page and the end-of-section pages (David, 9 Dec) */
+.cv-code { display: flex; gap: 14px; margin: 6px 0 4px; }
+.cv-code span {
+  width: 96px; height: 116px; border-radius: 26px; display: grid; place-items: center;
+  font-size: 68px; font-weight: 700; font-variant-numeric: tabular-nums; color: #fff;
+  background: linear-gradient(160deg, rgba(255, 255, 255, 0.26), rgba(255, 255, 255, 0.06));
+  border: 1px solid rgba(255, 255, 255, 0.38);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.6), 0 20px 40px -22px rgba(0, 0, 0, 0.6);
+  animation: cv-digit .6s cubic-bezier(.2, 1.2, .4, 1) both; animation-delay: calc(.15s + var(--i) * .12s);
+}
+@keyframes cv-digit { from { opacity: 0; transform: translateY(14px) scale(.9); } to { opacity: 1; transform: none; } }
+.cv-lead b { color: #fff; }
+.cv-next { margin-top: 10px; color: #fff6ec; border-color: rgba(255, 246, 236, 0.4); background: transparent; }
+@media (prefers-reduced-motion: reduce) { .cv-code span { animation: none; } }
+/* dials and wheels follow the finger (David, 9 Dec): no spring while dragging, a calm settle after */
+.ad-wheel { transition: transform .32s cubic-bezier(.25, .8, .3, 1); }
+.agedial.dragging .ad-wheel, .agedial.dragging .ad-item { transition: none; }
+.tw-inner { display: flex; flex-direction: column; align-items: center; will-change: transform; }
+.tw-n.cur { animation: none; }
+.roller { touch-action: none; }
+
+/* "Email me the link instead": small inline email field on the tracker screen */
+.mail-link { display: flex; gap: 8px; align-items: center; flex: 1 1 100%; }
+.mail-link input { flex: 1; min-width: 0; height: 48px; border-radius: 14px; border: 1px solid var(--line, #E4D8C9); padding: 0 14px; font: inherit; font-size: 17px; background: #fff; }
+.mail-link .btn { height: 48px; }
+
+/* ---------- iPad held upright (portrait), 9 Dec test run ----------
+   Checked at 820 x 1180 (iPad 10th gen) and 1024 x 1366 (iPad Pro 12.9). */
+.nt-strip { margin: 0 30px; }
+@media (max-width: 1000px) {
+  /* flex: 1 has a 0 basis, which collapsed the plan preview to a thin strip in one column */
+  .planframe { flex: none; }
+}
+@media (orientation: portrait) {
+  .result { grid-template-columns: 1fr; grid-template-rows: auto auto; height: auto; min-height: 100vh; max-width: 1000px; }
+  .planframe { flex: none; height: 56vh; }
+  .chat { height: 62vh; }
+  /* height and weight: one dial above the other, so the numbers are not cut off */
+  .numdials { grid-template-columns: 1fr; gap: 0; }
+  .numdial { height: 380px; }
+}

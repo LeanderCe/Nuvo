@@ -291,16 +291,19 @@ app.post<{ Params: { pass: string }; Body: { provider?: string; returnUrl?: stri
   }
 });
 
-/** Same sign-in page, sent to the email the visitor typed at the start. */
-app.post<{ Params: { pass: string }; Body: { provider?: string; returnUrl?: string; label?: string } }>('/api/session/:pass/junction/email', async (req, reply) => {
+/** Same sign-in page, sent by email: to the address typed on the tracker screen, or the one already saved (S1). */
+app.post<{ Params: { pass: string }; Body: { provider?: string; returnUrl?: string; label?: string; email?: string } }>('/api/session/:pass/junction/email', async (req, reply) => {
   if (!junction.JUNCTION_ENABLED || !MAIL_ENABLED) return reply.code(503).send({ error: 'Email or wearables not set up' });
   const r = getRow(req.params.pass);
   const a = (r ? JSON.parse(r.answers || '{}') : {}) as Answers;
-  if (!isEmail(a.S1)) return reply.code(400).send({ error: 'No email address yet' });
+  const to = isEmail(req.body?.email) ? req.body!.email!.trim() : isEmail(a.S1) ? a.S1.trim() : '';
+  if (!to) return reply.code(400).send({ error: 'No email address yet' });
   try {
     const { url } = await junctionLinkFor(req.params.pass, originOf(req, req.body?.returnUrl), req.body?.provider, true);
-    await sendLinkMail(a.S1.trim(), a.C3, String(req.body?.label || 'your watch').slice(0, 40), url, DATA);
-    return { sentTo: a.S1.trim() };
+    await sendLinkMail(to, a.C3, String(req.body?.label || 'your watch').slice(0, 40), url, DATA);
+    // keep the address so the sign-up screen at the end is already filled in (opt-ins are still asked there)
+    if (r && to !== a.S1) save(r.pass, { answers: { ...a, S1: to } });
+    return { sentTo: to };
   } catch (e) {
     return reply.code(502).send({ error: (e as Error).message });
   }

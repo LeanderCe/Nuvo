@@ -12,7 +12,7 @@ import { QuestionView, type Q } from './ui/Questions';
 import { Wearable } from './ui/Wearable';
 import { Signup, isEmail } from './ui/Signup';
 import { Result } from './ui/Result';
-import { Cover, COVER } from './ui/Cover';
+import { Cover, COVER, CodePage, SectionEnd } from './ui/Cover';
 
 const QUESTIONS = content.questions as unknown as Q[];
 const STATIONS = content.stations;
@@ -139,7 +139,7 @@ export function App() {
       setAnswers(answersRef.current);
       setIdx(0);
       remember(s.pass, 0);
-      if (mode === '1') return setPhase('code');
+      if (mode === '1' || mode === 'all') return setPhase('code');
       const sample = answersRef.current.C2 === 'decline' || answersRef.current.C4 === 'under16';
       if (sample) { if (mode === '3') await finish(s.pass); else setPhase('handover'); return; } // nothing to ask: sample plan
       const gaps = NEEDS[mode].filter((n) => !n.stations.every((st) => sectionDone(st, answersRef.current, [])));
@@ -156,7 +156,12 @@ export function App() {
     setAnswers(answersRef.current);
   }
 
+  const lastNav = useRef(0);
   async function next() {
+    // a quick second tap on Continue must not also answer the next page
+    const now = Date.now();
+    if (now - lastNav.current < 600) return;
+    lastNav.current = now;
     // an age under 16 ends the questions, as the old "I'm under 16" button did
     if (q?.type === 'age' && typeof answersRef.current.C4 === 'number' && answersRef.current.C4 < 16) {
       return setPhase('underage'); // nothing is saved; the screen goes back to the start by itself
@@ -211,19 +216,14 @@ export function App() {
   }
   const canSkip = !!q && (q.plan === 'detail' || q.plan === 'unused') && q.type !== 'info';
 
-  const back = () => { const i = Math.max(0, idx - 1); setIdx(i); if (pass) remember(pass, i); };
+  const back = () => { lastNav.current = Date.now(); const i = Math.max(0, idx - 1); setIdx(i); if (pass) remember(pass, i); };
 
   // ---------- screens ----------
   if (phase === 'start') return <Start mode={mode} onStart={begin} error={error} health={health} />;
   if (phase === 'code')
     return (
-      <Shell className={`station-idle ${STATION_LOOK[mode].cls}`}>
-        <div className="center">
-          <p className="tagline">Your code for today</p>
-          <div className="code-big" aria-label={`Your code is ${pass}`}>{pass}</div>
-          <p className="lead light">Remember it or take a photo. You type it in on iPad 2 and iPad 3.</p>
-          <button className="btn primary xl" onClick={() => setPhase('flow')}>Got it, let’s start</button>
-        </div>
+      <Shell className="cover-shell">
+        <CodePage code={pass} stations={mode === '1'} onGo={() => setPhase('flow')} />
       </Shell>
     );
   if (phase === 'missing')
@@ -240,9 +240,13 @@ export function App() {
       </Shell>
     );
   if (phase === 'handover')
-    return (
+    return mode === '1' || mode === '2' ? (
+      <Shell className="cover-shell">
+        <SectionEnd area={mode === '1' ? 'fitness' : 'nutrition'} name={answers.C3?.trim()} code={pass} onNext={reset} />
+      </Shell>
+    ) : (
       <Shell className={`station-idle ${STATION_LOOK[mode].cls}`}>
-        <Handover name={answers.C3} pass={pass} next={NEXT_TABLE[mode]!} onNext={reset} />
+        <Handover name={answers.C3} pass={pass} next={NEXT_TABLE[mode] ?? ''} onNext={reset} />
       </Shell>
     );
   if (phase === 'building')
@@ -481,7 +485,9 @@ function Start({ mode, onStart, error, health }: { mode: Mode; onStart: (p?: str
     if (rects.length !== 3) return onStart(undefined, true);
     const b = playBurst(rects);
     burstRef.current = b;
-    b.done.then(() => onStart(undefined, true)); // the colour fades away once the first question is on screen (unmount below)
+    // David 9 Dec: no long hold in the three colours. The next page loads while the colour is still flowing,
+    // and the colour fades out as soon as that page is on screen (unmount below).
+    setTimeout(() => onStart(undefined, true), 750);
   }
   if (mode !== 'all') {
     // one iPad per area: dark screen with the coach of this station

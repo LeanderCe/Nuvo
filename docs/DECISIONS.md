@@ -86,3 +86,12 @@ David wanted a game-like "draw your night" screen. The first three Sleep check (
 - **Coach names Marcus, Victoria, Daniel** (David, 9 Dec 2026), replacing Ben, Sofia, Elin. The wellbeing coach is now a man with a new photo. Earlier entries above keep the names used at the time.
 - **Sign-up split from Yannik's notes is not built** (David, 9 Dec 2026). Email and opt-ins stay on L1 after the age question.
 - **Email and opt-ins (L1) moved to the end** (David, 9 Dec 2026): L1 is now the last screen, right before the plan is built, because that is the peak of excitement. In 3-iPad mode it is on iPad 3. Trade-off: visitors who leave early are no longer captured.
+
+## Fixes after the 9 Dec test run (David)
+- **No page moves on by itself.** All auto-advance after a tap is removed; only Continue (or Enter in a text field) moves on. Continue ignores a second tap within 600 ms, so a double tap can't skip a page.
+- **Sliders and dials follow the finger.** The roller uses a critically damped spring, keeps the grab offset and ignores a cancelled touch. Dials turn continuously while dragging and snap on release.
+- **Intro.** After the start animation the app moves on after 750 ms instead of waiting for the full colour wash.
+- **Code page.** The visitor's 3-digit code is now its own glass page right after the start screen (one device and iPad 1).
+- **End-of-section pages.** After Fitness (iPad 1) and after Nutrition (iPad 2) a page says "End of the … section", names the next iPad and shows the code again. David wrote "after the fitness section, after the well-being section"; we read that as "every section that ends with a move to the next iPad". The last section ends with the plan, so it gets no such page. Ask David if he meant something else.
+- **Printed plan = v8 template.** `server/template.ts` now follows the team's v8 Inter template. Numbers still come only from PlanData; the cut levels still keep every persona on two pages.
+- **Email me the link.** The email is asked at the end now, so the tracker screen has a small email field for the sign-in link. The address is saved as S1 and fills in the sign-up screen later; the opt-ins are still asked there.

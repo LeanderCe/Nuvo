@@ -31,13 +31,13 @@ A calm, natural wellness brand. Linen and stone walls, deep espresso brown (the 
 | Wellbeing / Daniel | `#9FB4D6` | coach colour |
 | Logo line | `#E5865E` `#91A9D7` `#9BB786` | the three segments under the wordmark |
 
-All tokens are CSS variables at the end of `src/styles.css`. The printed plan uses its own copy in `server/template.ts` (from the Jonas sample).
+All tokens are CSS variables at the end of `src/styles.css`. The printed plan uses its own copy in `server/template.ts`: the team's v8 plan template (Inter, espresso hero, coach modules with photos, opaque colours only). Its logo, italic font and drawings live in `assets/plan/` (drawings: `python3 assets/plan/src/export_art.py`).
 
 ## Type
 
 - The logo is an SVG, not a font.
 - **Inter** for all text. Headings at weight 650 with tight letter spacing.
-- **Fraunces italic**: only the visitor's quote on the plan.
+- **Inter italic**: only the visitor's quote on the plan (v8 template, 9 Dec).
 
 Fonts are embedded so the kiosk works offline. Do not switch to Google Fonts links in the app.
 
@@ -131,3 +131,7 @@ Update (8 Dec, later): "How do you eat?" (N4, answer cards with line symbols) an
 - Coaches are Marcus (Fitness), Victoria (Nutrition) and Daniel (Wellbeing) since 9 Dec (David asked for more formal, mature names; Daniel has a new photo on the wellbeing blue).
 - Sign-up confetti is bigger and slower (120 pieces, about 3 s, with a gentle sway; David 9 Dec).
 - The email and opt-in screen (L1) is the last screen before the plan is built, with no coach line above it (David, 9 Dec).
+
+
+## iPad held upright (9 Dec 2026)
+Every screen is checked at 820 x 1180 (iPad 10th gen) and 1024 x 1366 (iPad Pro 12.9), besides landscape. In portrait the height and weight dials stack, and the result page shows the plan above the chat. `PORTRAIT=1 npx tsx scripts/e2e-stations.ts` runs the three iPads upright.
