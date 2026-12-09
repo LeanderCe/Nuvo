@@ -837,7 +837,7 @@ body {
 }
 .beta-face.front {
   display: grid; grid-template-columns: 1fr auto; grid-template-areas: 'top top' 'bar bar' 'title btns' 'sub btns'; column-gap: 18px; row-gap: 6px; align-items: center;
-  background: linear-gradient(160deg, #4a3326, #2e1f17); color: #fbf3ea;
+  background: radial-gradient(120% 95% at 50% 125%, #8a4b2a 0%, rgba(36, 23, 15, 0) 70%), linear-gradient(180deg, #262524 0%, #24170f 100%); color: #fbf3ea; /* charcoal into brown with ember glow, same as the plan email (David, 10 Dec) */
   box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.18), 0 22px 44px -22px rgba(46, 31, 23, 0.7);
 }
 .beta-top { grid-area: top; display: flex; justify-content: space-between; align-items: center; }
@@ -855,10 +855,10 @@ body {
 .beta-face.front .chip { background: rgba(255, 255, 255, 0.1); border-color: rgba(255, 255, 255, 0.3); color: #fbf3ea; }
 .beta-face.front .chip.on { background: #fbf3ea; color: var(--esp); border-color: #fff; }
 .beta-face.front .chip:disabled { opacity: 0.4; }
-.beta-card.full .beta-face.front { background: linear-gradient(160deg, #5a463a, #3a2c23); }
+.beta-card.full .beta-face.front { background: linear-gradient(180deg, #3a3836, #2a211c); }
 .beta-face.back {
   position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; text-align: center;
-  background: radial-gradient(120% 120% at 20% 0%, #6b4630, #2e1f17 60%); color: #fbf3ea;
+  background: radial-gradient(120% 95% at 50% 125%, #8a4b2a 0%, rgba(36, 23, 15, 0) 70%), linear-gradient(180deg, #262524 0%, #24170f 100%); color: #fbf3ea;
   box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.2), 0 0 0 1px rgba(245, 220, 195, 0.25), 0 26px 50px -22px rgba(46, 31, 23, 0.8);
   transform: rotateY(-180deg);
 }
