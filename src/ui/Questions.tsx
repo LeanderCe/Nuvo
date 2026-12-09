@@ -5,7 +5,11 @@ import { Roller } from './Roller';
 import { ICONS } from './icons';
 import { ruledOutByDiet } from '../rules/nutrition';
 import { CoachHello } from './CoachHello';
-import { MoonCards, LenaChat, PictureRows } from './CheckFormats';
+import { MoonCards, PictureRows } from './CheckFormats';
+import { Tornado, ShieldCheck, Signpost, Layers } from 'lucide-react';
+
+/** Stress check: one picture per statement (control, confidence, things going your way, piling up) */
+const STRESS_GLYPHS = [Tornado, ShieldCheck, Signpost, Layers].map((I, k) => <I key={k} size={44} strokeWidth={1.6} />);
 import { NightTimeline } from './NightTimeline';
 
 /** "image" shows a photo tile (food dislikes); "tags" are food tags that a diet can rule out */
@@ -27,7 +31,7 @@ export interface Q {
   max?: number;
   min?: number;
   /** "slider": show a single choice or a number as a touch slider */
-  ui?: 'slider' | 'pills' | 'cards' | 'chat' | 'pictures';
+  ui?: 'slider' | 'pills' | 'cards' | 'pictures';
   showIf?: string;
   /** core = builds the PDF or a safety rule (no skip); detail = fine-tunes one line; unused = not in the PDF */
   plan?: 'core' | 'detail' | 'unused';
@@ -300,10 +304,10 @@ export function QuestionView({ q, a, update, onAuto }: { q: Q; a: Answers; updat
       // 1 to 10 rollers; the visitor must move or tap each one
       const arr: (number | undefined)[] = Array.isArray(v) ? v : [];
       const set = (i: number, n: number) => { const x = [...arr]; x[i] = n; update({ [q.id]: x } as any); };
-      if (q.ui === 'chat') return (
+      if (q.ui === 'cards') return (
         <div>
           {head}
-          <LenaChat items={q.items!} values={arr} onSet={set} />
+          <MoonCards icon="stress" numbers glyphs={STRESS_GLYPHS} items={q.items!} values={arr} onSet={set} />
         </div>
       );
       return (
