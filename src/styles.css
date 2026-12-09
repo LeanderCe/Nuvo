@@ -951,7 +951,7 @@ body {
 .shell .list .row.ans-yes { background: linear-gradient(160deg, rgba(228, 238, 217, 0.85), rgba(201, 219, 183, 0.45)); }
 .shell .list .row.ans-no { background: linear-gradient(160deg, rgba(226, 233, 246, 0.85), rgba(196, 210, 236, 0.45)); }
 /* light answer cards get a stronger glass edge so they read as glass over the coloured light */
-.shell.light-q.st-nutrition .cc:not(.on), .shell.light-q.st-wellbeing .cc:not(.on), .shell.light-q.st-fitness .cc:not(.on) {
+.shell.light-q.st-nutrition .cc:not(.on):not(.photo), .shell.light-q.st-wellbeing .cc:not(.on):not(.photo), .shell.light-q.st-fitness .cc:not(.on):not(.photo) {
   background: linear-gradient(160deg, rgba(255, 255, 255, 0.8), rgba(255, 255, 255, 0.42));
   border-color: rgba(255, 255, 255, 0.92);
   backdrop-filter: blur(20px) saturate(1.7); -webkit-backdrop-filter: blur(20px) saturate(1.7);
