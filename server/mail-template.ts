@@ -1,6 +1,6 @@
 // The plan email (design chosen by David, 10 Dec 2026): brown header with the Nuvo logo,
 // light gray page, a white card with the three coaches, and a beta card that depends on the visitor:
-// - said yes to beta: a charcoal card "Beta tester No. N of 50" and what happens next
+// - said yes to beta: a card that fades from charcoal into the header's brown and ember glow "Beta tester No. N of 50" and what happens next
 // - not yet, spots left: a white card with the live spot bar and a "Save my spot" reply button
 // - beta full: no beta card
 // Email-safe HTML: tables, inline styles, solid colours behind every gradient, images as cid attachments.
@@ -72,7 +72,9 @@ export function planMailHtml(d: PlanMailData, src: (img: MailImage) => string): 
   let beta = '';
   if (d.betaNo !== null) {
     beta = `
-<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="margin-top:22px"><tr><td bgcolor="#262524" style="background:#262524;background-image:linear-gradient(160deg,#33312f,#1c1b1a);border-radius:22px;padding:24px 26px;${FONT}color:#f4f2ef">
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="margin-top:22px"><tr><td bgcolor="#2a211c" style="background:#2a211c;background-image:radial-gradient(120% 95% at 50% 125%,#8a4b2a 0%,rgba(36,23,15,0) 70%),linear-gradient(180deg,#262524 0%,#24170f 100%);border-radius:22px;padding:24px 26px;${FONT}color:#f4f2ef">
+<table role="presentation" cellpadding="0" cellspacing="0" border="0" style="margin-bottom:14px"><tr>
+<td width="22" height="3" bgcolor="#e8956b" style="font-size:0;line-height:0">&nbsp;</td><td width="22" height="3" bgcolor="#9fb4d6" style="font-size:0;line-height:0">&nbsp;</td><td width="22" height="3" bgcolor="#a9c08f" style="font-size:0;line-height:0">&nbsp;</td></tr></table>
 <div style="font-size:12px;letter-spacing:2px;text-transform:uppercase;color:#d2a382">Beta tester</div>
 <div style="font-size:44px;line-height:52px;font-weight:700;letter-spacing:-1px;color:#f4f2ef;margin:6px 0 4px">No. ${d.betaNo} <span style="font-size:20px;font-weight:500;color:#d2a382">of ${d.betaCap}</span></div>
 <div style="font-size:15px;line-height:22px;color:#dcd8d3">You are one of the first ${d.betaCap} people to try the Nuvo app. Here is what comes next:</div>
