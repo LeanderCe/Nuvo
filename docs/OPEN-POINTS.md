@@ -21,7 +21,7 @@ Without step 2 the app keeps the button hidden and WHOOP users type their three 
 Second option: call the WHOOP API directly from `server/` with our own WHOOP app. Not built yet.
 
 ## Questions not used in the plan
-N7 and B6 are tagged `unused`; C3, F7, N3, N5, N8, B7, B8 only fine-tune one line. Open the kiosk with `?review=1` to see the tags. The team decides whether to keep them for research or cut them to save time.
+B6 is tagged `unused` (N7 was removed on 9 Dec); C3, F7, N3, N5, N8, B7, B8 only fine-tune one line. Open the kiosk with `?review=1` to see the tags. The team decides whether to keep them for research or cut them to save time.
 
 ## 3. Apple Watch / Apple Health
 Checked in Junction's docs (Dec 2026): Apple Health works **without our own iOS app**. The visitor installs Junction's free iOS app "Vital Connect", allows Health access and types a one-time code that our app shows. Data then syncs to Junction.
@@ -43,7 +43,7 @@ From the research (`content/scales-official.md`): ISI needs a licence from Mapi 
 Both API keys were shared in the chat. After the expo: delete the Claude key in the Anthropic console and rotate the Junction key.
 
 ## 8. Most visitors will have no tracker
-That path is fully supported and tested. Without a tracker the plan uses the bed and wake times from the questions as the sleep baseline, and the chat never asks for watch data. See persona `noWatch` (Ben) in `out/noWatch.pdf`.
+That path is fully supported and tested. Without a tracker the plan uses the bed and wake times from the questions as the sleep baseline, and the chat never asks for watch data. See persona `noWatch` (Marcus) in `out/noWatch.pdf`.
 
 ## 9. If the internet is slow or down
 - Plan: the rules build it in under a second. The AI texts have a 20 s limit, then the rule texts are used.

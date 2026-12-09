@@ -14,9 +14,28 @@ const B: Blob[] = [
   { c: [122, 66, 38], a: 0.9, r: 0.5, x: 0.5, y: 0.5, ax: 0.25, ay: 0.2, fx: 0.015, fy: 0.021, p: 3 },       // warm brown
 ];
 const BASE: [number, number, number] = [22, 13, 9];
+/** cover screens before each coach's part: the same water flow, led by that coach's colour */
+const mk = (main: [number, number, number], deep: [number, number, number], glow: [number, number, number], base: [number, number, number]) => ({
+  base,
+  blobs: [
+    { ...B[0], c: main, a: 0.85 },
+    { ...B[1], c: glow, a: 0.55 },
+    { ...B[2], c: main, a: 0.5, r: 0.28 },
+    { ...B[3], c: [243, 214, 180] as [number, number, number], a: 0.45 },
+    { ...B[4], c: deep, a: 0.9 },
+  ] as Blob[],
+});
+const PALETTES = {
+  brand: { base: BASE, blobs: B },
+  fitness: mk([224, 135, 92], [122, 58, 30], [243, 179, 111], [24, 13, 8]),
+  nutrition: mk([141, 170, 123], [52, 74, 40], [196, 214, 160], [12, 18, 10]),
+  wellbeing: mk([127, 156, 196], [40, 56, 92], [190, 176, 214], [10, 13, 22]),
+};
+export type FlowPalette = keyof typeof PALETTES;
 const W = 96, H = 66;
 
-export function FlowBg() {
+export function FlowBg({ palette = 'brand' }: { palette?: FlowPalette } = {}) {
+  const { base: BASE, blobs: B } = PALETTES[palette];
   const ref = useRef<HTMLCanvasElement>(null);
   useEffect(() => {
     const cv = ref.current!; const ctx = cv.getContext('2d')!;
@@ -53,6 +72,6 @@ export function FlowBg() {
     };
     raf = requestAnimationFrame(draw);
     return () => cancelAnimationFrame(raf);
-  }, []);
+  }, [palette]);
   return <canvas ref={ref} width={W} height={H} className="flow-bg" aria-hidden="true" />;
 }

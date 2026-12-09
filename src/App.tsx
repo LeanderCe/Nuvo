@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { FlowBg } from './ui/FlowBg';
-import { Check, ChevronLeft, Dumbbell, Salad, Moon, type LucideIcon } from 'lucide-react';
+import { Check, ChevronLeft, Dumbbell, Apple, MoonStar, type LucideIcon } from 'lucide-react';
 import { playBurst } from './ui/burst';
 import LOGO_SVG from './assets/nuvo-logo.svg?raw';
 import content from '../content/questions.json';
@@ -12,6 +12,7 @@ import { QuestionView, type Q } from './ui/Questions';
 import { Wearable } from './ui/Wearable';
 import { Signup, isEmail } from './ui/Signup';
 import { Result } from './ui/Result';
+import { Cover, COVER } from './ui/Cover';
 
 const QUESTIONS = content.questions as unknown as Q[];
 const STATIONS = content.stations;
@@ -25,7 +26,7 @@ const STATION_SET: Record<Mode, string[]> = {
   '2': ['nutrition'],
   '3': ['wellbeing'],
 };
-const NEXT_TABLE: Record<Mode, string | null> = { all: null, '1': 'iPad 2 · Nutrition with Sofia', '2': 'iPad 3 · Wellbeing with Elin', '3': null };
+const NEXT_TABLE: Record<Mode, string | null> = { all: null, '1': 'iPad 2 · Nutrition with Victoria', '2': 'iPad 3 · Wellbeing with Eleanor', '3': null };
 const ORDER = ['checkin', 'fitness', 'nutrition', 'wellbeing'];
 /** what each station needs to be done before it, and where that is */
 const NEEDS: Record<Mode, { stations: string[]; label: string; where: string }[]> = {
@@ -39,9 +40,9 @@ const sectionDone = (st: string, a: Answers, extra: string[]) =>
   (st === 'checkin' && !!a.C2) || (st === 'fitness' && !!a.F1) || (st === 'nutrition' && !!a.N1);
 const STATION_LOOK: Record<Mode, { icon?: LucideIcon; coach: string; area: string; cls: string }> = {
   all: { coach: '', area: '', cls: '' },
-  '1': { icon: Dumbbell, coach: 'Ben', area: 'Fitness', cls: 's1' },
-  '2': { icon: Salad, coach: 'Sofia', area: 'Nutrition', cls: 's2' },
-  '3': { icon: Moon, coach: 'Elin', area: 'Wellbeing', cls: 's3' },
+  '1': { icon: Dumbbell, coach: 'Marcus', area: 'Fitness', cls: 's1' },
+  '2': { icon: Apple, coach: 'Victoria', area: 'Nutrition', cls: 's2' },
+  '3': { icon: MoonStar, coach: 'Eleanor', area: 'Wellbeing', cls: 's3' },
 };
 const IDLE_MS = 3 * 60 * 1000;
 
@@ -60,6 +61,7 @@ export function App() {
   const [answers, setAnswers] = useState<Answers>({});
   const [idx, setIdx] = useState(0);
   const [phase, setPhase] = useState<'start' | 'code' | 'missing' | 'flow' | 'handover' | 'building' | 'result' | 'thanks' | 'underage'>('start');
+  const [covers, setCovers] = useState<string[]>([]); // coach cover screens already passed
   const [extra, setExtra] = useState<string[]>([]); // sections answered here because they were skipped on their own iPad
   const [result, setResult] = useState<{ plan: PlanData; chat: ChatMsg[]; sample: boolean; mailed?: string | null; printing?: boolean } | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -122,6 +124,7 @@ export function App() {
     setResult(null);
     setError(null);
     setExtra([]);
+    setCovers([]);
     setPhase('start');
   }
 
@@ -260,6 +263,14 @@ export function App() {
 
   if (!q) return <Shell><div className="center"><p className="lead">Nothing to ask here.</p><button className="btn primary" onClick={reset}>Back to start</button></div></Shell>;
   const station = STATIONS.find((s) => s.id === q.station)!;
+  // cover screen once before each coach's part; on iPad 2 and 3 the start screen already is that cover
+  const prevSt = idx > 0 ? flow[idx - 1]?.station : null;
+  if (COVER[q.station] && !covers.includes(q.station) && (prevSt ? prevSt !== q.station : mode === 'all' || mode === '1'))
+    return (
+      <Shell className="cover-shell">
+        <Cover area={q.station as 'fitness' | 'nutrition' | 'wellbeing'} onContinue={() => setCovers((c) => [...c, q.station])} onBack={idx > 0 ? back : undefined} />
+      </Shell>
+    );
   const stationIds = STATION_SET[mode].filter((s) => s !== 'checkin' && s !== 'signup');
   const ageDark = DARK_PAGES.has(q.id);
   const ageShade = Math.max(0, Math.min(1, ((typeof answers.C4 === 'number' ? answers.C4 : 25) - 10) / 75));
@@ -379,7 +390,7 @@ function Building({ name, watch, ready, onShown }: { name?: string; watch: boole
       <div className="building-text">
         <p className="building-kicker">All three areas done</p>
         <h1>Thank you{name ? `, ${name}` : ''}.</h1>
-        <p className="building-lead">Ben, Sofia and Elin are now turning your answers{watch ? ' and your watch data' : ''} into your own 8-week plan.</p>
+        <p className="building-lead">Marcus, Victoria and Eleanor are now turning your answers{watch ? ' and your watch data' : ''} into your own 8-week plan.</p>
       </div>
       <div className="building-ring" role="progressbar" aria-valuenow={Math.round(pct)} aria-valuemin={0} aria-valuemax={100} aria-label="Preparing your plan">
         <svg viewBox="0 0 80 80" aria-hidden="true">
@@ -477,6 +488,7 @@ function Start({ mode, onStart, error, health }: { mode: Mode; onStart: (p?: str
     const look = STATION_LOOK[mode];
     return (
       <Shell className={`station-idle ${look.cls}`}>
+        <FlowBg palette={mode === '1' ? 'fitness' : mode === '2' ? 'nutrition' : 'wellbeing'} />
         <div className="center start">
           <div className="coach-big" aria-hidden="true">{look.icon && <look.icon strokeWidth={1.4} />}</div>
           <p className="tagline">{look.area} with {look.coach}</p>
@@ -494,7 +506,7 @@ function Start({ mode, onStart, error, health }: { mode: Mode; onStart: (p?: str
                 <input inputMode="numeric" maxLength={3} value={p} onChange={(e) => setP(e.target.value.replace(/\D/g, ''))} placeholder="123" aria-label="Your code" />
                 <button className="btn primary xl" disabled={p.length < 3} onClick={() => onStart(p)}>Continue</button>
               </div>
-              <p className="tiny light">No code yet? Start at iPad 1 with Ben.</p>
+              <p className="tiny light">No code yet? Start at iPad 1 with Marcus.</p>
             </>
           )}
           {error && <p className="err">{error}</p>}

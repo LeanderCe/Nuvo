@@ -149,9 +149,9 @@ describe('chat routing', () => {
       ['Ich habe Muskelkater', 'fitness'],
       ['I only have 15 minutes today', 'fitness'],
       ['Ich bin morgens immer so müde', 'wellbeing'],
-      ['Sofia, is coffee bad for me?', 'nutrition'],
-      ['@Elin what should I eat in the evening?', 'wellbeing'],
-      ['Ben what should I eat?', 'fitness'],
+      ['Victoria, is coffee bad for me?', 'nutrition'],
+      ['@Eleanor what should I eat in the evening?', 'wellbeing'],
+      ['Marcus what should I eat?', 'fitness'],
     ];
     for (const [q, want] of cases) expect(routeCoach(q)?.coach, q).toBe(want);
   });

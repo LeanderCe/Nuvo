@@ -1145,7 +1145,7 @@ body:has(.shell.dark-q) { background: #2b1a12; }
 @keyframes ch-slam-left { 0% { opacity: 0; transform: translateX(-36px) translateY(-10px) scale(0.94); filter: blur(8px); } 45% { opacity: 1; filter: blur(0); } 100% { opacity: 1; transform: none; filter: none; } }
 @keyframes ch-slam-right { 0% { opacity: 0; transform: translateX(36px) translateY(-10px) scale(0.94); filter: blur(8px); } 45% { opacity: 1; filter: blur(0); } 100% { opacity: 1; transform: none; filter: none; } }
 
-/* Coach photos (Ben, Sofia, Elin; David 9 Dec) */
+/* Coach photos (Marcus, Victoria, Eleanor; David 9 Dec) */
 .av.photo { overflow: hidden; background: #eee; }
 .av.photo img { width: 100%; height: 100%; object-fit: cover; display: block; }
 .ch-face, .lc-face { object-fit: cover; }
@@ -1162,3 +1162,39 @@ body:has(.shell.dark-q) { background: #2b1a12; }
 /* sign-up confetti */
 .confetti-layer { position: fixed; inset: 0; pointer-events: none; z-index: 50; overflow: hidden; }
 .confetti-layer i { position: absolute; display: block; will-change: transform, opacity; }
+
+/* ---------- Cover screen before each coach's part (Yannik's idea, David 9 Dec: liquid glass, moving coach colours, line symbols) ---------- */
+.cover-shell { min-height: 100vh; background: #120b07; }
+.cover-screen { position: relative; min-height: 100vh; display: flex; align-items: center; justify-content: center; overflow: hidden; isolation: isolate; color: #fff6ec; }
+.cover-screen > .flow-bg { position: fixed; inset: -4%; width: 108%; height: 108%; z-index: -1; filter: blur(18px) saturate(1.1); pointer-events: none; }
+.cv-card {
+  width: min(700px, 88vw); padding: 44px 52px 40px; border-radius: 40px; text-align: center;
+  display: flex; flex-direction: column; align-items: center; gap: 14px;
+  background: linear-gradient(160deg, rgba(255, 255, 255, 0.2), rgba(255, 255, 255, 0.05) 60%, rgba(255, 255, 255, 0.1));
+  border: 1px solid rgba(255, 255, 255, 0.3);
+  backdrop-filter: blur(26px) saturate(1.6); -webkit-backdrop-filter: blur(26px) saturate(1.6);
+  box-shadow: 0 40px 90px -40px rgba(0, 0, 0, 0.7), inset 0 1px 0 rgba(255, 255, 255, 0.45), inset 0 -1px 0 rgba(255, 255, 255, 0.08);
+  animation: cv-in .7s cubic-bezier(.2, .9, .3, 1) both;
+}
+@keyframes cv-in { from { opacity: 0; transform: translateY(18px) scale(.97); } to { opacity: 1; transform: none; } }
+.cv-icon {
+  width: 96px; height: 96px; border-radius: 50%; display: grid; place-items: center; margin-bottom: 4px;
+  background: radial-gradient(circle at 35% 28%, rgba(255, 255, 255, 0.42), rgba(255, 255, 255, 0.08) 62%);
+  border: 1px solid rgba(255, 255, 255, 0.4);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.6), 0 18px 36px -18px rgba(0, 0, 0, 0.6);
+  animation: coach-breathe 3.2s ease-in-out infinite;
+}
+.cv-icon svg { width: 48px; height: 48px; color: #fff; }
+.cv-part { margin: 0; font-size: 14px; font-weight: 600; letter-spacing: 0.02em; color: rgba(255, 246, 236, 0.7); }
+.cv-coach { display: flex; align-items: center; gap: 10px; padding: 5px 16px 5px 5px; border-radius: 999px; background: rgba(255, 255, 255, 0.12); border: 1px solid rgba(255, 255, 255, 0.24); font-size: 17px; font-weight: 600; }
+.cv-coach img { width: 36px; height: 36px; border-radius: 50%; object-fit: cover; }
+.cv-fitness .cv-coach span { color: #ffd2b8; }
+.cv-nutrition .cv-coach span { color: #dcebc9; }
+.cv-wellbeing .cv-coach span { color: #d6e2f5; }
+.cv-hero { margin: 10px 0 0; font-size: 36px; line-height: 1.18; font-weight: 650; letter-spacing: -0.02em; color: #fff; }
+.cv-lead { margin: 0; font-size: 18px; line-height: 1.45; color: rgba(255, 246, 236, 0.82); max-width: 440px; }
+.cv-go { margin-top: 14px; background: #fff3e6; color: #2a1c14; min-width: 220px; box-shadow: 0 16px 36px -16px rgba(255, 220, 180, 0.55); }
+.cv-back { position: fixed; left: 32px; bottom: 32px; width: 64px; height: 64px; border-radius: 50%; display: grid; place-items: center; padding: 0; color: #fff; background: rgba(255, 255, 255, 0.14); border: 1px solid rgba(255, 255, 255, 0.3); backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px); }
+@media (prefers-reduced-motion: reduce) { .cv-card, .cv-icon { animation: none; } }
+.station-idle > .flow-bg { position: fixed; inset: -4%; width: 108%; height: 108%; z-index: 0; filter: blur(18px) saturate(1.1); pointer-events: none; }
+.station-idle > .center { position: relative; z-index: 1; }

@@ -15,7 +15,7 @@ npm run dev              # hot reload: app on http://localhost:5173, API on 8787
 2. Make a small change. If you use Claude, ChatGPT or Cursor, point it at `AGENTS.md` first.
 3. Run `npm run check` (typecheck and tests). For screen or plan changes also run the e2e script or `npm run pdf:personas` (see `AGENTS.md`).
 4. Update the matching doc in `docs/` if behaviour changed, and add a line to `docs/DECISIONS.md` for real decisions.
-5. Commit in English, present tense ("Add stretching tip to Elin's knowledge"), push, open a pull request into `main`.
+5. Commit in English, present tense ("Add stretching tip to Eleanor's knowledge"), push, open a pull request into `main`.
 6. GitHub runs the same check. Merge when it is green and someone looked at it.
 
 ## Who usually owns what

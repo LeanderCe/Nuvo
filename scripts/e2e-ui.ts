@@ -19,9 +19,11 @@ for (let step = 0; step < 70; step++) {
   if (await page.locator('.result').count()) break;
   if (await page.locator('text=Please go to').count()) { console.log('handover reached'); await page.screenshot({ path: 'out/ui/handover.png' }); await browser.close(); console.log('screens:', seen.length, 'errors:', errors); process.exit(0); }
   if (await page.locator('text=putting your plan together').count()) { try { await page.waitForSelector('.result', { timeout: 60000 }); } catch { await page.screenshot({ path: 'out/ui/fail.png' }); console.log('errors', errors); throw new Error('no result'); } break; }
-  const title = (await page.locator('.qtitle, .hero').first().textContent().catch(() => '')) ?? '';
+  const title = (await page.locator('.qtitle, .hero, .cv-hero').first().textContent().catch(() => '')) ?? '';
   seen.push(title.trim());
   await page.screenshot({ path: `out/ui/${String(step + 1).padStart(2, '0')}.png` });
+  // cover screen before a coach's part: just continue
+  if (await page.locator('.cover-screen').count()) { await page.click('.cover-screen .cv-go'); continue; }
   // SKIP=3 skips every third question that has a Skip button
   if (process.env.SKIP && step % Number(process.env.SKIP) === 0 && (await page.locator('button.skip').count())) { await page.click('button.skip'); skipped++; continue; }
   if (await page.locator('input[aria-label="Your email"]').count()) {
@@ -55,7 +57,7 @@ for (let step = 0; step < 70; step++) {
   } else if (await page.locator('.circles').count()) await page.locator('.circle').nth(3).click();
   await page.waitForTimeout(300);
   // single-choice screens move on by themselves: don't press Continue on the next screen too
-  if (((await page.locator('.qtitle, .hero').first().textContent().catch(() => '')) ?? '').trim() !== title.trim()) continue;
+  if (((await page.locator('.qtitle, .hero, .cv-hero').first().textContent().catch(() => '')) ?? '').trim() !== title.trim()) continue;
   const btn = page.locator('footer.nav button.primary');
   if (await btn.count() && (await btn.isEnabled())) await btn.click();
 }

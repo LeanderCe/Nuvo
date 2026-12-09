@@ -2,6 +2,7 @@
 import type { Page } from 'playwright-core';
 
 export async function answerScreen(page: Page, tracker: 'garmin' | 'none' = 'none') {
+  if (await page.locator('.cover-screen').count()) { await page.click('.cover-screen .cv-go'); await page.waitForTimeout(400); return; }
   const titleBefore = await page.locator('.qtitle').first().textContent().catch(() => null);
   if (await page.locator('input[aria-label="Your email"]').count()) {
     await page.fill('input[aria-label="Your email"]', 'test@example.com');

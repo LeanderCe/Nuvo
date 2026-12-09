@@ -27,7 +27,7 @@ Newest first. Add a line here whenever you change how something works and why.
 ## 7 Dec 2026 (night, after the team call prep)
 
 - **Feedback questions removed.** No "would you recommend Nuvo" score and no price question. The end screen is only "Stay in touch".
-- **Skip only where the plan does not need the answer.** Each question is tagged `core`, `detail` or `unused`. Only `detail` and `unused` show "Skip". Unused today: N7 and B6. Detail only: C3, F7, N3, N5, N8, B7, B8. Open `?review=1` to see the tags. The team decides whether to keep the unused ones.
+- **Skip only where the plan does not need the answer.** Each question is tagged `core`, `detail` or `unused`. Only `detail` and `unused` show "Skip". Unused today: B6 (N7 was removed on 9 Dec). Detail only: C3, F7, N3, N5, N8, B7, B8. Open `?review=1` to see the tags. The team decides whether to keep the unused ones.
 - **The right coach answers.** A tapped coach or a named coach always answers. Otherwise topic words in English and German decide, and only then the AI. Reason: a vegetarian food question was answered by Max with a strength exercise.
 - **Chat answers are personal.** The coaches get the visitor's goals, diet and barriers, so a weight-loss visitor gets a weight-loss answer.
 - **Vegetarian and vegan knowledge added** (DGE 2024 position, Harvard plate, NHS iron).
@@ -81,3 +81,6 @@ David set the beta cap to 50 people. The counter is real (rows with beta = 1, no
 
 ## Night timeline stays an extra, unscored screen (9 Dec 2026)
 David wanted a game-like "draw your night" screen. The first three Sleep check (ISI) items ask for severity (none to very severe); minutes and taps on a timeline are a different answer, and turning them into an ISI score would mean inventing rules. So the timeline (B10) is an extra screen with plan "unused": it saves fallAsleepMin, wakeUps and earlyMin but changes no score and nothing on the printed plan. If the team wants it on the plan or in the scoring, that needs a new rule in src/rules/ first.
+- **Cooking time question (N7) removed from the flow** (David, 9 Dec 2026). It was tagged `unused` and no rule read it (found by Yannik). The answer type stays in `src/types` so old sessions still load. The stress check (B6) is also unused but stays for now.
+- **Coach names Marcus, Victoria, Eleanor** (David, 9 Dec 2026), replacing Ben, Sofia, Elin. Earlier entries above keep the names used at the time.
+- **Sign-up split from Yannik's notes is not built** (David, 9 Dec 2026). Email and opt-ins stay on L1 after the age question.

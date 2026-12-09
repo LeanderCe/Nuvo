@@ -66,7 +66,7 @@ b{font-size:22px;font-weight:600;display:block}span{font-size:15px;color:#786456
 </style></head><body><div class="row">
 <div class="col"><img src="${img('Nuvo-1-wearable.png')}"><div class="l"><div class="n">1</div><div><b>Connect your wearable</b><span>Sleep, steps and heart rate, or type three numbers.</span></div></div></div>
 <div class="col"><img src="${img('Nuvo-2-questions.png')}"><div class="l"><div class="n">2</div><div><b>Answer short questions</b><span>Fitness, Nutrition, Wellbeing: one iPad each.</span></div></div></div>
-<div class="col"><img src="${img('Nuvo-3-plan-page-1.png')}"><div class="l"><div class="n">3</div><div><b>Take home your 8-week plan</b><span>Printed and emailed. Then ask Ben, Sofia and Elin.</span></div></div></div>
+<div class="col"><img src="${img('Nuvo-3-plan-page-1.png')}"><div class="l"><div class="n">3</div><div><b>Take home your 8-week plan</b><span>Printed and emailed. Then ask Marcus, Victoria and Eleanor.</span></div></div></div>
 </div></body></html>`);
 await over.waitForTimeout(500);
 const box = await over.locator('.row').boundingBox();
