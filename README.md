@@ -64,7 +64,7 @@ npx tsx scripts/load-test.ts      # 20 visitors at the same time (N=… to chang
 npx tsx scripts/e2e-reload.ts     # reload mid-flow: the visitor keeps their place
 npx tsx scripts/e2e-staff.ts      # staff page with PIN
 npx tsx scripts/chat-battery.ts   # 18 typical visitor questions to the coaches, for review
-npx tsx scripts/chat-routing.ts   # checks that Max, Sam and Lena each answer their own topic
+npx tsx scripts/chat-routing.ts   # checks that Ben, Sofia and Elin each answer their own topic
 curl -X POST -H "x-staff-pin: $STAFF_PIN" localhost:8787/api/admin/wipe   # delete all sessions (or use /staff)
 ```
 

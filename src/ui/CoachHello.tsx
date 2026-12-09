@@ -7,9 +7,9 @@ import { useEffect, useRef, useState } from 'react';
  * Optional voice: if public/coach-voices/<area>.mp3 exists (made with scripts/make-voices.ts), it plays.
  */
 const COACHES = [
-  { area: 'fitness', name: 'Max', role: 'Fitness coach', from: 'left', line: (n: string) => `Hi ${n}, I'm Max. I'll build training that fits the weeks you really have.` },
-  { area: 'nutrition', name: 'Sam', role: 'Nutrition coach', from: 'right', line: (n: string) => `Good to meet you, ${n}. I'm Sam. I'll keep food simple and realistic for you.` },
-  { area: 'wellbeing', name: 'Lena', role: 'Wellbeing coach', from: 'left', line: (n: string) => `Hi ${n}, I'm Lena. Sleep and stress are my part. We start from where you are.` },
+  { area: 'fitness', name: 'Ben', role: 'Fitness coach', from: 'left', line: (n: string) => `Hi ${n}, I'm Ben. I'll build training that fits the weeks you really have.` },
+  { area: 'nutrition', name: 'Sofia', role: 'Nutrition coach', from: 'right', line: (n: string) => `Good to meet you, ${n}. I'm Sofia. I'll keep food simple and realistic for you.` },
+  { area: 'wellbeing', name: 'Elin', role: 'Wellbeing coach', from: 'left', line: (n: string) => `Hi ${n}, I'm Elin. Sleep and stress are my part. We start from where you are.` },
 ] as const;
 
 export function CoachHello({ name }: { name: string }) {
@@ -47,7 +47,7 @@ export function CoachHello({ name }: { name: string }) {
     <div className="coach-hello" key={shown} aria-live="polite">
       {COACHES.map((c, i) => (
         <div key={c.area} className={`ch-card ch-${c.from} ch-n${i} ch-${c.area}`} style={{ animationDelay: `${0.05 + i * 0.32}s` }}>
-          <img src={`/coaches/${c.area}.svg`} alt="" className="ch-face" />
+          <img src={`/coaches/${c.area}.jpg`} alt="" className="ch-face" />
           <div className="ch-text">
             <div className="ch-who"><b>{c.name}</b> <span>{c.role}</span></div>
             <p>{c.line(shown)}</p>

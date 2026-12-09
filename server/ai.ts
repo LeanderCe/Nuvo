@@ -218,9 +218,9 @@ export async function personalisePlan(plan: PlanData, a: Answers): Promise<PlanT
       fitnessBecause: { type: 'string', description: 'Why this training plan fits them, max 200 characters. Reference their days, session length, level, barriers or pain.' },
       wellbeingBecause: { type: 'string', description: 'Why this sleep and stress plan fits them, max 180 characters.' },
       nutritionBecause: { type: 'string', description: 'Why this food plan fits them, max 180 characters. No calorie numbers unless calories are in the facts.' },
-      welcome_fitness: { type: 'string', description: 'Max, first chat message. Start with "Hi NAME, Max here." (skip the name if unknown), then one specific first step from their training plan. Max 170 characters. May end with one fitting emoji.' },
-      welcome_wellbeing: { type: 'string', description: 'Lena, first chat message. Her name is shown above the bubble, so do not introduce herself. One specific first step for sleep or stress from their plan. Max 170 characters. May end with one fitting emoji.' },
-      welcome_nutrition: { type: 'string', description: 'Sam, first chat message. His name is shown above the bubble, so do not introduce himself. One specific first step from their food plan. Max 170 characters. May end with one fitting emoji.' },
+      welcome_fitness: { type: 'string', description: 'Ben, first chat message. Start with "Hi NAME, Ben here." (skip the name if unknown), then one specific first step from their training plan. Max 170 characters. May end with one fitting emoji.' },
+      welcome_wellbeing: { type: 'string', description: 'Elin, first chat message. Her name is shown above the bubble, so do not introduce herself. One specific first step for sleep or stress from their plan. Max 170 characters. May end with one fitting emoji.' },
+      welcome_nutrition: { type: 'string', description: 'Sofia, first chat message. Her name is shown above the bubble, so do not introduce herself. One specific first step from their food plan. Max 170 characters. May end with one fitting emoji.' },
     },
     required: ['intro', 'fitnessBecause', 'wellbeingBecause', 'nutritionBecause', 'welcome_fitness', 'welcome_wellbeing', 'welcome_nutrition'],
   };
@@ -280,7 +280,7 @@ export async function coachReply(plan: PlanData, a: Answers, history: ChatMsg[],
   const routed = to ? { coach: to, reason: 'picked' as const } : routeCoach(message);
   const coachLine = routed
     ? `${COACH_NAME[routed.coach]} (${routed.coach}) answers this message${routed.reason === 'topic' ? ', because it is about their area' : ', because the visitor asked them directly'}. Write as ${COACH_NAME[routed.coach]}. If the question is mainly another coach's area, ${COACH_NAME[routed.coach]} still answers briefly and says that coach can go deeper.`
-    : 'Pick the one coach whose area this is: training and movement = Max (fitness), food and drinks = Sam (nutrition), sleep, stress and recovery = Lena (wellbeing).';
+    : 'Pick the one coach whose area this is: training and movement = Ben (fitness), food and drinks = Sofia (nutrition), sleep, stress and recovery = Elin (wellbeing).';
   const schema = {
     type: 'object',
     properties: {
@@ -312,7 +312,7 @@ export async function coachReply(plan: PlanData, a: Answers, history: ChatMsg[],
 export function fallbackWelcome(plan: PlanData): ChatMsg[] {
   const first = plan.fitness.sessions.find((s) => s.kind === 'strength');
   return [
-    { from: 'fitness', text: `Hi${plan.person.name ? ` ${plan.person.name}` : ''}, Max here. Start with ${first?.title ?? 'your first session'} this week and keep 2 or 3 reps in the tank on every set 💪` },
+    { from: 'fitness', text: `Hi${plan.person.name ? ` ${plan.person.name}` : ''}, Ben here. Start with ${first?.title ?? 'your first session'} this week and keep 2 or 3 reps in the tank on every set 💪` },
     { from: 'nutrition', text: `Easiest first step: ${plan.nutrition.moreOf[0]?.toLowerCase() ?? 'a protein food at every meal'} 🥗` },
     { from: 'wellbeing', text: `Your anchor is the wake-up time. ${plan.wellbeing.habits[0]} 🌙` },
   ];
@@ -320,7 +320,7 @@ export function fallbackWelcome(plan: PlanData): ChatMsg[] {
 
 // ---------- routing: which coach answers ----------
 type Coach = 'fitness' | 'nutrition' | 'wellbeing';
-const COACH_NAME: Record<Coach, string> = { fitness: 'Max', nutrition: 'Sam', wellbeing: 'Lena' };
+const COACH_NAME: Record<Coach, string> = { fitness: 'Ben', nutrition: 'Sofia', wellbeing: 'Elin' };
 
 // Words a visitor uses for each area, English and German (visitors may type German).
 const TOPIC_WORDS: Record<Coach, RegExp> = {
@@ -349,7 +349,7 @@ export function offlineReply(plan: PlanData, message: string, to?: Coach): ChatM
     return { from: 'fitness', text: 'Skip any move that hurts. If the pain stays or keeps coming back, please see a doctor or physio before you train on.' };
   const t = to ?? routeCoach(message)?.coach;
   if (!t && OFFTOPIC_RE.test(message)) return { from: 'fitness', text: "That's outside what we can help with here. Ask us about training, food, or sleep and stress." };
-  if (!t) return { from: 'nutrition', text: 'Happy to help. Is your question about training, food, or sleep and stress? You can also tap Max, Sam or Lena at the top to ask one of us.' };
+  if (!t) return { from: 'nutrition', text: 'Happy to help. Is your question about training, food, or sleep and stress? You can also tap Ben, Sofia or Elin at the top to ask one of us.' };
   if (t === 'wellbeing') {
     const caffeine = /coffee|caffeine|kaffee|koffein/i.test(message) ? plan.wellbeing.sleepBar.find((p) => p.kind === 'caffeine') : undefined;
     if (caffeine) return { from: 'wellbeing', text: `Your last coffee is ${caffeine.time}. After that, switch to decaf or herbal tea 🌙` };

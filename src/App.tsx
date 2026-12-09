@@ -25,7 +25,7 @@ const STATION_SET: Record<Mode, string[]> = {
   '2': ['nutrition'],
   '3': ['wellbeing'],
 };
-const NEXT_TABLE: Record<Mode, string | null> = { all: null, '1': 'iPad 2 · Nutrition with Sam', '2': 'iPad 3 · Wellbeing with Lena', '3': null };
+const NEXT_TABLE: Record<Mode, string | null> = { all: null, '1': 'iPad 2 · Nutrition with Sofia', '2': 'iPad 3 · Wellbeing with Elin', '3': null };
 const ORDER = ['checkin', 'fitness', 'nutrition', 'wellbeing'];
 /** what each station needs to be done before it, and where that is */
 const NEEDS: Record<Mode, { stations: string[]; label: string; where: string }[]> = {
@@ -39,9 +39,9 @@ const sectionDone = (st: string, a: Answers, extra: string[]) =>
   (st === 'checkin' && !!a.C2) || (st === 'fitness' && !!a.F1) || (st === 'nutrition' && !!a.N1);
 const STATION_LOOK: Record<Mode, { icon?: LucideIcon; coach: string; area: string; cls: string }> = {
   all: { coach: '', area: '', cls: '' },
-  '1': { icon: Dumbbell, coach: 'Max', area: 'Fitness', cls: 's1' },
-  '2': { icon: Salad, coach: 'Sam', area: 'Nutrition', cls: 's2' },
-  '3': { icon: Moon, coach: 'Lena', area: 'Wellbeing', cls: 's3' },
+  '1': { icon: Dumbbell, coach: 'Ben', area: 'Fitness', cls: 's1' },
+  '2': { icon: Salad, coach: 'Sofia', area: 'Nutrition', cls: 's2' },
+  '3': { icon: Moon, coach: 'Elin', area: 'Wellbeing', cls: 's3' },
 };
 const IDLE_MS = 3 * 60 * 1000;
 
@@ -379,7 +379,7 @@ function Building({ name, watch, ready, onShown }: { name?: string; watch: boole
       <div className="building-text">
         <p className="building-kicker">All three areas done</p>
         <h1>Thank you{name ? `, ${name}` : ''}.</h1>
-        <p className="building-lead">Max, Sam and Lena are now turning your answers{watch ? ' and your watch data' : ''} into your own 8-week plan.</p>
+        <p className="building-lead">Ben, Sofia and Elin are now turning your answers{watch ? ' and your watch data' : ''} into your own 8-week plan.</p>
       </div>
       <div className="building-ring" role="progressbar" aria-valuenow={Math.round(pct)} aria-valuemin={0} aria-valuemax={100} aria-label="Preparing your plan">
         <svg viewBox="0 0 80 80" aria-hidden="true">
@@ -494,7 +494,7 @@ function Start({ mode, onStart, error, health }: { mode: Mode; onStart: (p?: str
                 <input inputMode="numeric" maxLength={3} value={p} onChange={(e) => setP(e.target.value.replace(/\D/g, ''))} placeholder="123" aria-label="Your code" />
                 <button className="btn primary xl" disabled={p.length < 3} onClick={() => onStart(p)}>Continue</button>
               </div>
-              <p className="tiny light">No code yet? Start at iPad 1 with Max.</p>
+              <p className="tiny light">No code yet? Start at iPad 1 with Ben.</p>
             </>
           )}
           {error && <p className="err">{error}</p>}

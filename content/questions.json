@@ -2,9 +2,9 @@
   "_note": "plan: core = builds the PDF or a safety rule, cannot be skipped; detail = fine-tunes one line, can be skipped; unused = not used in the PDF, can be skipped (shown with ?review=1). All visitor-facing questions. Edit texts here, not in code. type decides the input. Scale wording must match the official forms (see content/scales-official.md).",
   "stations": [
     { "id": "checkin", "label": "Check-in", "color": "#6B4630" },
-    { "id": "fitness", "label": "Fitness", "color": "#E8956B", "coach": "Max, your fitness coach" },
-    { "id": "nutrition", "label": "Nutrition", "color": "#A9C08F", "coach": "Sam, your nutrition coach" },
-    { "id": "wellbeing", "label": "Wellbeing", "color": "#9FB4D6", "coach": "Lena, your wellbeing coach" }
+    { "id": "fitness", "label": "Fitness", "color": "#E8956B", "coach": "Ben, your fitness coach" },
+    { "id": "nutrition", "label": "Nutrition", "color": "#A9C08F", "coach": "Sofia, your nutrition coach" },
+    { "id": "wellbeing", "label": "Wellbeing", "color": "#9FB4D6", "coach": "Elin, your wellbeing coach" }
   ],
   "questions": [
     { "id": "C3", "plan": "detail", "station": "checkin", "type": "text", "title": "What's your first name?", "help": "It goes on top of your plan.", "optional": true, "placeholder": "First name" },

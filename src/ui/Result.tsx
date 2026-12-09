@@ -4,9 +4,9 @@ import { Dumbbell, Salad, Moon, Timer, Coffee, type LucideIcon } from 'lucide-re
 import { api, type ChatMsg } from '../api';
 
 const COACH: Record<string, { name: string; role: string; color: string; tint: string; icon: LucideIcon }> = {
-  fitness: { name: 'Max', role: 'Fitness', color: '#C9693B', tint: '#FBE3D6', icon: Dumbbell },
-  nutrition: { name: 'Sam', role: 'Nutrition', color: '#5F8241', tint: '#E6EFDC', icon: Salad },
-  wellbeing: { name: 'Lena', role: 'Wellbeing', color: '#5A77A8', tint: '#E3EAF6', icon: Moon },
+  fitness: { name: 'Ben', role: 'Fitness', color: '#C9693B', tint: '#FBE3D6', icon: Dumbbell },
+  nutrition: { name: 'Sofia', role: 'Nutrition', color: '#5F8241', tint: '#E6EFDC', icon: Salad },
+  wellbeing: { name: 'Elin', role: 'Wellbeing', color: '#5A77A8', tint: '#E3EAF6', icon: Moon },
 };
 
 const SUGGESTIONS = [
@@ -19,7 +19,7 @@ const SUGGESTIONS = [
 
 function Avatar({ who, size = 32 }: { who: string; size?: number }) {
   const c = COACH[who];
-  return <span className="av" style={{ background: c.tint, color: c.color, width: size, height: size }}><c.icon width={size * 0.55} height={size * 0.55} strokeWidth={1.9} /></span>;
+  return <span className="av photo" style={{ width: size, height: size, boxShadow: `0 0 0 2px #fff, 0 0 0 3.5px ${c.color}` }}><img src={`/coaches/${who}.jpg`} alt={c.name} /></span>;
 }
 
 export function Result({ pass, plan, chat, sample, onDone, mailed, printing: autoPrinting }: { pass: string; plan: PlanData; chat: ChatMsg[]; sample: boolean; onDone: () => void; mailed?: string | null; printing?: boolean }) {
@@ -91,7 +91,7 @@ export function Result({ pass, plan, chat, sample, onDone, mailed, printing: aut
                 {mailed && <span>✉️ Sent to {mailed}</span>}
               </p>
             )}
-            <p className="help">{printing === 'sent' ? 'While it prints, ask Max, Sam or Lena anything.' : sample ? 'A sample made with invented answers. Your own plan needs your answers and your OK to use them.' : 'Two pages: training on the front, sleep, stress and food on the back.'}</p>
+            <p className="help">{printing === 'sent' ? 'While it prints, ask Ben, Sofia or Elin anything.' : sample ? 'A sample made with invented answers. Your own plan needs your answers and your OK to use them.' : 'Two pages: training on the front, sleep, stress and food on the back.'}</p>
           </div>
           <div className="actions">
             <button className="btn primary" onClick={print} disabled={printing === 'sending'}>{printing === 'sending' ? 'Printing…' : printing === 'sent' ? 'Print again' : sample ? 'Print the sample' : 'Print my plan'}</button>
@@ -108,7 +108,7 @@ export function Result({ pass, plan, chat, sample, onDone, mailed, printing: aut
           <header className="chathead">
             <div className="avatars">{Object.keys(COACH).map((k) => <Avatar key={k} who={k} size={36} />)}</div>
             <div>
-              <b>Max, Sam &amp; Lena</b>
+              <b>Ben, Sofia &amp; Elin</b>
               <p><i className="live" /> Your Nuvo coaches</p>
             </div>
           </header>

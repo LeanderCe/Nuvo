@@ -86,8 +86,8 @@ export function Signup({ q, a, update, pass }: { q?: Q; a: Answers; update: (p: 
             <div className="beta-face back">
               <span className="beta-kicker light">Beta tester</span>
               <div className="beta-no">No. <RollNum n={mine} /><small> of {cap}</small></div>
-              <div className="beta-coaches" aria-hidden="true"><i className="c1" /><i className="c2" /><i className="c3" /></div>
-              <span className="beta-thanks">See you in the beta{name ? `, ${name}` : ''}. Max, Sam and Lena</span>
+              <div className="beta-coaches" aria-hidden="true">{['fitness', 'nutrition', 'wellbeing'].map((k, i) => <img key={k} className={`c${i + 1}`} src={`/coaches/${k}.jpg`} alt="" />)}</div>
+              <span className="beta-thanks">See you in the beta{name ? `, ${name}` : ''}. Ben, Sofia and Elin</span>
               <button className="beta-undo" onClick={() => update({ S4: false })}>Change my mind</button>
             </div>
           )}
