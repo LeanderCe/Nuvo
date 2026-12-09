@@ -5,7 +5,7 @@ import { playBurst } from './ui/burst';
 import LOGO_SVG from './assets/nuvo-logo.svg?raw';
 import content from '../content/questions.json';
 // dark brown glass pages, spread through the flow so the look changes between questions (David, 8 Dec)
-const DARK_PAGES = new Set(['C4', 'F1', 'F8', 'F3', 'N4', 'N6', 'N1', 'B2', 'B3', 'B6', 'B8', 'B1']);
+const DARK_PAGES = new Set(['C4', 'F1', 'F8', 'F3', 'N4', 'N6', 'N1', 'B2', 'B10', 'B6', 'B8', 'B1']);
 import type { Answers, PlanData } from './types';
 import { api, type ChatMsg } from './api';
 import { QuestionView, type Q } from './ui/Questions';

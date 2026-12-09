@@ -78,3 +78,6 @@ The check-in goals question (C7, "What do you want from the next 8 weeks?") was 
 
 ## Beta sign-up: cap of 50 (9 Dec 2026)
 David set the beta cap to 50 people. The counter is real (rows with beta = 1, not example.com emails). The perks are only what the team can give now: a personal email from the founders, a call with the team, a vote on the next coach feature. No referrals at the Expo. Open point: when all 50 spots are taken, the card says so, "I'm in" is disabled, and visitors are pointed to the waitlist with first pick if a spot opens. The team can change this.
+
+## Night timeline stays an extra, unscored screen (9 Dec 2026)
+David wanted a game-like "draw your night" screen. The first three Sleep check (ISI) items ask for severity (none to very severe); minutes and taps on a timeline are a different answer, and turning them into an ISI score would mean inventing rules. So the timeline (B10) is an extra screen with plan "unused": it saves fallAsleepMin, wakeUps and earlyMin but changes no score and nothing on the printed plan. If the team wants it on the plan or in the scoring, that needs a new rule in src/rules/ first.

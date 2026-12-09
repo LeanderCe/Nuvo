@@ -32,6 +32,10 @@ for (let step = 0; step < 70; step++) {
   else if (await page.locator('.tiles.avoid').count()) await page.locator('.tiles.avoid .tile:has-text("Mushrooms")').click();
   else if (await page.locator('.tiles').count()) await page.locator('.tiles').first().locator('.tile').nth(1).click();
   else if (await page.locator('.yn').count()) for (const row of await page.locator('.yn').all()) await row.locator('button:has-text("No")').click();
+  else if (await page.locator('.nt-strip').count()) { const b = (await page.locator('.nt-strip').boundingBox())!; await page.mouse.click(b.x + b.width * 0.5, b.y + b.height / 2); }
+  else if (await page.locator('.prows').count()) for (const row of await page.locator('.prow').all()) await row.locator('.prow-opt').nth(2).click();
+  else if (await page.locator('.moons').count()) { for (let g = 0; g < 20 && !(await page.locator('.mc-done').count()); g++) { await page.locator('.mc-opt').nth(1).click(); await page.waitForTimeout(600); } }
+  else if (await page.locator('.lchat').count()) { for (let g = 0; g < 20 && (await page.locator('.lc-num').count()); g++) { await page.locator('.lc-num').nth(2).click(); await page.waitForTimeout(1000); } }
   else if (await page.locator('.rlist').count()) for (const r of await page.locator('.rlist .roller').all()) { const b = (await r.boundingBox())!; await page.mouse.click(b.x + b.width * 0.3, b.y + b.height / 2); await page.waitForTimeout(120); }
   else if (await page.locator('.slider input[type=range]').count()) for (const r of await page.locator('.slider input[type=range]').all()) await r.fill('4');
   else if (await page.locator('.scale').count()) for (const row of await page.locator('.scale').all()) await row.locator('button').nth(1).click();

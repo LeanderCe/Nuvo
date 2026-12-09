@@ -5,6 +5,8 @@ import { Roller } from './Roller';
 import { ICONS } from './icons';
 import { ruledOutByDiet } from '../rules/nutrition';
 import { CoachHello } from './CoachHello';
+import { MoonCards, LenaChat, PictureRows } from './CheckFormats';
+import { NightTimeline } from './NightTimeline';
 
 /** "image" shows a photo tile (food dislikes); "tags" are food tags that a diet can rule out */
 export interface Opt { value: string | number; label: string; emoji?: string; image?: string; tags?: string[] }
@@ -25,7 +27,7 @@ export interface Q {
   max?: number;
   min?: number;
   /** "slider": show a single choice or a number as a touch slider */
-  ui?: 'slider' | 'pills';
+  ui?: 'slider' | 'pills' | 'cards' | 'chat' | 'pictures';
   showIf?: string;
   /** core = builds the PDF or a safety rule (no skip); detail = fine-tunes one line; unused = not in the PDF */
   plan?: 'core' | 'detail' | 'unused';
@@ -298,6 +300,12 @@ export function QuestionView({ q, a, update, onAuto }: { q: Q; a: Answers; updat
       // 1 to 10 rollers; the visitor must move or tap each one
       const arr: (number | undefined)[] = Array.isArray(v) ? v : [];
       const set = (i: number, n: number) => { const x = [...arr]; x[i] = n; update({ [q.id]: x } as any); };
+      if (q.ui === 'chat') return (
+        <div>
+          {head}
+          <LenaChat items={q.items!} values={arr} onSet={set} />
+        </div>
+      );
       return (
         <div>
           {head}
@@ -358,6 +366,14 @@ export function QuestionView({ q, a, update, onAuto }: { q: Q; a: Answers; updat
         </div>
       );
 
+    case 'night':
+      return (
+        <div>
+          {head}
+          <NightTimeline bed={a.B2?.workBed ?? '23:30'} wake={a.B2?.workWake ?? '07:00'} value={a.B10 ?? {}} onChange={(x) => update({ B10: x })} />
+        </div>
+      );
+
     case 'times': {
       const t = (a.B2 ?? {}) as Record<string, string>;
       const all = () => q.fields!.reduce((o, x) => ({ ...o, [x.key]: t[x.key] ?? x.default }), {} as Record<string, string>);
@@ -405,6 +421,18 @@ export function QuestionView({ q, a, update, onAuto }: { q: Q; a: Answers; updat
       // same answer scale on every row: one roller per row, linked by the glow line
       const arr: (number | undefined)[] = Array.isArray(v) ? v : [];
       const items = q.items as { text: string; anchors: string[] }[];
+      if (q.ui === 'pictures') return (
+        <div>
+          {head}
+          <PictureRows items={items} values={arr} onSet={(i, n) => { const x = [...arr]; x[i] = n; update({ [q.id]: x } as any); }} />
+        </div>
+      );
+      if (q.ui === 'cards') return (
+        <div>
+          {head}
+          <MoonCards items={items} values={arr} onSet={(i, n) => { const x = [...arr]; x[i] = n; update({ [q.id]: x } as any); }} />
+        </div>
+      );
       return (
         <div>
           {head}

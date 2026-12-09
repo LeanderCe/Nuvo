@@ -977,3 +977,141 @@ body:has(.shell.dark-q) { background: #2b1a12; }
 /* Start screen flow (replaces the turning swirl, David 9 Dec: darker, smooth like water) */
 .hero-dark::before, .hero-dark::after { display: none; }
 .hero-dark > .flow-bg { position: fixed; inset: -4%; width: 108%; height: 108%; z-index: 0; filter: blur(18px) saturate(1.05); pointer-events: none; }
+
+/* ---------- Sleep check as moon cards, one statement at a time (David, 9 Dec) ---------- */
+.moons { margin-top: 18px; max-width: 920px; }
+.mc-dots { display: flex; gap: 8px; margin-bottom: 16px; }
+.mc-dot { width: 26px; height: 6px; border-radius: 3px; border: none; padding: 0; background: rgba(255, 255, 255, 0.2); transition: background .3s, width .3s; }
+.mc-dot.set { background: rgba(255, 236, 214, 0.7); }
+.mc-dot.now { width: 44px; background: #fff; }
+.mc-card {
+  border-radius: 30px; padding: 26px 28px 22px;
+  background: linear-gradient(160deg, rgba(255, 255, 255, 0.17), rgba(255, 255, 255, 0.05));
+  border: 1px solid rgba(255, 255, 255, 0.26);
+  backdrop-filter: blur(22px) saturate(1.6); -webkit-backdrop-filter: blur(22px) saturate(1.6);
+  box-shadow: 0 26px 60px -30px rgba(0, 0, 0, 0.7), inset 0 1px 0 rgba(255, 255, 255, 0.3);
+  animation: mc-in .45s cubic-bezier(.2, 1.2, .35, 1);
+}
+@keyframes mc-in { from { opacity: 0; transform: translateX(46px) scale(.97); } to { opacity: 1; transform: none; } }
+.mc-n { font-size: 13px; font-weight: 650; letter-spacing: .08em; text-transform: uppercase; color: rgba(255, 255, 255, 0.6) !important; }
+.mc-q { font-size: 26px; line-height: 1.3; font-weight: 600; color: #fff !important; margin: 6px 0 22px; max-width: 780px; }
+.mc-sub { color: rgba(255, 255, 255, 0.7) !important; margin-top: -12px; }
+.mc-scale { display: grid; grid-template-columns: repeat(5, 1fr); gap: 12px; }
+.mc-opt {
+  display: flex; flex-direction: column; align-items: center; gap: 10px; padding: 16px 8px 14px; border-radius: 22px;
+  background: rgba(255, 255, 255, 0.06); border: 1px solid rgba(255, 255, 255, 0.16); color: rgba(255, 255, 255, 0.85);
+  font-size: 15px; font-weight: 550; text-align: center; transition: background .25s, transform .12s, box-shadow .25s;
+}
+.mc-opt:active { transform: scale(.96); }
+.mc-opt .moon { width: 64px; height: 64px; filter: drop-shadow(0 0 12px rgba(255, 228, 196, 0.35)); }
+.mc-opt.on { background: rgba(250, 245, 239, 0.95); color: var(--esp); box-shadow: 0 0 26px rgba(255, 255, 255, 0.3); }
+@media (prefers-reduced-motion: reduce) { .mc-card { animation: none; } }
+
+/* ---------- Stress check as a chat with Lena (David, 9 Dec) ---------- */
+.lchat { margin-top: 16px; max-width: 860px; display: flex; flex-direction: column; gap: 10px; max-height: 56vh; overflow-y: auto; padding-right: 6px; }
+.lc-pair { display: flex; flex-direction: column; gap: 10px; }
+.lc-row { display: flex; align-items: flex-end; gap: 10px; animation: lc-in .4s cubic-bezier(.2, 1.2, .35, 1); }
+.lc-row.me { justify-content: flex-end; }
+@keyframes lc-in { from { opacity: 0; transform: translateY(14px) scale(.97); } to { opacity: 1; transform: none; } }
+.lc-face { width: 38px; height: 38px; border-radius: 50%; flex: none; box-shadow: 0 0 0 2px #fff, 0 0 0 4px #8FA9CF; }
+.lc-bubble {
+  max-width: 620px; padding: 12px 16px; border-radius: 22px 22px 22px 6px; font-size: 17px; line-height: 1.4; color: #fff;
+  background: linear-gradient(160deg, rgba(255, 255, 255, 0.18), rgba(255, 255, 255, 0.06)); border: 1px solid rgba(255, 255, 255, 0.24);
+  backdrop-filter: blur(18px) saturate(1.6); -webkit-backdrop-filter: blur(18px) saturate(1.6);
+}
+.lc-bubble.me { border-radius: 22px 22px 6px 22px; background: rgba(250, 245, 239, 0.95); color: var(--esp); font-weight: 700; min-width: 54px; text-align: center; border-color: #fff; }
+.lc-bubble.typing { display: flex; gap: 5px; padding: 16px; }
+.lc-bubble.typing i { width: 7px; height: 7px; border-radius: 50%; background: rgba(255, 255, 255, 0.8); animation: lc-dot 1s infinite; }
+.lc-bubble.typing i:nth-child(2) { animation-delay: .15s; } .lc-bubble.typing i:nth-child(3) { animation-delay: .3s; }
+@keyframes lc-dot { 0%, 100% { opacity: .3; transform: translateY(0); } 50% { opacity: 1; transform: translateY(-3px); } }
+.lc-answer { margin-left: 48px; animation: lc-in .4s cubic-bezier(.2, 1.2, .35, 1); }
+.lc-nums { display: inline-flex; gap: 4px; padding: 5px; border-radius: 999px; background: rgba(255, 255, 255, 0.08); border: 1px solid rgba(255, 255, 255, 0.22); }
+.lc-num { width: 50px; height: 46px; border-radius: 999px; border: none; background: transparent; color: #fff; font-size: 17px; font-weight: 600; transition: background .2s, color .2s; }
+.lc-num.on, .lc-num:active { background: rgba(250, 245, 239, 0.95); color: var(--esp); }
+.lc-ends { display: flex; justify-content: space-between; max-width: 548px; margin-top: 6px; font-size: 12px; font-weight: 650; letter-spacing: .08em; text-transform: uppercase; color: rgba(255, 255, 255, 0.6); }
+@media (prefers-reduced-motion: reduce) { .lc-row, .lc-answer, .lc-bubble.typing i { animation: none; } }
+
+/* Cylinder layout: card takes about 3/4, the glass cylinder on the left fills one layer per answer (David, 9 Dec) */
+.moons { display: grid; grid-template-columns: minmax(150px, 1fr) 3fr; gap: 28px; align-items: center; max-width: 1080px; }
+.mc-main { min-width: 0; }
+.cyl { display: flex; flex-direction: column; align-items: center; gap: 12px; }
+.cyl-tube {
+  position: relative; width: 120px; height: min(46vh, 380px); display: flex; flex-direction: column; gap: 4px; padding: 10px 9px;
+  border-radius: 60px / 22px;
+  background: linear-gradient(90deg, rgba(255, 255, 255, 0.2), rgba(255, 255, 255, 0.05) 40%, rgba(255, 255, 255, 0.14));
+  border: 1px solid rgba(255, 255, 255, 0.32);
+  backdrop-filter: blur(20px) saturate(1.6); -webkit-backdrop-filter: blur(20px) saturate(1.6);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.4), inset 8px 0 18px -10px rgba(255, 255, 255, 0.4), 0 26px 50px -28px rgba(0, 0, 0, 0.7);
+}
+.cyl-tube::after { content: ''; position: absolute; left: 18px; top: 18px; bottom: 18px; width: 9px; border-radius: 6px; background: linear-gradient(180deg, rgba(255, 255, 255, 0.55), rgba(255, 255, 255, 0)); pointer-events: none; }
+.cyl-layer { position: relative; flex: 1; border: none; padding: 0; border-radius: 12px; background: rgba(255, 255, 255, 0.06); overflow: hidden; cursor: pointer; }
+.cyl-fill { position: absolute; inset: 0; transform: scaleY(0); transform-origin: bottom; border-radius: inherit; transition: transform .55s cubic-bezier(.2, 1.3, .35, 1); }
+.icon-moon .cyl-fill { background: linear-gradient(90deg, #6f87b5, #a9bedf 45%, #8FA9CF); box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.5); }
+.icon-sun .cyl-fill { background: linear-gradient(90deg, #c96f44, #f3b98a 45%, #E0875C); box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.5); }
+.cyl-layer.set .cyl-fill { transform: scaleY(1); }
+.cyl-layer.now { box-shadow: 0 0 0 2px rgba(255, 255, 255, 0.85), 0 0 18px rgba(255, 255, 255, 0.35); }
+.cyl-count { font-size: 15px; color: rgba(255, 255, 255, 0.75) !important; } .cyl-count b { font-size: 22px; color: #fff; }
+.moons .mc-scale { grid-template-columns: repeat(auto-fit, minmax(110px, 1fr)); }
+.icon-sun .mc-opt span { font-size: 14px; line-height: 1.25; }
+.icon-sun .mc-opt .moon { color: #fff; }
+/* light page version (Wellbeing check sits on a light page) */
+.shell.light-q .mc-card { background: linear-gradient(160deg, rgba(255, 255, 255, 0.82), rgba(255, 255, 255, 0.45)); border-color: rgba(255, 255, 255, 0.95); box-shadow: 0 26px 60px -32px rgba(60, 36, 22, 0.45), inset 0 1px 0 #fff; }
+.shell.light-q .mc-q { color: var(--esp) !important; }
+.shell.light-q .mc-n, .shell.light-q .mc-sub, .shell.light-q .cyl-count { color: #8a7463 !important; }
+.shell.light-q .cyl-count b { color: var(--esp); }
+.shell.light-q .mc-opt { background: rgba(255, 255, 255, 0.55); border-color: rgba(255, 255, 255, 0.95); color: var(--esp); }
+.shell.light-q .mc-opt .moon { color: #8a6a55; filter: none; }
+.shell.light-q .mc-opt.on { background: linear-gradient(160deg, #5a3d2c, #2a1c14); color: #fff; }
+.shell.light-q .mc-opt.on .moon { color: #fff; }
+.shell.light-q .cyl-tube { background: linear-gradient(90deg, rgba(255, 255, 255, 0.85), rgba(255, 255, 255, 0.4) 40%, rgba(255, 255, 255, 0.7)); border-color: #fff; box-shadow: inset 0 1px 0 #fff, 0 26px 50px -30px rgba(60, 36, 22, 0.45); }
+.shell.light-q .cyl-layer { background: rgba(107, 70, 48, 0.07); }
+.shell.light-q .cyl-layer.now { box-shadow: 0 0 0 2px var(--esp); }
+
+/* Wellbeing check as a picture scale: tap the sun, higher = more of the time (David, 9 Dec) */
+.prows { margin-top: 14px; display: flex; flex-direction: column; gap: 10px; max-width: 1080px; }
+.prow {
+  display: grid; grid-template-columns: minmax(220px, 1fr) 2.1fr; align-items: center; gap: 18px; padding: 8px 10px 8px 20px; border-radius: 22px;
+  background: linear-gradient(160deg, rgba(255, 255, 255, 0.8), rgba(255, 255, 255, 0.42)); border: 1px solid rgba(255, 255, 255, 0.95);
+  backdrop-filter: blur(20px) saturate(1.7); -webkit-backdrop-filter: blur(20px) saturate(1.7);
+  box-shadow: 0 14px 34px -24px rgba(60, 36, 22, 0.4), inset 0 1px 0 #fff;
+}
+.prow-q { font-size: 17px; line-height: 1.35; color: var(--esp); font-weight: 550; }
+.prow-scale { display: grid; grid-template-columns: repeat(6, 1fr); gap: 4px; }
+.prow-opt { display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 6px 4px 7px; border-radius: 16px; border: none; background: transparent; color: #8a6a55; transition: background .25s, color .25s, transform .12s; }
+.prow-opt:active { transform: scale(.95); }
+.prow-opt .moon { width: 44px; height: 44px; }
+.prow-opt span { font-size: 11px; line-height: 1.2; font-weight: 600; min-height: 26px; }
+.prow-opt.on { background: linear-gradient(160deg, #5a3d2c, #2a1c14); color: #fff; box-shadow: 0 8px 18px -10px rgba(42, 28, 20, 0.8); }
+.prow.done .prow-opt:not(.on) { opacity: .55; }
+
+/* ---------- Night timeline (B10, David 9 Dec): draw your usual work night ---------- */
+.night { margin-top: 18px; max-width: 1060px; }
+.nt-steps { display: flex; gap: 10px; flex-wrap: wrap; margin-bottom: 22px; }
+.nt-steps span { display: inline-flex; align-items: center; gap: 8px; padding: 8px 14px 8px 8px; border-radius: 999px; font-size: 14.5px; color: rgba(255, 255, 255, 0.85);
+  background: linear-gradient(160deg, rgba(255, 255, 255, 0.14), rgba(255, 255, 255, 0.04)); border: 1px solid rgba(255, 255, 255, 0.22); }
+.nt-steps b { display: inline-grid; place-items: center; width: 24px; height: 24px; border-radius: 50%; background: rgba(255, 255, 255, 0.9); color: var(--esp); font-size: 13px; }
+.nt-strip {
+  position: relative; height: 150px; border-radius: 34px; touch-action: none; cursor: crosshair; overflow: visible;
+  background: linear-gradient(90deg, #2a2c44 0%, #1d1f34 35%, #22223a 62%, #4b3a4a 82%, #c9845a 96%, #f0b07c 100%);
+  border: 1px solid rgba(255, 255, 255, 0.28);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.3), inset 0 -30px 50px -30px rgba(0, 0, 0, 0.5), 0 30px 60px -34px rgba(0, 0, 0, 0.8);
+}
+.nt-stars { position: absolute; inset: 0; border-radius: inherit; pointer-events: none; opacity: .7;
+  background-image: radial-gradient(1.4px 1.4px at 8% 30%, #fff, transparent), radial-gradient(1px 1px at 18% 64%, #fff, transparent), radial-gradient(1.6px 1.6px at 29% 22%, #fff, transparent),
+    radial-gradient(1px 1px at 41% 70%, #fff, transparent), radial-gradient(1.3px 1.3px at 52% 34%, #fff, transparent), radial-gradient(1px 1px at 63% 58%, #fff, transparent), radial-gradient(1.2px 1.2px at 72% 26%, #fff, transparent); }
+.nt-awake { position: absolute; top: 0; bottom: 0; pointer-events: none; transition: width .15s; }
+.nt-awake.start { border-radius: 34px 0 0 34px; background: repeating-linear-gradient(135deg, rgba(255, 236, 210, 0.22) 0 6px, rgba(255, 236, 210, 0.08) 6px 12px); }
+.nt-awake.end { border-radius: 0 34px 34px 0; background: repeating-linear-gradient(135deg, rgba(255, 214, 170, 0.35) 0 6px, rgba(255, 214, 170, 0.12) 6px 12px); }
+.nt-handle { position: absolute; top: 50%; transform: translate(-50%, -50%); width: 64px; height: 64px; border-radius: 50%; border: 1px solid rgba(255, 255, 255, 0.6); cursor: grab; touch-action: none;
+  background: linear-gradient(160deg, rgba(255, 255, 255, 0.35), rgba(255, 255, 255, 0.1)); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px);
+  box-shadow: 0 0 24px rgba(255, 236, 210, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.6); display: grid; place-items: center; z-index: 2; }
+.nt-handle svg { width: 30px; height: 30px; }
+.nt-handle span, .nt-wake span { position: absolute; top: calc(100% + 52px); font-size: 13px; font-weight: 650; color: #fff; white-space: nowrap; }
+.nt-wake { position: absolute; top: 50%; transform: translate(-50%, -50%); width: 34px; height: 34px; border: none; background: transparent; padding: 0; z-index: 1; animation: nt-pop .35s cubic-bezier(.2, 1.4, .35, 1); }
+.nt-wake i { position: absolute; inset: 8px; border-radius: 50%; background: #ffe3bf; box-shadow: 0 0 0 6px rgba(255, 227, 191, 0.18), 0 0 18px rgba(255, 227, 191, 0.8); }
+.nt-wake span { top: calc(100% + 67px); left: 50%; transform: translateX(-50%); color: rgba(255, 255, 255, 0.75); font-weight: 550; }
+@keyframes nt-pop { from { transform: translate(-50%, -50%) scale(0); } to { transform: translate(-50%, -50%) scale(1); } }
+.nt-ends { display: flex; justify-content: space-between; margin-top: 50px; font-size: 12px; font-weight: 650; letter-spacing: .08em; text-transform: uppercase; color: rgba(255, 255, 255, 0.6); }
+.nt-sum { margin-top: 22px; font-size: 19px; color: #fff !important; max-width: 820px; }
+.shell.light-q .moon-base { fill: #4a3a4e; fill-opacity: .14; stroke: #8a6a55; stroke-opacity: .45; }
+.shell.light-q .mc-opt.on .moon-base { fill: #fff; fill-opacity: .12; stroke: #fff; }

@@ -37,6 +37,8 @@ export interface Answers {
   B1?: string[];
   B1text?: string;
   B2?: { workBed?: string; workWake?: string; freeWake?: string };
+  /** Night timeline (extra, not scored): minutes to fall asleep, wake-ups (minutes after lights out), minutes woken too early */
+  B10?: { fallAsleepMin?: number; wakeUps?: number[]; earlyMin?: number };
   B3?: number[]; // ISI 7 items 0-4
   B4?: 'before10' | '10to12' | '12to14' | '14to16' | 'after16' | 'none';
   B5?: 'screen' | 'social' | 'work' | 'gaming' | 'tv' | 'read' | 'music' | 'stretch' | 'noscreen';
