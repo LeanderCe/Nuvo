@@ -67,12 +67,15 @@ const app = Fastify({ logger: { level: 'warn' }, bodyLimit: 1_000_000 });
 const BETA_CAP = 50;
 app.get('/api/beta', async (req) => {
   const pass = String((req.query as { pass?: string }).pass ?? '');
+  return betaStatus(pass);
+});
+function betaStatus(pass: string) {
   const real = "beta = 1 AND beta_at IS NOT NULL AND email NOT LIKE '%@example.com'";
   const taken = (db.prepare(`SELECT COUNT(*) AS n FROM contacts WHERE ${real}`).get() as { n: number }).n;
   const me = pass ? db.prepare(`SELECT beta_at FROM contacts WHERE pass = ? AND ${real}`).get(pass) as { beta_at: number } | undefined : undefined;
   const mine = me ? (db.prepare(`SELECT COUNT(*) AS n FROM contacts WHERE ${real} AND beta_at <= ?`).get(me.beta_at) as { n: number }).n : null;
   return { cap: BETA_CAP, taken, mine };
-});
+}
 app.get('/api/health', async () => ({ ok: true, ai: AI_ENABLED, junction: junction.JUNCTION_ENABLED, whoop: process.env.JUNCTION_WHOOP === '1', mail: MAIL_ENABLED, model: process.env.ANTHROPIC_MODEL || 'claude-sonnet-5-5' }));
 
 // ---------- sessions ----------
@@ -176,7 +179,9 @@ async function mailPlan(id: number) {
   try {
     const r = getRow(m.pass);
     const { pdf } = await pdfFor(m.pass);
-    await sendPlanMail(m.email, r ? (JSON.parse(r.answers || '{}') as Answers).C3 : undefined, pdf, DATA);
+    const a = r ? (JSON.parse(r.answers || '{}') as Answers) : ({} as Answers);
+    const b = betaStatus(m.pass);
+    await sendPlanMail(m.email, { name: a.C3, betaNo: a.S4 === true ? b.mine : null, betaTaken: b.taken, betaCap: b.cap }, pdf, DATA);
     db.prepare("UPDATE mails SET status = 'sent', error = NULL, at = ? WHERE id = ?").run(Date.now(), id);
   } catch (e) {
     db.prepare("UPDATE mails SET status = 'failed', error = ?, at = ? WHERE id = ?").run(String((e as Error).message).slice(0, 200), Date.now(), id);
