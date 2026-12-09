@@ -129,3 +129,4 @@ Update (8 Dec, later): "How do you eat?" (N4, answer cards with line symbols) an
 - Cover screen before each coach's part (src/ui/Cover.tsx, Yannik's idea, restyled by David 9 Dec): the water flow from the start screen in that coach's colours, one liquid glass card with a line symbol (Dumbbell, Apple, MoonStar), "Part N of 3", the coach photo chip, two-line headline and Continue. Shown once per part on one device and on iPad 1 before Fitness; on iPad 2 and 3 the start screen (same flow colours) is the cover.
 - Selection hints use one style: "Select all that apply.", "Select up to N.", "Select one." (Yannik).
 - Coaches are Marcus (Fitness), Victoria (Nutrition) and Daniel (Wellbeing) since 9 Dec (David asked for more formal, mature names; Daniel has a new photo on the wellbeing blue).
+- Sign-up confetti is bigger and slower (120 pieces, about 3 s, with a gentle sway; David 9 Dec).
