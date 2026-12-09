@@ -117,7 +117,7 @@ export function MoonCards({ items, values, onSet, icon = 'moon', numbers, glyphs
 }
 
 /** Wellbeing check pictures: each one shows its own statement, p goes from 0 (at no time) to 1 (all of the time). */
-type Kind = 'smile' | 'calm' | 'battery' | 'sunrise' | 'jar';
+type Kind = 'smile' | 'calm' | 'battery' | 'sunrise' | 'week';
 function Pic({ kind, p }: { kind: Kind; p: number }) {
   const st = { fill: 'none', stroke: 'currentColor', strokeWidth: 2.4, strokeLinecap: 'round' as const, strokeLinejoin: 'round' as const };
   if (kind === 'smile') {
@@ -139,13 +139,16 @@ function Pic({ kind, p }: { kind: Kind; p: number }) {
       <g clipPath={`url(#sr${Math.round(p * 10)})`}><circle cx="32" cy={cy} r="10" {...st} />{p > 0.35 && [0, 45, 90, 135, 180].map((r) => <line key={r} x1="32" y1={cy - 14} x2="32" y2={cy - 18} {...st} transform={`rotate(${r - 90} 32 ${cy})`} />)}</g>
       <line x1="8" y1="46" x2="56" y2="46" {...st} /></svg>;
   }
-  // jar filling up: "my daily life has been filled with things that interest me"
-  const top = 50 - p * 30;
-  return <svg viewBox="0 0 64 64" className="pic"><path d="M22 12 h20 M24 12 v6 q-6 4 -6 12 v18 q0 4 4 4 h20 q4 0 4 -4 v-18 q0 -8 -6 -12 v-6" {...st} />
-    {p > 0 && <path d={`M20 ${top} h24 v${50 - top + 1} q0 2 -2 2 h-20 q-2 0 -2 -2 z`} className="pic-fill" style={{ fill: '#e3a86b' }} opacity={0.85} />}
-    {p > 0.5 && <circle cx="28" cy={top + 6} r="1.6" fill="#fff" />}{p > 0.7 && <circle cx="36" cy={top + 10} r="1.4" fill="#fff" />}</svg>;
+  // a week calendar whose days fill with highlights: "my daily life has been filled with things that interest me"
+  const lit = Math.round(p * 7);
+  return <svg viewBox="0 0 64 64" className="pic"><rect x="9" y="13" width="46" height="40" rx="6" {...st} /><line x1="9" y1="23" x2="55" y2="23" {...st} />
+    <line x1="21" y1="9" x2="21" y2="16" {...st} /><line x1="43" y1="9" x2="43" y2="16" {...st} />
+    {Array.from({ length: 7 }, (_, d) => { const cx = 17 + (d % 4) * 10, cy = 33 + Math.floor(d / 4) * 11; return d < lit
+      ? <path key={d} d={`M${cx} ${cy - 4.2} l1.3 2.8 3 .4 -2.2 2.1 .5 3 -2.6 -1.5 -2.6 1.5 .5 -3 -2.2 -2.1 3 -.4z`} className="pic-fill" style={{ fill: '#e3a86b' }} />
+      : <circle key={d} cx={cx} cy={cy} r="1.6" fill="currentColor" opacity={0.45} />; })}
+  </svg>;
 }
-const WHO5_KINDS: Kind[] = ['smile', 'calm', 'battery', 'sunrise', 'jar'];
+const WHO5_KINDS: Kind[] = ['smile', 'calm', 'battery', 'sunrise', 'week'];
 
 /** Picture scale: every statement on one page, answered by tapping a picture instead of sliding. */
 export function PictureRows({ items, values, onSet }: {

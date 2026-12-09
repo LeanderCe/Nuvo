@@ -1140,3 +1140,7 @@ body:has(.shell.dark-q) { background: #2b1a12; }
 .numdial .ad-label b { font-size: 22px; color: var(--esp); }
 .numdial .ad-label span { font-size: 15px; color: #8a7463; text-transform: uppercase; letter-spacing: .08em; font-weight: 650; }
 .hero-dark .logo.big { width: min(360px, 50vw); } /* David 9 Dec: logo a bit smaller */
+/* Coach hello, smooth like an iPhone notification: soft spring, blur clearing, no shake (David, 9 Dec) */
+.ch-card { animation-duration: 0.62s; animation-timing-function: cubic-bezier(0.22, 1.12, 0.36, 1); will-change: transform, opacity, filter; }
+@keyframes ch-slam-left { 0% { opacity: 0; transform: translateX(-36px) translateY(-10px) scale(0.94); filter: blur(8px); } 45% { opacity: 1; filter: blur(0); } 100% { opacity: 1; transform: none; filter: none; } }
+@keyframes ch-slam-right { 0% { opacity: 0; transform: translateX(36px) translateY(-10px) scale(0.94); filter: blur(8px); } 45% { opacity: 1; filter: blur(0); } 100% { opacity: 1; transform: none; filter: none; } }
