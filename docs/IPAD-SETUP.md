@@ -50,7 +50,7 @@ The laptop is the server. The iPads only open the app in Safari. Printing, the A
 
 - Every visitor (16+) types their email on iPad 1 and answers beta, waitlist and "more questions later".
 - The plan is emailed automatically when it is ready (needs Gmail in `.env`, check with `npm run doctor`).
-- **Auto-print**: staff page, button "Auto-print". Switch it on only after the A4 printer is the default printer (or set `PRINTER=` in `.env`).
+- **Auto-print**: staff page, button "Auto-print". On by default since 10 Dec. Make sure the A4 printer is the default printer (or set `PRINTER=` in `.env`), or switch it off here.
 - **Export**: staff page, "Download sign-ups (CSV)". Do this at the end of every day, before you press the delete button.
 
 ## If an iPad shows an error or a white page
