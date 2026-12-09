@@ -219,7 +219,7 @@ export async function personalisePlan(plan: PlanData, a: Answers): Promise<PlanT
       wellbeingBecause: { type: 'string', description: 'Why this sleep and stress plan fits them, max 180 characters.' },
       nutritionBecause: { type: 'string', description: 'Why this food plan fits them, max 180 characters. No calorie numbers unless calories are in the facts.' },
       welcome_fitness: { type: 'string', description: 'Marcus, first chat message. Start with "Hi NAME, Marcus here." (skip the name if unknown), then one specific first step from their training plan. Max 170 characters. May end with one fitting emoji.' },
-      welcome_wellbeing: { type: 'string', description: 'Eleanor, first chat message. Her name is shown above the bubble, so do not introduce herself. One specific first step for sleep or stress from their plan. Max 170 characters. May end with one fitting emoji.' },
+      welcome_wellbeing: { type: 'string', description: 'Daniel, first chat message. His name is shown above the bubble, so do not introduce himself. One specific first step for sleep or stress from their plan. Max 170 characters. May end with one fitting emoji.' },
       welcome_nutrition: { type: 'string', description: 'Victoria, first chat message. Her name is shown above the bubble, so do not introduce herself. One specific first step from their food plan. Max 170 characters. May end with one fitting emoji.' },
     },
     required: ['intro', 'fitnessBecause', 'wellbeingBecause', 'nutritionBecause', 'welcome_fitness', 'welcome_wellbeing', 'welcome_nutrition'],
@@ -280,7 +280,7 @@ export async function coachReply(plan: PlanData, a: Answers, history: ChatMsg[],
   const routed = to ? { coach: to, reason: 'picked' as const } : routeCoach(message);
   const coachLine = routed
     ? `${COACH_NAME[routed.coach]} (${routed.coach}) answers this message${routed.reason === 'topic' ? ', because it is about their area' : ', because the visitor asked them directly'}. Write as ${COACH_NAME[routed.coach]}. If the question is mainly another coach's area, ${COACH_NAME[routed.coach]} still answers briefly and says that coach can go deeper.`
-    : 'Pick the one coach whose area this is: training and movement = Marcus (fitness), food and drinks = Victoria (nutrition), sleep, stress and recovery = Eleanor (wellbeing).';
+    : 'Pick the one coach whose area this is: training and movement = Marcus (fitness), food and drinks = Victoria (nutrition), sleep, stress and recovery = Daniel (wellbeing).';
   const schema = {
     type: 'object',
     properties: {
@@ -320,7 +320,7 @@ export function fallbackWelcome(plan: PlanData): ChatMsg[] {
 
 // ---------- routing: which coach answers ----------
 type Coach = 'fitness' | 'nutrition' | 'wellbeing';
-const COACH_NAME: Record<Coach, string> = { fitness: 'Marcus', nutrition: 'Victoria', wellbeing: 'Eleanor' };
+const COACH_NAME: Record<Coach, string> = { fitness: 'Marcus', nutrition: 'Victoria', wellbeing: 'Daniel' };
 
 // Words a visitor uses for each area, English and German (visitors may type German).
 const TOPIC_WORDS: Record<Coach, RegExp> = {
@@ -349,7 +349,7 @@ export function offlineReply(plan: PlanData, message: string, to?: Coach): ChatM
     return { from: 'fitness', text: 'Skip any move that hurts. If the pain stays or keeps coming back, please see a doctor or physio before you train on.' };
   const t = to ?? routeCoach(message)?.coach;
   if (!t && OFFTOPIC_RE.test(message)) return { from: 'fitness', text: "That's outside what we can help with here. Ask us about training, food, or sleep and stress." };
-  if (!t) return { from: 'nutrition', text: 'Happy to help. Is your question about training, food, or sleep and stress? You can also tap Marcus, Victoria or Eleanor at the top to ask one of us.' };
+  if (!t) return { from: 'nutrition', text: 'Happy to help. Is your question about training, food, or sleep and stress? You can also tap Marcus, Victoria or Daniel at the top to ask one of us.' };
   if (t === 'wellbeing') {
     const caffeine = /coffee|caffeine|kaffee|koffein/i.test(message) ? plan.wellbeing.sleepBar.find((p) => p.kind === 'caffeine') : undefined;
     if (caffeine) return { from: 'wellbeing', text: `Your last coffee is ${caffeine.time}. After that, switch to decaf or herbal tea 🌙` };

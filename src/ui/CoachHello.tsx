@@ -9,7 +9,7 @@ import { useEffect, useRef, useState } from 'react';
 const COACHES = [
   { area: 'fitness', name: 'Marcus', role: 'Fitness coach', from: 'left', line: (n: string) => `Hi ${n}, I'm Marcus. I'll build training that fits the weeks you really have.` },
   { area: 'nutrition', name: 'Victoria', role: 'Nutrition coach', from: 'right', line: (n: string) => `Good to meet you, ${n}. I'm Victoria. I'll keep food simple and realistic for you.` },
-  { area: 'wellbeing', name: 'Eleanor', role: 'Wellbeing coach', from: 'left', line: (n: string) => `Hi ${n}, I'm Eleanor. Sleep and stress are my part. We start from where you are.` },
+  { area: 'wellbeing', name: 'Daniel', role: 'Wellbeing coach', from: 'left', line: (n: string) => `Hi ${n}, I'm Daniel. Sleep and stress are my part. We start from where you are.` },
 ] as const;
 
 export function CoachHello({ name }: { name: string }) {

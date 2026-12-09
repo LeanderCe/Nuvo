@@ -150,7 +150,7 @@ describe('chat routing', () => {
       ['I only have 15 minutes today', 'fitness'],
       ['Ich bin morgens immer so müde', 'wellbeing'],
       ['Victoria, is coffee bad for me?', 'nutrition'],
-      ['@Eleanor what should I eat in the evening?', 'wellbeing'],
+      ['@Daniel what should I eat in the evening?', 'wellbeing'],
       ['Marcus what should I eat?', 'fitness'],
     ];
     for (const [q, want] of cases) expect(routeCoach(q)?.coach, q).toBe(want);

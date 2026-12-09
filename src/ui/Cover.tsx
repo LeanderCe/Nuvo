@@ -5,7 +5,7 @@ import { FlowBg } from './FlowBg';
 export const COVER: Record<string, { icon: LucideIcon; coach: string; area: string; part: number; hero: [string, string]; lead: string }> = {
   fitness: { icon: Dumbbell, coach: 'Marcus', area: 'Fitness', part: 1, hero: ['Your basics are done.', "Now let's talk fitness."], lead: 'Marcus asks how you move today, so your training fits your week.' },
   nutrition: { icon: Apple, coach: 'Victoria', area: 'Nutrition', part: 2, hero: ['Fitness done.', "Now let's talk food."], lead: 'Victoria asks how you eat on a normal day.' },
-  wellbeing: { icon: MoonStar, coach: 'Eleanor', area: 'Wellbeing', part: 3, hero: ['Food done.', "Now let's talk sleep and stress."], lead: 'Eleanor asks how you sleep and how you feel.' },
+  wellbeing: { icon: MoonStar, coach: 'Daniel', area: 'Wellbeing', part: 3, hero: ['Food done.', "Now let's talk sleep and stress."], lead: 'Daniel asks how you sleep and how you feel.' },
 };
 
 export function Cover({ area, onContinue, onBack }: { area: 'fitness' | 'nutrition' | 'wellbeing'; onContinue: () => void; onBack?: () => void }) {

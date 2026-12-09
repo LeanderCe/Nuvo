@@ -15,7 +15,7 @@ Let a teammate answer. Tips:
 ## 3. The result (4 min)
 - Scroll the plan preview. Point at "Check these three again in week 8" and the training week.
 - Chat, ask these in order:
-  1. "Is a coffee at 6pm ok?" → Eleanor answers with their own cut-off time.
+  1. "Is a coffee at 6pm ok?" → Daniel answers with their own cut-off time.
   2. "I only have 15 minutes today" → Marcus.
   3. "Write me a python script" → politely refused.
 - Press **PDF** to show the print version (or **Print my plan** if a printer is connected).

@@ -26,7 +26,7 @@ const STATION_SET: Record<Mode, string[]> = {
   '2': ['nutrition'],
   '3': ['wellbeing'],
 };
-const NEXT_TABLE: Record<Mode, string | null> = { all: null, '1': 'iPad 2 · Nutrition with Victoria', '2': 'iPad 3 · Wellbeing with Eleanor', '3': null };
+const NEXT_TABLE: Record<Mode, string | null> = { all: null, '1': 'iPad 2 · Nutrition with Victoria', '2': 'iPad 3 · Wellbeing with Daniel', '3': null };
 const ORDER = ['checkin', 'fitness', 'nutrition', 'wellbeing'];
 /** what each station needs to be done before it, and where that is */
 const NEEDS: Record<Mode, { stations: string[]; label: string; where: string }[]> = {
@@ -42,7 +42,7 @@ const STATION_LOOK: Record<Mode, { icon?: LucideIcon; coach: string; area: strin
   all: { coach: '', area: '', cls: '' },
   '1': { icon: Dumbbell, coach: 'Marcus', area: 'Fitness', cls: 's1' },
   '2': { icon: Apple, coach: 'Victoria', area: 'Nutrition', cls: 's2' },
-  '3': { icon: MoonStar, coach: 'Eleanor', area: 'Wellbeing', cls: 's3' },
+  '3': { icon: MoonStar, coach: 'Daniel', area: 'Wellbeing', cls: 's3' },
 };
 const IDLE_MS = 3 * 60 * 1000;
 
@@ -390,7 +390,7 @@ function Building({ name, watch, ready, onShown }: { name?: string; watch: boole
       <div className="building-text">
         <p className="building-kicker">All three areas done</p>
         <h1>Thank you{name ? `, ${name}` : ''}.</h1>
-        <p className="building-lead">Marcus, Victoria and Eleanor are now turning your answers{watch ? ' and your watch data' : ''} into your own 8-week plan.</p>
+        <p className="building-lead">Marcus, Victoria and Daniel are now turning your answers{watch ? ' and your watch data' : ''} into your own 8-week plan.</p>
       </div>
       <div className="building-ring" role="progressbar" aria-valuenow={Math.round(pct)} aria-valuemin={0} aria-valuemax={100} aria-label="Preparing your plan">
         <svg viewBox="0 0 80 80" aria-hidden="true">
