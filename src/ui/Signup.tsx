@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import { confettiFrom } from './confetti';
 import type { Answers } from '../types';
 import { api } from '../api';
 import { FlaskConical, Mail, MessageCircle, type LucideIcon } from 'lucide-react';
@@ -43,7 +44,7 @@ export function Signup({ q, a, update, pass }: { q?: Q; a: Answers; update: (p: 
       <span className="optin-emoji" aria-hidden="true"><Icon strokeWidth={1.8} /></span>
       <div className="optin-text"><b>{title}</b><span>{sub}</span></div>
       <div className="optin-btns" role="group" aria-label={title}>
-        <button className={`chip ${a[key] === true ? 'on' : ''}`} onClick={() => update({ [key]: true })}>Yes</button>
+        <button className={`chip ${a[key] === true ? 'on' : ''}`} onClick={(e) => { confettiFrom(e.currentTarget); update({ [key]: true }); }}>Yes</button>
         <button className={`chip ${a[key] === false ? 'on' : ''}`} onClick={() => update({ [key]: false })}>No</button>
       </div>
     </div>
@@ -78,7 +79,7 @@ export function Signup({ q, a, update, pass }: { q?: Q; a: Answers; update: (p: 
               </>
             )}
             <div className="optin-btns" role="group" aria-label="Beta">
-              <button className={`chip ${a.S4 === true ? 'on' : ''}`} disabled={full} onClick={() => update({ S4: true })}>I'm in</button>
+              <button className={`chip ${a.S4 === true ? 'on' : ''}`} disabled={full} onClick={(e) => { confettiFrom(e.currentTarget); update({ S4: true }); }}>I'm in</button>
               <button className={`chip ${a.S4 === false ? 'on' : ''}`} onClick={() => update({ S4: false })}>Not now</button>
             </div>
           </div>

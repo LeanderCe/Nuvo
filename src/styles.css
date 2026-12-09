@@ -906,8 +906,8 @@ body {
 /* ---------- More liquid glass in Nutrition and Wellbeing (David, 9 Dec) ----------
    Glass needs colour behind it to refract, so light pages in Nutrition and Wellbeing get slow
    coach-coloured light behind the content; rows, yes/no and answer chips become glass capsules. */
-.shell.light-q.st-nutrition, .shell.light-q.st-wellbeing { position: relative; isolation: isolate; }
-.shell.light-q.st-nutrition::before, .shell.light-q.st-wellbeing::before {
+.shell.light-q.st-nutrition, .shell.light-q.st-wellbeing, .shell.light-q.st-fitness { position: relative; isolation: isolate; }
+.shell.light-q.st-nutrition::before, .shell.light-q.st-wellbeing::before, .shell.light-q.st-fitness::before {
   content: ''; position: fixed; inset: -20%; z-index: -1; pointer-events: none;
   animation: drift-a 26s ease-in-out infinite alternate;
 }
@@ -951,7 +951,7 @@ body {
 .shell .list .row.ans-yes { background: linear-gradient(160deg, rgba(228, 238, 217, 0.85), rgba(201, 219, 183, 0.45)); }
 .shell .list .row.ans-no { background: linear-gradient(160deg, rgba(226, 233, 246, 0.85), rgba(196, 210, 236, 0.45)); }
 /* light answer cards get a stronger glass edge so they read as glass over the coloured light */
-.shell.light-q.st-nutrition .cc:not(.on), .shell.light-q.st-wellbeing .cc:not(.on) {
+.shell.light-q.st-nutrition .cc:not(.on), .shell.light-q.st-wellbeing .cc:not(.on), .shell.light-q.st-fitness .cc:not(.on) {
   background: linear-gradient(160deg, rgba(255, 255, 255, 0.8), rgba(255, 255, 255, 0.42));
   border-color: rgba(255, 255, 255, 0.92);
   backdrop-filter: blur(20px) saturate(1.7); -webkit-backdrop-filter: blur(20px) saturate(1.7);
@@ -1151,3 +1151,14 @@ body:has(.shell.dark-q) { background: #2b1a12; }
 .ch-face, .lc-face { object-fit: cover; }
 .beta-coaches img { width: 34px; height: 34px; border-radius: 50%; object-fit: cover; margin-right: -8px; border: 2px solid #3a2618; animation: coach-pop .4s cubic-bezier(.3, 1.6, .5, 1) both; }
 .beta-coaches img.c1 { animation-delay: .35s; } .beta-coaches img.c2 { animation-delay: .5s; } .beta-coaches img.c3 { animation-delay: .65s; }
+
+/* Fitness light pages get the same moving coach-coloured light as Nutrition and Wellbeing (David, 9 Dec) */
+.shell.light-q.st-fitness::before {
+  background:
+    radial-gradient(30% 26% at 78% 30%, rgba(224, 135, 92, 0.38), rgba(224, 135, 92, 0) 70%),
+    radial-gradient(34% 30% at 22% 76%, rgba(143, 169, 207, 0.22), rgba(143, 169, 207, 0) 70%),
+    radial-gradient(26% 24% at 55% 60%, rgba(243, 214, 170, 0.5), rgba(243, 214, 170, 0) 70%);
+}
+/* sign-up confetti */
+.confetti-layer { position: fixed; inset: 0; pointer-events: none; z-index: 50; overflow: hidden; }
+.confetti-layer i { position: absolute; display: block; will-change: transform, opacity; }

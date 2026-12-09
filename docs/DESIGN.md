@@ -123,3 +123,6 @@ Update (8 Dec, later): "How do you eat?" (N4, answer cards with line symbols) an
 - Height and weight (N2): two number dials like the age dial, on the light page in brown tones (src/ui/Questions.tsx NumDial). Height 130 to 220 cm, weight 35 to 200 kg.
 - Name screen hello (9 Dec): the cards come in like iPhone notifications, left, right, left, about a third of a second apart: a soft spring with the blur clearing, no shake. Start screen logo is smaller (360 px).
 - Night timeline shows hour marks along the strip.
+- Fitness light pages use the same slow coach-coloured light and glass cards as Nutrition and Wellbeing (orange-led).
+- Email screen: each Yes or I'm in press fires a small confetti blast in brand colours, shot upward from that button (src/ui/confetti.ts). Reduced motion turns it off.
+- Coach photos are on flat Nuvo coach colours (public/coaches/*.jpg).
