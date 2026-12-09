@@ -61,7 +61,7 @@ await shot(p2, '2-wrong-code');
 await p2.fill('input[aria-label="Your code"]', code);
 await p2.click('button:has-text("Continue")');
 await p2.waitForTimeout(500);
-ok((await p2.locator('.qtitle').count()) > 0 && !(await p2.locator('text=You haven’t done').count()), 'iPad 2 continues straight into Nutrition');
+ok((await p2.locator('.qtitle').count()) > 0 && !(await p2.locator('text=You haven’t done').count()), 'iPad 2 continues straight into Wellbeing');
 ok(await runUntil(p2, atHandover(p2), '2'), 'iPad 2 ends with "now go to iPad 3"');
 await p2.waitForTimeout(1200); await shot(p2, '2-handover');
 
@@ -91,12 +91,12 @@ const q3 = await ipad(3);
 await q3.fill('input[aria-label="Your code"]', code2);
 await q3.click('button:has-text("Continue")');
 await q3.waitForTimeout(500);
-ok((await q3.locator('text=You haven’t done Nutrition').count()) > 0, 'iPad 3 notices that Nutrition is missing');
+ok((await q3.locator('text=You haven’t done Wellbeing').count()) > 0, 'iPad 3 notices that Wellbeing is missing');
 await shot(q3, 'x3-missing');
 await q3.click('text=Answer them here');
 await q3.waitForTimeout(400);
 const firstTitle = (await q3.locator('.qtitle').first().textContent()) ?? '';
-ok(/height and weight|food/i.test(firstTitle), `then asks Nutrition first ("${firstTitle.trim()}")`);
+ok(/bed|sleep|wake/i.test(firstTitle), `then asks Wellbeing first ("${firstTitle.trim()}")`);
 ok(await runUntil(q3, atResult(q3), 'x3'), 'and still ends with one plan');
 
 console.log(errors.length ? `page errors: ${errors.join(' | ')}` : 'no page errors');

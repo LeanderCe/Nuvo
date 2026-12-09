@@ -5,8 +5,8 @@ import { api, type ChatMsg } from '../api';
 
 const COACH: Record<string, { name: string; role: string; color: string; tint: string; icon: LucideIcon }> = {
   fitness: { name: 'Marcus', role: 'Fitness', color: '#C9693B', tint: '#FBE3D6', icon: Dumbbell },
-  nutrition: { name: 'Victoria', role: 'Nutrition', color: '#5F8241', tint: '#E6EFDC', icon: Salad },
   wellbeing: { name: 'Daniel', role: 'Wellbeing', color: '#5A77A8', tint: '#E3EAF6', icon: Moon },
+  nutrition: { name: 'Victoria', role: 'Nutrition', color: '#5F8241', tint: '#E6EFDC', icon: Salad },
 };
 
 const SUGGESTIONS = [
@@ -91,7 +91,7 @@ export function Result({ pass, plan, chat, sample, onDone, mailed, printing: aut
                 {mailed && <span>✉️ Sent to {mailed}</span>}
               </p>
             )}
-            <p className="help">{printing === 'sent' ? 'While it prints, ask Marcus, Victoria or Daniel anything.' : sample ? 'A sample made with invented answers. Your own plan needs your answers and your OK to use them.' : 'Two pages: training on the front, sleep, stress and food on the back.'}</p>
+            <p className="help">{printing === 'sent' ? 'While it prints, ask Marcus, Daniel or Victoria anything.' : sample ? 'A sample made with invented answers. Your own plan needs your answers and your OK to use them.' : 'Two pages: training on the front, sleep, stress and food on the back.'}</p>
           </div>
           <div className="actions">
             <button className="btn primary" onClick={print} disabled={printing === 'sending'}>{printing === 'sending' ? 'Printing…' : printing === 'sent' ? 'Print again' : sample ? 'Print the sample' : 'Print my plan'}</button>
@@ -108,7 +108,7 @@ export function Result({ pass, plan, chat, sample, onDone, mailed, printing: aut
           <header className="chathead">
             <div className="avatars">{Object.keys(COACH).map((k) => <Avatar key={k} who={k} size={36} />)}</div>
             <div>
-              <b>Marcus, Victoria &amp; Daniel</b>
+              <b>Marcus, Daniel &amp; Victoria</b>
               <p><i className="live" /> Your Nuvo coaches</p>
             </div>
           </header>

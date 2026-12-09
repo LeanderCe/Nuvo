@@ -313,8 +313,8 @@ export function fallbackWelcome(plan: PlanData): ChatMsg[] {
   const first = plan.fitness.sessions.find((s) => s.kind === 'strength');
   return [
     { from: 'fitness', text: `Hi${plan.person.name ? ` ${plan.person.name}` : ''}, Marcus here. Start with ${first?.title ?? 'your first session'} this week and keep 2 or 3 reps in the tank on every set 💪` },
-    { from: 'nutrition', text: `Easiest first step: ${plan.nutrition.moreOf[0]?.toLowerCase() ?? 'a protein food at every meal'} 🥗` },
     { from: 'wellbeing', text: `Your anchor is the wake-up time. ${plan.wellbeing.habits[0]} 🌙` },
+    { from: 'nutrition', text: `Easiest first step: ${plan.nutrition.moreOf[0]?.toLowerCase() ?? 'a protein food at every meal'} 🥗` },
   ];
 }
 
@@ -349,7 +349,7 @@ export function offlineReply(plan: PlanData, message: string, to?: Coach): ChatM
     return { from: 'fitness', text: 'Skip any move that hurts. If the pain stays or keeps coming back, please see a doctor or physio before you train on.' };
   const t = to ?? routeCoach(message)?.coach;
   if (!t && OFFTOPIC_RE.test(message)) return { from: 'fitness', text: "That's outside what we can help with here. Ask us about training, food, or sleep and stress." };
-  if (!t) return { from: 'nutrition', text: 'Happy to help. Is your question about training, food, or sleep and stress? You can also tap Marcus, Victoria or Daniel at the top to ask one of us.' };
+  if (!t) return { from: 'nutrition', text: 'Happy to help. Is your question about training, food, or sleep and stress? You can also tap Marcus, Daniel or Victoria at the top to ask one of us.' };
   if (t === 'wellbeing') {
     const caffeine = /coffee|caffeine|kaffee|koffein/i.test(message) ? plan.wellbeing.sleepBar.find((p) => p.kind === 'caffeine') : undefined;
     if (caffeine) return { from: 'wellbeing', text: `Your last coffee is ${caffeine.time}. After that, switch to decaf or herbal tea 🌙` };

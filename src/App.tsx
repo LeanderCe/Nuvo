@@ -21,28 +21,29 @@ type Mode = 'all' | '1' | '2' | '3';
 const REVIEW = typeof location !== 'undefined' && new URLSearchParams(location.search).get('review') === '1';
 
 const STATION_SET: Record<Mode, string[]> = {
-  all: ['checkin', 'fitness', 'nutrition', 'wellbeing'],
+  all: ['checkin', 'fitness', 'wellbeing', 'nutrition'],
   '1': ['checkin', 'fitness'],
-  '2': ['nutrition'],
-  '3': ['wellbeing'],
+  '2': ['wellbeing'],
+  '3': ['nutrition'],
 };
-const NEXT_TABLE: Record<Mode, string | null> = { all: null, '1': 'iPad 2 · Nutrition with Victoria', '2': 'iPad 3 · Wellbeing with Daniel', '3': null };
-const ORDER = ['checkin', 'fitness', 'nutrition', 'wellbeing'];
+const NEXT_TABLE: Record<Mode, string | null> = { all: null, '1': 'iPad 2 · Wellbeing with Daniel', '2': 'iPad 3 · Nutrition with Victoria', '3': null };
+// Section order (David, 9 Dec): Fitness, Wellbeing, Nutrition. Nutrition is last, so it ends with the plan.
+const ORDER = ['checkin', 'fitness', 'wellbeing', 'nutrition'];
 /** what each station needs to be done before it, and where that is */
 const NEEDS: Record<Mode, { stations: string[]; label: string; where: string }[]> = {
   all: [], '1': [],
   '2': [{ stations: ['checkin', 'fitness'], label: 'Fitness', where: 'iPad 1' }],
-  '3': [{ stations: ['checkin', 'fitness'], label: 'Fitness', where: 'iPad 1' }, { stations: ['nutrition'], label: 'Nutrition', where: 'iPad 2' }],
+  '3': [{ stations: ['checkin', 'fitness'], label: 'Fitness', where: 'iPad 1' }, { stations: ['wellbeing'], label: 'Wellbeing', where: 'iPad 2' }],
 };
 /** a section counts as done if its iPad marked it, or (older sessions) its first answer exists */
 const sectionDone = (st: string, a: Answers, extra: string[]) =>
   (a._done ?? []).includes(st) || extra.includes(st) ||
-  (st === 'checkin' && !!a.C2) || (st === 'fitness' && !!a.F1) || (st === 'nutrition' && !!a.N1);
+  (st === 'checkin' && !!a.C2) || (st === 'fitness' && !!a.F1) || (st === 'nutrition' && !!a.N1) || (st === 'wellbeing' && !!a.B2);
 const STATION_LOOK: Record<Mode, { icon?: LucideIcon; coach: string; area: string; cls: string }> = {
   all: { coach: '', area: '', cls: '' },
   '1': { icon: Dumbbell, coach: 'Marcus', area: 'Fitness', cls: 's1' },
-  '2': { icon: Apple, coach: 'Victoria', area: 'Nutrition', cls: 's2' },
-  '3': { icon: MoonStar, coach: 'Daniel', area: 'Wellbeing', cls: 's3' },
+  '2': { icon: MoonStar, coach: 'Daniel', area: 'Wellbeing', cls: 's3' },
+  '3': { icon: Apple, coach: 'Victoria', area: 'Nutrition', cls: 's2' },
 };
 const IDLE_MS = 3 * 60 * 1000;
 
@@ -242,7 +243,7 @@ export function App() {
   if (phase === 'handover')
     return mode === '1' || mode === '2' ? (
       <Shell className="cover-shell">
-        <SectionEnd area={mode === '1' ? 'fitness' : 'nutrition'} name={answers.C3?.trim()} code={pass} onNext={reset} />
+        <SectionEnd area={mode === '1' ? 'fitness' : 'wellbeing'} name={answers.C3?.trim()} code={pass} onNext={reset} />
       </Shell>
     ) : (
       <Shell className={`station-idle ${STATION_LOOK[mode].cls}`}>
@@ -394,7 +395,7 @@ function Building({ name, watch, ready, onShown }: { name?: string; watch: boole
       <div className="building-text">
         <p className="building-kicker">All three areas done</p>
         <h1>Thank you{name ? `, ${name}` : ''}.</h1>
-        <p className="building-lead">Marcus, Victoria and Daniel are now turning your answers{watch ? ' and your watch data' : ''} into your own 8-week plan.</p>
+        <p className="building-lead">Marcus, Daniel and Victoria are now turning your answers{watch ? ' and your watch data' : ''} into your own 8-week plan.</p>
       </div>
       <div className="building-ring" role="progressbar" aria-valuenow={Math.round(pct)} aria-valuemin={0} aria-valuemax={100} aria-label="Preparing your plan">
         <svg viewBox="0 0 80 80" aria-hidden="true">
@@ -458,7 +459,7 @@ export function answered(q: Q, a: Answers): boolean {
   }
 }
 
-const CONCEPT = 'A fitness coach, a nutrition coach and a wellbeing coach look at your answers, and your tracker data if you have one, then print your personal plan.';
+const CONCEPT = 'A fitness coach, a wellbeing coach and a nutrition coach look at your answers, and your tracker data if you have one, then print your personal plan.';
 const CONSENT = 'I agree that Nuvo uses my answers, including health information and data from my tracker, to make my plan today. My answers are deleted at the end of the day.';
 
 /** Consent tick on the start screen: Start stays see-through until it is ticked. */
@@ -494,7 +495,7 @@ function Start({ mode, onStart, error, health }: { mode: Mode; onStart: (p?: str
     const look = STATION_LOOK[mode];
     return (
       <Shell className={`station-idle ${look.cls}`}>
-        <FlowBg palette={mode === '1' ? 'fitness' : mode === '2' ? 'nutrition' : 'wellbeing'} />
+        <FlowBg palette={mode === '1' ? 'fitness' : mode === '2' ? 'wellbeing' : 'nutrition'} />
         <div className="center start">
           <div className="coach-big" aria-hidden="true">{look.icon && <look.icon strokeWidth={1.4} />}</div>
           <p className="tagline">{look.area} with {look.coach}</p>
@@ -527,7 +528,7 @@ function Start({ mode, onStart, error, health }: { mode: Mode; onStart: (p?: str
       <div className="center start">
         <div ref={logoRef}><Logo big /></div>
         <p className="tagline">A team in your corner, every day.</p>
-        <p className="topics">Fitness <i /> Nutrition <i /> Wellbeing</p>
+        <p className="topics">Fitness <i /> Wellbeing <i /> Nutrition</p>
         <h1 className="hero">Three coaches. 12 minutes.<br />An 8-week plan to take home.</h1>
         <p className="concept">{CONCEPT}</p>
         <ConsentTick on={agreed} onToggle={() => setAgreed(!agreed)} />

@@ -26,7 +26,7 @@ export async function sendPlanMail(to: string, name: string | undefined, pdf: Bu
     '',
     'Did not ask for this email? Just ignore it.',
     '',
-    'Fitness, Nutrition, Wellbeing',
+    'Fitness, Wellbeing, Nutrition',
     'The Nuvo team',
   ].join('\n');
   const info = await transport.sendMail({

@@ -6,7 +6,7 @@ The look follows the team logo and the moodboard on Miro: https://miro.com/app/b
 
 - Logo: `assets/brand/nuvo-logo.svg` (vector, traced from the team's banner `assets/brand/nuvo-logo-banner.png`). Wide, light sans wordmark with a three-colour line underneath: orange, blue, green. The wordmark uses `currentColor`, so it turns cream on dark and espresso on light backgrounds. The app imports it from `src/assets/nuvo-logo.svg`; the plan reads it from `assets/brand/`.
 - Brand line: **"A team in your corner, every day."**
-- The three areas, always in this order: **Fitness, Nutrition, Wellbeing** (one word).
+- The three areas, always in this order: **Fitness, Wellbeing, Nutrition** (one word; order changed by David on 9 Dec).
 - Start screen: dark espresso with a warm glow from below, like the banner. Everything after it is light (linen).
 
 ## Moodboard

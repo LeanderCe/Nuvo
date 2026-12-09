@@ -872,8 +872,8 @@ body {
 .beta-coaches { display: flex; gap: 8px; margin: 4px 0 2px; }
 .beta-coaches i { width: 12px; height: 12px; border-radius: 50%; animation: coach-pop .4s cubic-bezier(.3, 1.6, .5, 1) both; }
 .beta-coaches .c1 { background: #E5865E; animation-delay: .35s; box-shadow: 0 0 10px #E5865E; }
-.beta-coaches .c2 { background: #9BB786; animation-delay: .5s; box-shadow: 0 0 10px #9BB786; }
-.beta-coaches .c3 { background: #91A9D7; animation-delay: .65s; box-shadow: 0 0 10px #91A9D7; }
+.beta-coaches .c2 { background: #91A9D7; animation-delay: .5s; box-shadow: 0 0 10px #91A9D7; }
+.beta-coaches .c3 { background: #9BB786; animation-delay: .65s; box-shadow: 0 0 10px #9BB786; }
 @keyframes coach-pop { from { transform: scale(0); } to { transform: scale(1); } }
 .beta-thanks { font-size: 16px; color: rgba(251, 243, 234, 0.85); }
 .beta-undo { margin-top: 6px; background: none; border: 0; color: rgba(251, 243, 234, 0.55); font-size: 13px; text-decoration: underline; }

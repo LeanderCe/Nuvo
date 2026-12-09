@@ -4,8 +4,8 @@ import { FlowBg } from './FlowBg';
 /** Cover screen before each coach's part (Yannik's idea, restyled by David 9 Dec: glass, moving coach colours, line symbols). */
 export const COVER: Record<string, { icon: LucideIcon; coach: string; area: string; part: number; hero: [string, string]; lead: string }> = {
   fitness: { icon: Dumbbell, coach: 'Marcus', area: 'Fitness', part: 1, hero: ['Your basics are done.', "Now let's talk fitness."], lead: 'Marcus asks how you move today, so your training fits your week.' },
-  nutrition: { icon: Apple, coach: 'Victoria', area: 'Nutrition', part: 2, hero: ['Fitness done.', "Now let's talk food."], lead: 'Victoria asks how you eat on a normal day.' },
-  wellbeing: { icon: MoonStar, coach: 'Daniel', area: 'Wellbeing', part: 3, hero: ['Food done.', "Now let's talk sleep and stress."], lead: 'Daniel asks how you sleep and how you feel.' },
+  wellbeing: { icon: MoonStar, coach: 'Daniel', area: 'Wellbeing', part: 2, hero: ['Fitness done.', "Now let's talk sleep and stress."], lead: 'Daniel asks how you sleep and how you feel.' },
+  nutrition: { icon: Apple, coach: 'Victoria', area: 'Nutrition', part: 3, hero: ['Sleep and stress done.', "Now let's talk food."], lead: 'Victoria asks how you eat on a normal day.' },
 };
 
 export function Cover({ area, onContinue, onBack }: { area: 'fitness' | 'nutrition' | 'wellbeing'; onContinue: () => void; onBack?: () => void }) {
@@ -56,8 +56,8 @@ export function CodePage({ code, stations, onGo }: { code: string | null; statio
 }
 
 /** end of a part on the 3-iPad setup: says where to go next and shows the code again */
-export function SectionEnd({ area, name, code, onNext }: { area: 'fitness' | 'nutrition'; name?: string; code: string | null; onNext: () => void }) {
-  const nextArea = area === 'fitness' ? 'nutrition' : 'wellbeing';
+export function SectionEnd({ area, name, code, onNext }: { area: 'fitness' | 'wellbeing'; name?: string; code: string | null; onNext: () => void }) {
+  const nextArea = area === 'fitness' ? 'wellbeing' : 'nutrition'; // order: Fitness, Wellbeing, Nutrition
   const n = COVER[nextArea];
   return (
     <div className={`cover-screen cv-${area}`}>

@@ -83,7 +83,7 @@ SQLite in `data/nuvo.db` (gitignored):
 
 ## Three iPads
 
-`?station=1|2|3` splits the flow: 1 = check-in, wearable, Fitness (creates the code), 2 = Nutrition, 3 = Wellbeing and the result. `POST /api/session` with `mustExist: true` (iPad 2 and 3) refuses unknown codes. Finished parts are stored in the answers as `_done`. Test: `scripts/e2e-stations.ts`.
+`?station=1|2|3` splits the flow: 1 = check-in, wearable, Fitness (creates the code), 2 = Wellbeing, 3 = Nutrition, sign-up and the result (order Fitness, Wellbeing, Nutrition since 9 Dec). `POST /api/session` with `mustExist: true` (iPad 2 and 3) refuses unknown codes. Finished parts are stored in the answers as `_done`. Test: `scripts/e2e-stations.ts`.
 
 ## Question tags
 
