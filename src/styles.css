@@ -1270,3 +1270,21 @@ body:has(.shell.dark-q) { background: #2b1a12; }
 /* Numbered sleep-check answers stay on one row, also upright (David, 10 Dec) */
 .moons.icon-moon .mc-scale { grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 8px; }
 .moons.icon-moon .mc-opt { padding: 14px 4px 12px; font-size: 13px; }
+
+/* Review 10 Dec: the code box on the iPad 2 and 3 start screens is white glass, so its digits must be dark (they were cream and invisible). */
+.station-idle .passbox input, .hero-dark .passbox input { background: rgba(255, 255, 255, 0.94); color: var(--ink); border-color: rgba(255, 255, 255, 0.6); }
+.station-idle .passbox input::placeholder { color: rgba(51, 37, 28, 0.32); }
+/* coach line above each question: dot in the coach colour, name in ink (review 10 Dec, contrast) */
+.coach-tag { display: flex; align-items: center; gap: 8px; color: var(--ink); }
+.coach-tag i { width: 10px; height: 10px; border-radius: 50%; flex: none; }
+/* "Next visitor" is for staff: small, in the corner, away from the visitor's code (review 10 Dec) */
+.cover-screen .cv-next.staff { position: fixed; right: 22px; bottom: 20px; margin: 0; padding: 8px 14px; min-height: 44px; font-size: 14px; font-weight: 500; color: rgba(255, 246, 236, 0.62); border-color: rgba(255, 246, 236, 0.22); }
+/* live beta teaser on the handover cards and the iPad 2 and 3 start screens */
+.beta-tease { display: flex; align-items: center; gap: 10px; margin: 14px auto 0; padding: 10px 16px; border-radius: 999px; width: fit-content; max-width: 100%;
+  background: rgba(20, 14, 10, 0.38); border: 1px solid rgba(255, 246, 236, 0.22); color: #fff6ec; font-size: 15px; line-height: 1.3; text-align: left; }
+.beta-tease svg { width: 18px; height: 18px; flex: none; }
+.beta-tease b { font-weight: 700; }
+.optin-folded { display: flex; align-items: center; gap: 10px; margin: 2px 4px; font-size: 15px; color: var(--muted); }
+.optin-folded svg { width: 18px; height: 18px; color: var(--brown, #6b4630); }
+.diet-note { margin: -4px 0 12px; }
+.cv-known { margin: 4px auto 10px; padding: 10px 16px; border-radius: 16px; max-width: 30em; background: rgba(255, 246, 236, 0.12); border: 1px solid rgba(255, 246, 236, 0.2); color: #fff6ec; font-size: 16px; line-height: 1.4; }

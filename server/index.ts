@@ -89,7 +89,7 @@ app.post<{ Body: { pass?: string; mustExist?: boolean } }>('/api/session', async
     while (getRow(pass));
   }
   const row = getRow(pass);
-  if (row?.finished_at) return reply.code(409).send({ error: 'This pass is already finished. Please take a new card.' });
+  if (row?.finished_at) return reply.code(409).send({ error: 'This code is finished. Start a new plan at iPad 1 with Marcus.' });
   if (!row) db.prepare('INSERT INTO sessions (pass, created_at, updated_at) VALUES (?, ?, ?)').run(pass, Date.now(), Date.now());
   const r = getRow(pass)!;
   return { pass, answers: JSON.parse(r.answers) };
@@ -183,7 +183,7 @@ async function mailPlan(id: number) {
     const { pdf } = await pdfFor(m.pass);
     const a = r ? (JSON.parse(r.answers || '{}') as Answers) : ({} as Answers);
     const b = betaStatus(m.pass);
-    await sendPlanMail(m.email, { name: a.C3, betaNo: a.S4 === true ? b.mine : null, betaTaken: b.taken, betaCap: b.cap }, pdf, DATA);
+    await sendPlanMail(m.email, { name: a.C3, betaNo: a.S4 === true ? b.mine : null, betaTaken: b.taken, betaCap: b.cap, waitlist: a.S3 === true, research: a.S5 === true }, pdf, DATA);
     db.prepare("UPDATE mails SET status = 'sent', error = NULL, at = ? WHERE id = ?").run(Date.now(), id);
   } catch (e) {
     db.prepare("UPDATE mails SET status = 'failed', error = ?, at = ? WHERE id = ?").run(String((e as Error).message).slice(0, 200), Date.now(), id);
