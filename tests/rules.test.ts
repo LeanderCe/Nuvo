@@ -112,6 +112,8 @@ describe('no tracker and offline chat', () => {
     expect(offlineReply(plan, 'how much protein?').from).toBe('nutrition');
     expect(offlineReply(plan, 'I only have 15 minutes').text).toMatch(/^Do the 15-minute/);
     expect(offlineReply(plan, 'I want to kill myself')).toEqual(CRISIS_REPLY);
+    expect(offlineReply(plan, 'I feel hopeless and want to give up on everything')).toEqual(CRISIS_REPLY);
+    expect(offlineReply(plan, "I can't go on like this")).toEqual(CRISIS_REPLY);
     expect(offlineReply(plan, 'my knee hurts').text).toMatch(/physio/);
   });
 });

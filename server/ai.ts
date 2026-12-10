@@ -255,7 +255,7 @@ export function applyTexts(plan: PlanData, t: PlanTexts): PlanData {
 export interface ChatMsg { from: 'user' | 'fitness' | 'wellbeing' | 'nutrition'; text: string }
 
 
-const CRISIS_RE = /(suicid|kill myself|end (it|my life)|(don'?t|do not) want to (be here|live|go on)|self[- ]?harm|hurt myself|cut myself|no reason to live|better off dead|want to die|nicht mehr leben|umbringen|selbstmord|ritzen)/i;
+const CRISIS_RE = /(suicid|kill myself|end (it|my life)|(don'?t|do not) want to (be here|live|go on)|self[- ]?harm|hurt myself|cut myself|no reason to live|better off dead|want to die|hopeless|no hope|give up on (everything|life)|can'?t go on|cannot go on|no way out|want to disappear|don'?t want to wake up|hoffnungslos|keinen sinn mehr|nicht mehr leben|umbringen|selbstmord|ritzen)/i;
 export const CRISIS_REPLY: ChatMsg = {
   from: 'wellbeing',
   text: "I'm really glad you told me, and I'm taking it seriously. Please call TelefonSeelsorge on 0800 111 0 111, free and open day and night, or 112 if you're in danger right now. You can also talk to the team at the stand, we're here.",
