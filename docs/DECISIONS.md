@@ -141,3 +141,4 @@ Test visitors found the Wellbeing part confusing and the whole flow too long (ab
 - Sleep and Stress check cards no longer end on an "All answered" box. After the last answer the last card stays and Continue is ready. The cylinder still lets the visitor jump back.
 - Wellbeing check (WHO-5) keeps its 5 statements, because the score decides the support note. The picture rows are replaced by plain sliders (rollers) without symbols.
 - SCOFF keeps all 5 questions (David chose this on 10 Dec).
+- "Dance" removed from F7 again (David, 11 Dec); "Other" with its text box stays. The dance cardio rule stays in src/rules/fitness.ts, unused.
