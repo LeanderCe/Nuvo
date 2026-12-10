@@ -2,7 +2,8 @@
 // light gray page, a white card with the three coaches, and a beta card that depends on the visitor:
 // - said yes to beta: a card that fades from charcoal into the header's brown and ember glow "Beta tester No. N of 50" and what happens next
 // - not yet, spots left: a white card with the live spot bar and a "Save my spot" reply button
-// - beta full: no beta card
+// - beta full: a short line that the beta is full (first in line if they joined the launch list)
+// Below it, one confirmation line for each other yes: launch list (S3) and coach questions (S5) (review 10 Dec).
 // Email-safe HTML: tables, inline styles, solid colours behind every gradient, images as cid attachments.
 // Preview without sending: npx tsx scripts/preview-mail.ts
 
@@ -12,6 +13,10 @@ export interface PlanMailData {
   betaNo: number | null;
   betaTaken: number;
   betaCap: number;
+  /** said yes to the launch list (S3) */
+  waitlist?: boolean;
+  /** said yes to short coach questions by email (S5) */
+  research?: boolean;
   /** address the "Save my spot" button replies to */
   replyTo: string;
 }
@@ -32,6 +37,16 @@ export function planMailSubject(): string {
   return 'Your 8-week plan from Marcus, Daniel and Victoria';
 }
 
+/** one line per other yes the visitor gave, plus the beta-full note */
+function extraLines(d: PlanMailData): string[] {
+  const out: string[] = [];
+  const full = d.betaNo === null && d.betaTaken >= d.betaCap;
+  if (full) out.push(d.waitlist ? 'All beta spots are taken. You are on the launch list, and first in line if a spot opens.' : `All ${d.betaCap} beta spots are taken. Reply "launch" and we tell you when Nuvo opens.`);
+  else if (d.waitlist && d.betaNo === null) out.push('You are on the launch list. One email on launch day, nothing else.');
+  if (d.research) out.push('You said yes to coach questions: a short question by email, at most twice a month. Your answers decide what Marcus, Daniel and Victoria learn next.');
+  return out;
+}
+
 export function planMailText(d: PlanMailData): string {
   const lines = [
     d.name ? `Hi ${d.name}, your plan is ready.` : 'Hi, your plan is ready.',
@@ -49,8 +64,10 @@ export function planMailText(d: PlanMailData): string {
       '1. A personal email from the founders this month.', '2. A short call with the team, when it suits you.', '3. Your vote on what your coaches learn next.', '');
   } else if (d.betaTaken < d.betaCap) {
     lines.push(`Be one of the first ${d.betaCap} people to try the Nuvo app. ${d.betaTaken} of ${d.betaCap} spots are taken.`,
-      'Reply "I\'m in" to this email to save your spot.', '');
+      'Reply "I\'m in" to this email and the team confirms your spot.', '');
   }
+  const extra = extraLines(d);
+  if (extra.length) lines.push(...extra, '');
   lines.push(
     'Nuvo gives general guidance, not medical advice. If you have a health condition or an injury, check with your doctor before you start.',
     '',
@@ -97,7 +114,7 @@ export function planMailHtml(d: PlanMailData, src: (img: MailImage) => string): 
 <div style="font-size:15px;line-height:22px;color:#5c5955;margin:8px 0 18px">Before anyone else. A personal email from the founders, a call with the team, and a vote on the next coach feature.${left <= 10 ? ` Only ${left} left.` : ''}</div>
 <table role="presentation" cellpadding="0" cellspacing="0" border="0"><tr><td bgcolor="#232220" style="background:#232220;border-radius:999px">
 <a href="${href}" style="display:inline-block;padding:14px 28px;${FONT}font-size:16px;font-weight:600;color:#f4f2ef;text-decoration:none">Save my spot</a></td></tr></table>
-<div style="font-size:13px;color:#87837e;margin-top:10px">Opens a reply. Just press send.</div></td></tr></table>`;
+<div style="font-size:13px;color:#87837e;margin-top:10px">Opens a reply. Press send and the team confirms your spot.</div></td></tr></table>`;
   }
 
   return `<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>${planMailSubject()}</title></head>
@@ -115,7 +132,8 @@ export function planMailHtml(d: PlanMailData, src: (img: MailImage) => string): 
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0"><tr><td bgcolor="#ffffff" style="background:#ffffff;border:1px solid #e8e6e3;border-radius:22px;padding:14px 22px">
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0">${coach('marcus', 'Marcus', 'Fitness', '#e8956b', 'Your training week, built around the days you have.')}${coach('daniel', 'Daniel', 'Wellbeing', '#9fb4d6', 'Your sleep window and a few calm minutes a day.')}${coach('victoria', 'Victoria', 'Nutrition', '#a9c08f', 'Simple plates and a protein goal that fits your meals.')}</table></td></tr></table>
 <div style="font-size:15px;line-height:22px;color:#5c5955;margin:20px 4px 0">Print it double-sided for the fridge, or keep it on your phone. Week 1 starts whenever you do.</div>
-${beta}
+${beta}${extraLines(d).map((t) => `
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="margin-top:14px"><tr><td width="22" valign="top" style="${FONT}font-size:15px;line-height:22px;color:#6b4630;font-weight:700;padding:0 0 0 4px">&#10003;</td><td style="${FONT}font-size:15px;line-height:22px;color:#232220">${esc(t)}</td></tr></table>`).join('')}
 <div style="font-size:13px;line-height:20px;color:#87837e;margin:26px 4px 0;border-top:1px solid #e2dfdb;padding-top:18px">Nuvo gives general guidance, not medical advice. If you have a health condition or an injury, check with your doctor before you start.<br><br>
 You got this email because you asked for your plan at the Nuvo stand. Reply "stop" and we delete your address.<br><br>
 <b style="color:#232220">A team in your corner, every day.</b><br>Built by David, Joshua, Yannick, Julian and Leander, students at CODE University Berlin.</div></td></tr>

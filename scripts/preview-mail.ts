@@ -9,9 +9,10 @@ mkdirSync(out, { recursive: true });
 const src = (k: keyof typeof MAIL_IMAGES) => join(process.cwd(), MAIL_IMAGES[k]);
 const base = { name: 'Jonas', betaTaken: 13, betaCap: 50, replyTo: 'team@example.com' };
 const versions: Record<string, PlanMailData> = {
-  'a-beta-yes': { ...base, betaNo: 13 },
-  'b-beta-not-yet': { ...base, betaNo: null },
-  'c-beta-full': { ...base, betaNo: null, betaTaken: 50 },
+  'a-beta-yes': { ...base, betaNo: 13, research: true },
+  'b-beta-not-yet': { ...base, betaNo: null, waitlist: true, research: true },
+  'c-beta-full': { ...base, betaNo: null, betaTaken: 50, waitlist: true },
+  'd-beta-full-no-list': { ...base, betaNo: null, betaTaken: 50 },
 };
 for (const [k, d] of Object.entries(versions)) {
   writeFileSync(join(out, `${k}.html`), planMailHtml(d, src));
