@@ -132,3 +132,12 @@ Test visitors found the Wellbeing part confusing and the whole flow too long (ab
 - **Wearable screen (C9) removed** from the flow: too slow and confusing at the stand. The plan already works without a tracker (it uses the visitor's own numbers). `src/ui/Wearable.tsx` and `server/junction.ts` stay in the code, unused, so it can come back later. Start screen and consent no longer mention tracker data.
 - **"How do you eat?" (N4)** gets "Lactose-free" and "Gluten-free". They use the existing `nodairy` and `nogluten` rules (dairy or gluten foods are left out of the plate and greyed out on the food tiles). Lactose-free is treated as no dairy, which is stricter than needed (lactose-free milk is fine); N4 is still one choice, so a vegetarian who is also lactose-free picks one.
 - **"What sports do you enjoy?" (F7)** gets "Dance" (a cardio option in the plan) and "Other", which opens a text box "Which sport?". The free text goes to the coaches only (as `otherSport`), never into plan numbers.
+## Small fixes from David's PDF comments (10 Dec 2026)
+
+- "No to all" sits at the top of both yes/no screening pages (PAR-Q, SCOFF), above the questions.
+- Pain question (F8) gets "Other". Picking it opens a field to type where it hurts (`F8paintext`). The text only goes to the coaches as context; no rule reads it and it swaps no exercise.
+- Sleep times (B2) reworded: "When do you usually sleep?", wheels "Bedtime on work days", "Wake-up on work days", "Wake-up on free days", with a line that free days are weekends and days off.
+- Removed to shorten the flow: "What do you usually do in the last hour before bed?" (B5) and "How much time do you spend in parks, woods or by water?" (B8). Without B5 the screen habit is no longer added (the other sleep habits fill the list). Without B8 every plan gets the "build up to 2 hours a week in green space" nudge.
+- Sleep and Stress check cards no longer end on an "All answered" box. After the last answer the last card stays and Continue is ready. The cylinder still lets the visitor jump back.
+- Wellbeing check (WHO-5) keeps its 5 statements, because the score decides the support note. The picture rows are replaced by plain sliders (rollers) without symbols.
+- SCOFF keeps all 5 questions (David chose this on 10 Dec).

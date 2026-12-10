@@ -370,6 +370,9 @@ export function QuestionView({ q, a, update, onAuto }: { q: Q; a: Answers; updat
             const last = x[x.length - 1];
             update({ F8pain: last === 'none' ? ['none'] : x.filter((y) => y !== 'none') });
           }} />
+          {(a.F8pain ?? []).includes('other') && ( // "Other" opens a field to type where (David, 10 Dec)
+            <input className="text pain-other" autoFocus value={a.F8paintext ?? ''} placeholder="Where does it hurt?" maxLength={80} onChange={(e) => update({ F8paintext: e.target.value })} />
+          )}
         </div>
       );
 
@@ -412,6 +415,9 @@ export function QuestionView({ q, a, update, onAuto }: { q: Q; a: Answers; updat
       return (
         <div>
           {head}
+          {q.type === 'yesno-list' && ( // both screening pages (PAR-Q C8, SCOFF) get a one-tap "No to all" (review 10 Dec); above the list (David, 10 Dec)
+            <div className="no-all-wrap top"><button className="btn glass no-all" onClick={() => update({ [q.id]: q.items!.map(() => false) } as any)}>No to all</button></div>
+          )}
           <div className="list">
             {q.items!.map((text: string, i: number) => (
               <div key={i} className={`row ${q.id === 'N9' && arr[i] !== undefined ? (arr[i] ? 'ans-yes' : 'ans-no') : ''}`}>
@@ -426,9 +432,6 @@ export function QuestionView({ q, a, update, onAuto }: { q: Q; a: Answers; updat
               </div>
             ))}
           </div>
-          {q.type === 'yesno-list' && ( // both screening pages (PAR-Q C8, SCOFF) get a one-tap "No to all" (review 10 Dec)
-            <div className="no-all-wrap"><button className="btn glass no-all" onClick={() => update({ [q.id]: q.items!.map(() => false) } as any)}>No to all</button></div>
-          )}
         </div>
       );
     }

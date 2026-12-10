@@ -50,14 +50,15 @@ export function MoonCards({ items, values, onSet, icon = 'moon', numbers, glyphs
   onSet: (i: number, v: number) => void;
 }) {
   const firstOpen = items.findIndex((_, i) => values[i] === undefined);
-  const [cur, setCur] = useState(firstOpen === -1 ? items.length : firstOpen);
+  // No "All answered" box (David, 10 Dec): after the last answer the last card stays, Continue is ready.
+  const [cur, setCur] = useState(firstOpen === -1 ? items.length - 1 : firstOpen);
   const timer = useRef<number | undefined>(undefined);
   useEffect(() => () => window.clearTimeout(timer.current), []);
-  const done = cur >= items.length;
+  const done = false;
   const pick = (k: number) => {
     onSet(cur, k);
     window.clearTimeout(timer.current);
-    timer.current = window.setTimeout(() => setCur((c) => c + 1), 420);
+    if (cur < items.length - 1) timer.current = window.setTimeout(() => setCur((c) => Math.min(c + 1, items.length - 1)), 420);
   };
   return (
     <div className={`moons icon-${icon}`}>

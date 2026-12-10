@@ -140,6 +140,7 @@ export function planFacts(plan: PlanData, a: Answers) {
       enjoys: a.F7,
       barriers: a.F8barriers,
       pain: plan.flags.pain,
+      painOther: a.F8paintext?.trim() || undefined,
       sessions: plan.fitness.sessions.map((s) => `${s.title}: ${s.exercises.map((e) => e.name).join(', ')}`),
       steps: plan.fitness.steps,
       cardio: plan.fitness.cardio,
