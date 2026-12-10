@@ -12,7 +12,7 @@ import { QuestionView, type Q } from './ui/Questions';
 import { Wearable } from './ui/Wearable';
 import { Signup, isEmail } from './ui/Signup';
 import { Result } from './ui/Result';
-import { Cover, COVER, CodePage, SectionEnd } from './ui/Cover';
+import { BetaTease, Cover, COVER, CodePage, SectionEnd, knownLine } from './ui/Cover';
 
 const QUESTIONS = content.questions as unknown as Q[];
 const STATIONS = content.stations;
@@ -243,7 +243,7 @@ export function App() {
   if (phase === 'handover')
     return mode === '1' || mode === '2' ? (
       <Shell className="cover-shell">
-        <SectionEnd area={mode === '1' ? 'fitness' : 'wellbeing'} name={answers.C3?.trim()} code={pass} onNext={reset} />
+        <SectionEnd area={mode === '1' ? 'fitness' : 'wellbeing'} name={answers.C3?.trim()} code={pass} onNext={reset} known={knownLine(mode === '1' ? 'fitness' : 'wellbeing', answers as any)} />
       </Shell>
     ) : (
       <Shell className={`station-idle ${STATION_LOOK[mode].cls}`}>
@@ -276,7 +276,8 @@ export function App() {
         <Cover area={q.station as 'fitness' | 'nutrition' | 'wellbeing'} onContinue={() => setCovers((c) => [...c, q.station])} onBack={idx > 0 ? back : undefined} />
       </Shell>
     );
-  const stationIds = STATION_SET[mode].filter((s) => s !== 'checkin' && s !== 'signup');
+  // all three parts in the header on every iPad, so "Part 2 of 3" is visible and progress does not seem to restart (review 10 Dec)
+  const stationIds = ORDER.filter((s) => s !== 'checkin');
   const ageDark = DARK_PAGES.has(q.id);
   const ageShade = Math.max(0, Math.min(1, ((typeof answers.C4 === 'number' ? answers.C4 : 25) - 10) / 75));
   return (
@@ -287,8 +288,8 @@ export function App() {
         <div className="progress">
           {stationIds.map((sid) => {
             const st = STATIONS.find((s) => s.id === sid)!;
-            const order = STATION_SET[mode].indexOf(sid);
-            const cur = STATION_SET[mode].indexOf(q.station);
+            const order = ORDER.indexOf(sid);
+            const cur = Math.max(ORDER.indexOf('fitness'), ORDER.indexOf(q.station));
             return (
               <div key={sid} className={`step ${order < cur ? 'done' : order === cur ? 'now' : ''}`}>
                 <i style={{ background: st.color }} />
@@ -302,14 +303,15 @@ export function App() {
           <div className="pass">Code {pass}</div>
         </div>
       </header>
-      {'coach' in station && station.coach && q.type !== 'signup' && <div className="coach-tag" style={{ color: station.color }}>{station.coach as string}</div>}
+      {/* coach colour as a dot, name in ink: the pale coach colours were ~2:1 on the light pages (review 10 Dec) */}
+      {'coach' in station && station.coach && q.type !== 'signup' && <div className="coach-tag"><i style={{ background: station.color }} aria-hidden="true" />{station.coach as string}</div>}
       {REVIEW && q.plan && q.type !== 'info' && (
         <div className={`review-tag ${q.plan}`}>
           {q.id}: {q.plan === 'core' ? 'Builds the PDF or a safety rule (no skip)' : q.plan === 'detail' ? 'Only fine-tunes one line in the PDF (can skip)' : 'Not used in the PDF at all (can skip)'}
         </div>
       )}
-      {/* short screens (dials, sliders, pill lists) sit in the middle of the page instead of the top (David, 9 Dec) */}
-      <main className={`qwrap ${q.type === 'age' || q.type === 'height-weight' || q.type === 'night' || q.ui === 'slider' || q.ui === 'pills' ? 'mid' : ''}`}>
+      {/* every title sits at the top, so the eye finds the question in the same place on every screen (review 10 Dec; was centred for short screens on 9 Dec) */}
+      <main className="qwrap">
         {q.type === 'wearable' ? (
           <Wearable q={q} pass={pass!} a={answers} update={update} junction={!!health?.junction} whoop={!!health?.whoop} mail={!!health?.mail} />
         ) : q.type === 'signup' ? (
@@ -517,6 +519,7 @@ function Start({ mode, onStart, error, health }: { mode: Mode; onStart: (p?: str
               <p className="tiny light">No code yet? Start at iPad 1 with Marcus.</p>
             </>
           )}
+          <BetaTease where={mode === '3' ? 'at the end of this part' : 'at the end on iPad 3'} />
           {error && <p className="err">{error}</p>}
           <p className="tiny muted">iPad {mode} · AI coaches {health?.ai ? 'on' : 'off'} · Wearables {health?.junction ? 'on' : 'off'}</p>
         </div>

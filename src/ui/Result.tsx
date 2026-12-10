@@ -29,6 +29,7 @@ export function Result({ pass, plan, chat, sample, onDone, mailed, printing: aut
   const [to, setTo] = useState<string | null>(null); // coach the visitor picked, or null = the right coach answers
   const [printing, setPrinting] = useState<'idle' | 'sending' | 'sent' | 'failed'>(autoPrinting ? 'sent' : 'idle');
   const end = useRef<HTMLDivElement>(null);
+  const log = useRef<HTMLDivElement>(null);
 
   // reveal welcome messages one by one, like a real group chat
   useEffect(() => {
@@ -48,7 +49,9 @@ export function Result({ pass, plan, chat, sample, onDone, mailed, printing: aut
     return () => { cancelled = true; };
   }, []);
 
-  useEffect(() => { end.current?.scrollIntoView({ behavior: 'smooth' }); }, [msgs, typing]);
+  useEffect(() => { window.scrollTo(0, 0); }, []);
+  // scroll only the chat list, never the page: the plan heading and "Printing now" must stay in view on a portrait iPad
+  useEffect(() => { const el = log.current; if (el) el.scrollTo({ top: el.scrollHeight, behavior: 'smooth' }); }, [msgs, typing]);
 
   async function send(t: string) {
     const message = t.trim();
@@ -119,7 +122,7 @@ export function Result({ pass, plan, chat, sample, onDone, mailed, printing: aut
               <button key={k} className={`pill ${to === k ? 'on' : ''}`} onClick={() => setTo(to === k ? null : k)}><c.icon width={16} height={16} strokeWidth={2} style={{ color: c.color }} />{c.name}</button>
             ))}
           </div>
-          <div className="msgs">
+          <div className="msgs" ref={log}>
             <div className="sys">They have read your answers{plan.watchLine ? ' and your watch data' : ''}. Ask anything about your plan, the right coach answers.</div>
             {msgs.map((m, i) => {
               if (m.from === 'user') return <div key={i} className="bubble me">{m.text}</div>;

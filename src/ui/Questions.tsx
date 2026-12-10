@@ -4,6 +4,8 @@ import { Plus } from 'lucide-react';
 import { Roller } from './Roller';
 import { ICONS } from './icons';
 import { ruledOutByDiet } from '../rules/nutrition';
+
+const DIET_WORD: Record<string, string> = { vegetarian: 'vegetarian', vegan: 'vegan', pescatarian: 'pescatarian', halal: 'halal', kosher: 'kosher' };
 import { CoachHello } from './CoachHello';
 import { MoonCards, PictureRows } from './CheckFormats';
 import { Tornado, ShieldCheck, Signpost, Layers, BedDouble, MoonStar, AlarmClock, Smile, Users, CloudDrizzle, BatteryLow } from 'lucide-react';
@@ -292,6 +294,8 @@ export function QuestionView({ q, a, update, onAuto }: { q: Q; a: Answers; updat
       return (
         <div>
           {head}
+          {/* say why some tiles are grey, so it doesn't look broken (review 10 Dec) */}
+          {q.options!.some((o) => ruledOutByDiet(o.tags, a.N4)) && <p className="help diet-note">Greyed out: already left out of your {DIET_WORD[a.N4 as string] ?? 'chosen'} diet.</p>}
           <Tiles multi avoid diet={a.N4} options={q.options!} value={a.N8} onChange={(x) => update({ N8: x } as any)} />
           {q.withText && (
             <>
@@ -416,7 +420,7 @@ export function QuestionView({ q, a, update, onAuto }: { q: Q; a: Answers; updat
               </div>
             ))}
           </div>
-          {q.id === 'C8' && (
+          {q.type === 'yesno-list' && ( // both screening pages (PAR-Q C8, SCOFF) get a one-tap "No to all" (review 10 Dec)
             <div className="no-all-wrap"><button className="btn glass no-all" onClick={() => update({ [q.id]: q.items!.map(() => false) } as any)}>No to all</button></div>
           )}
         </div>
@@ -565,7 +569,7 @@ function AgeDial({ value, onChange }: { value?: number; onChange: (n: number) =>
       </div>
       <div className="ad-label">
         <b>years old</b>
-        <span>{value === undefined ? 'Swipe up or down, or tap a number.' : value < 16 ? 'Nuvo is for people aged 16 and over.' : 'Swipe or tap to change.'}</span>
+        <span>{value === undefined ? `${shown}? Tap the number. Or swipe to your age.` : value < 16 ? 'Nuvo is for people aged 16 and over.' : 'Swipe or tap to change.'}</span>
       </div>
     </div>
   );
@@ -598,7 +602,7 @@ function NumDial({ value, def, min, max, unit, label, onChange }: { value?: numb
           </div>
         ))}
       </div>
-      <div className="ad-label" style={{ left: `calc(var(--cx) + var(--R) + ${60 + String(shown).length * 60}px)` }}><b>{unit}</b><span>{label}</span></div>
+      <div className="ad-label" style={{ left: `calc(var(--cx) + var(--R) + ${60 + String(shown).length * 60}px)` }}><b>{unit}</b><span>{label}{value === undefined ? ': tap to pick' : ''}</span></div>
     </div>
   );
 }

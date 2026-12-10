@@ -13,7 +13,7 @@ for (let i = 0; i < 70; i++) {
   if (await p.locator('text=putting your plan together').count()) { await p.waitForSelector('.result', { timeout: 90000 }); break; }
   if (await p.locator('input[aria-label="Your email"]').count()) {
     await p.fill('input[aria-label="Your email"]', 'mia@example.com');
-    for (const g of await p.locator('.optin-btns').all()) await g.locator('button').first().click();
+    for (let k = 0; k < 4; k++) { const gs = p.locator('.optin-btns'); if (k >= (await gs.count())) break; await gs.nth(k).locator('button').first().click({ timeout: 2000 }).catch(() => {}); }
     await p.waitForTimeout(300); await p.screenshot({ path: `${OUT}/email.png` });
   }
   if (!gotWear && await p.locator('text=Do you wear a tracker').count()) {
