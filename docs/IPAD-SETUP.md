@@ -11,8 +11,8 @@ The laptop is the server. The iPads only open the app in Safari. Printing, the A
 4. On each iPad open Safari and type the address:
    - Three iPads, one per area:
      - **iPad 1** `?station=1`: start, check-in, wearable and Fitness with Marcus. Shows a big 3-digit **code** at the start and again at the end.
-     - **iPad 2** `?station=2`: the visitor types the code, then Nutrition with Victoria.
-     - **iPad 3** `?station=3`: the visitor types the code, then Wellbeing with Daniel. At the end: the plan, the PDF and the coach chat.
+     - **iPad 2** `?station=2`: the visitor types the code, then Wellbeing with Daniel.
+     - **iPad 3** `?station=3`: the visitor types the code, then Nutrition with Victoria. At the end: the plan, the PDF and the coach chat.
    - One iPad does everything: the address without `?station`.
 5. In Safari tap Share, then **Add to Home Screen**. Open Nuvo from the home screen: it runs full screen without the address bar.
 6. Lock each iPad to the app: Settings, Accessibility, **Guided Access** on, set a code. Open Nuvo, triple-click the top button, Start. Visitors can then not leave the app.
@@ -50,7 +50,7 @@ The laptop is the server. The iPads only open the app in Safari. Printing, the A
 
 - Every visitor (16+) types their email on iPad 1 and answers beta, waitlist and "more questions later".
 - The plan is emailed automatically when it is ready (needs Gmail in `.env`, check with `npm run doctor`).
-- **Auto-print**: staff page, button "Auto-print". Switch it on only after the A4 printer is the default printer (or set `PRINTER=` in `.env`).
+- **Auto-print**: staff page, button "Auto-print". On by default since 10 Dec. Make sure the A4 printer is the default printer (or set `PRINTER=` in `.env`), or switch it off here.
 - **Export**: staff page, "Download sign-ups (CSV)". Do this at the end of every day, before you press the delete button.
 
 ## If an iPad shows an error or a white page

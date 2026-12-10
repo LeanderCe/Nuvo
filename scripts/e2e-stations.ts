@@ -5,16 +5,18 @@ import { mkdirSync } from 'node:fs';
 import { answerScreen } from './lib/answer';
 
 const BASE = process.env.APP_URL || 'http://localhost:8787/';
-mkdirSync('out/stations', { recursive: true });
+const DIR = process.env.PORTRAIT ? 'out/stations-portrait' : 'out/stations';
+mkdirSync(DIR, { recursive: true });
 const browser = await chromium.launch({ executablePath: process.env.CHROME_PATH || '/usr/bin/google-chrome' });
 const errors: string[] = [];
 const ipad = async (n: number) => {
-  const p = await browser.newPage({ viewport: { width: 1180, height: 820 } }); // iPad Air landscape
+  // iPad Air landscape; PORTRAIT=1 holds the iPads upright
+  const p = await browser.newPage({ viewport: process.env.PORTRAIT ? { width: 820, height: 1180 } : { width: 1180, height: 820 } });
   p.on('pageerror', (e) => errors.push(`iPad ${n}: ${e.message}`));
   await p.goto(`${BASE}?station=${n}`);
   return p;
 };
-const shot = (p: Page, name: string) => p.screenshot({ path: `out/stations/${name}.png` });
+const shot = (p: Page, name: string) => p.screenshot({ path: `${DIR}/${name}.png` });
 const ok = (cond: boolean, msg: string) => { console.log(`${cond ? 'OK  ' : 'FAIL'} ${msg}`); if (!cond) process.exitCode = 1; };
 
 async function runUntil(p: Page, done: () => Promise<boolean>, tag: string) {
@@ -26,7 +28,9 @@ async function runUntil(p: Page, done: () => Promise<boolean>, tag: string) {
   }
   return false;
 }
-const atHandover = (p: Page) => async () => (await p.locator('.next-stop').count()) > 0;
+// end-of-section page (SectionEnd): "Please move on to iPad N" with the code and a Next visitor button
+const atHandover = (p: Page) => async () => (await p.locator('.cv-next').count()) > 0;
+const codeOn = async (p: Page) => ((await p.locator('.cv-code').first().getAttribute('aria-label')) ?? '').replace(/\D/g, '');
 const atResult = (p: Page) => async () => {
   if (await p.locator('text=putting your plan together').count()) await p.waitForSelector('.result', { timeout: 60000 }).catch(() => {});
   return (await p.locator('.result').count()) > 0;
@@ -36,14 +40,16 @@ const atResult = (p: Page) => async () => {
 const p1 = await ipad(1);
 await shot(p1, '1-idle');
 await p1.click('.consent-tick'); await p1.click('button:has-text("Start")');
-await p1.waitForSelector('.code-big');
-const code = (await p1.locator('.code-big').textContent())!.trim();
+await p1.waitForSelector('.cv-code');
+const code = await codeOn(p1);
 await shot(p1, '1-code');
 ok(/^\d{3}$/.test(code), `iPad 1 shows a 3-digit code (${code})`);
 await p1.click('text=Got it');
 ok(await runUntil(p1, atHandover(p1), '1'), 'iPad 1 ends with "now go to iPad 2"');
 await shot(p1, '1-handover');
-ok((await p1.locator('.code-big').textContent())?.trim() === code, 'handover repeats the code');
+ok((await codeOn(p1)) === code, 'handover repeats the code');
+await p1.waitForTimeout(1200); await shot(p1, '1-handover-settled');
+ok((await p1.locator('text=iPad 2').count()) > 0, 'handover names iPad 2');
 
 const p2 = await ipad(2);
 await shot(p2, '2-idle');
@@ -55,8 +61,9 @@ await shot(p2, '2-wrong-code');
 await p2.fill('input[aria-label="Your code"]', code);
 await p2.click('button:has-text("Continue")');
 await p2.waitForTimeout(500);
-ok((await p2.locator('.qtitle').count()) > 0 && !(await p2.locator('text=You haven’t done').count()), 'iPad 2 continues straight into Nutrition');
+ok((await p2.locator('.qtitle').count()) > 0 && !(await p2.locator('text=You haven’t done').count()), 'iPad 2 continues straight into Wellbeing');
 ok(await runUntil(p2, atHandover(p2), '2'), 'iPad 2 ends with "now go to iPad 3"');
+await p2.waitForTimeout(1200); await shot(p2, '2-handover');
 
 const p3 = await ipad(3);
 await p3.fill('input[aria-label="Your code"]', code);
@@ -76,19 +83,20 @@ ok(pdf.ok && (await pdf.arrayBuffer()).byteLength > 20000, 'the PDF downloads');
 // ---- 2. visitor skips iPad 2
 const q1 = await ipad(1);
 await q1.click('.consent-tick'); await q1.click('button:has-text("Start")');
-const code2 = (await q1.locator('.code-big').textContent())!.trim();
+await q1.waitForSelector('.cv-code');
+const code2 = await codeOn(q1);
 await q1.click('text=Got it');
 await runUntil(q1, atHandover(q1), 'x1');
 const q3 = await ipad(3);
 await q3.fill('input[aria-label="Your code"]', code2);
 await q3.click('button:has-text("Continue")');
 await q3.waitForTimeout(500);
-ok((await q3.locator('text=You haven’t done Nutrition').count()) > 0, 'iPad 3 notices that Nutrition is missing');
+ok((await q3.locator('text=You haven’t done Wellbeing').count()) > 0, 'iPad 3 notices that Wellbeing is missing');
 await shot(q3, 'x3-missing');
 await q3.click('text=Answer them here');
 await q3.waitForTimeout(400);
 const firstTitle = (await q3.locator('.qtitle').first().textContent()) ?? '';
-ok(/height and weight|food/i.test(firstTitle), `then asks Nutrition first ("${firstTitle.trim()}")`);
+ok(/bed|sleep|wake/i.test(firstTitle), `then asks Wellbeing first ("${firstTitle.trim()}")`);
 ok(await runUntil(q3, atResult(q3), 'x3'), 'and still ends with one plan');
 
 console.log(errors.length ? `page errors: ${errors.join(' | ')}` : 'no page errors');

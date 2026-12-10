@@ -90,7 +90,7 @@ export function buildPlan(a: Answers, now = new Date()): PlanData {
   if (flags.scoff) safetyLines.push(SAFETY_LINES.scoff);
 
   const intro = goals.length
-    ? `You asked for ${goals.length === 1 ? 'one thing' : goals.length === 2 ? 'two things' : 'three things'}: ${listJoin(goals)}. Your fitness, nutrition and wellbeing coaches put this together from your answers today.`
+    ? `You asked for ${goals.length === 1 ? 'one thing' : goals.length === 2 ? 'two things' : 'three things'}: ${listJoin(goals)}. Your fitness, wellbeing and nutrition coaches put this together from your answers today.`
     : 'Your fitness, wellbeing and nutrition coaches put this together from your answers today.';
 
   return {

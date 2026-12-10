@@ -26,7 +26,7 @@ src/ui/Result.tsx  chat ── POST chat ────► server/ai.ts coachReply
    - Every question except consent, age and the PAR-Q check can be skipped.
 5. **Plan.** `GET plan.html` (preview), `GET plan.pdf`, `POST print`. `server/pdf.ts` renders with Chrome and tries cut levels 0 to 4 until both A4 pages fit.
 6. **Chat.** `POST /api/session/:pass/chat` with `{ message, to? }`. `to` is the coach the visitor tapped (fitness, nutrition, wellbeing). Exactly one coach answers. See `docs/HOW-THE-AI-WORKS.md`.
-7. **Stay in touch.** "Finish" on the result opens "Email me my plan as a PDF" and the optional waitlist, beta and research sign-ups. `POST /api/session/:pass/feedback` stores the email only if a box is ticked. The plan email goes out in the background through `server/mail.ts` (Gmail SMTP); the `mails` table tracks sent and failed.
+7. **Stay in touch.** "Finish" on the result opens "Email me my plan as a PDF" and the optional waitlist, beta and research sign-ups. `POST /api/session/:pass/feedback` stores the email only if a box is ticked. The plan email goes out in the background through `server/mail.ts` (Gmail SMTP); the `mails` table tracks sent and failed. Its design and copy live in `server/mail-template.ts` (HTML with inline coach photos, plus a plain-text version). It changes with the visitor's beta answer: "Beta tester No. N of 50" if they said yes, a "Save my spot" reply button while spots are left, no beta card when full. Preview all three without sending: `npx tsx scripts/preview-mail.ts` (writes `out/mail/`).
 8. **End of day.** Staff press "Delete all visitor sessions" on `/staff` (PIN). This also deletes the visitors' Junction users.
 
 ## Folders
@@ -83,7 +83,7 @@ SQLite in `data/nuvo.db` (gitignored):
 
 ## Three iPads
 
-`?station=1|2|3` splits the flow: 1 = check-in, wearable, Fitness (creates the code), 2 = Nutrition, 3 = Wellbeing and the result. `POST /api/session` with `mustExist: true` (iPad 2 and 3) refuses unknown codes. Finished parts are stored in the answers as `_done`. Test: `scripts/e2e-stations.ts`.
+`?station=1|2|3` splits the flow: 1 = check-in, wearable, Fitness (creates the code), 2 = Wellbeing, 3 = Nutrition, sign-up and the result (order Fitness, Wellbeing, Nutrition since 9 Dec). `POST /api/session` with `mustExist: true` (iPad 2 and 3) refuses unknown codes. Finished parts are stored in the answers as `_done`. Test: `scripts/e2e-stations.ts`.
 
 ## Question tags
 

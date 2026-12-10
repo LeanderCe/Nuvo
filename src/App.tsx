@@ -5,14 +5,14 @@ import { playBurst } from './ui/burst';
 import LOGO_SVG from './assets/nuvo-logo.svg?raw';
 import content from '../content/questions.json';
 // dark brown glass pages, spread through the flow so the look changes between questions (David, 8 Dec)
-const DARK_PAGES = new Set(['C4', 'F1', 'F8', 'F3', 'N4', 'N6', 'N1', 'B2', 'B10', 'B6', 'B8', 'B1']);
+const DARK_PAGES = new Set(['C4', 'F1', 'F8', 'F3', 'N4', 'N6', 'N1', 'B2', 'B10', 'B3', 'B6', 'B8', 'B1']);
 import type { Answers, PlanData } from './types';
 import { api, type ChatMsg } from './api';
 import { QuestionView, type Q } from './ui/Questions';
 import { Wearable } from './ui/Wearable';
 import { Signup, isEmail } from './ui/Signup';
 import { Result } from './ui/Result';
-import { Cover, COVER } from './ui/Cover';
+import { BetaTease, Cover, COVER, CodePage, SectionEnd, knownLine } from './ui/Cover';
 
 const QUESTIONS = content.questions as unknown as Q[];
 const STATIONS = content.stations;
@@ -21,28 +21,29 @@ type Mode = 'all' | '1' | '2' | '3';
 const REVIEW = typeof location !== 'undefined' && new URLSearchParams(location.search).get('review') === '1';
 
 const STATION_SET: Record<Mode, string[]> = {
-  all: ['checkin', 'fitness', 'nutrition', 'wellbeing'],
+  all: ['checkin', 'fitness', 'wellbeing', 'nutrition'],
   '1': ['checkin', 'fitness'],
-  '2': ['nutrition'],
-  '3': ['wellbeing'],
+  '2': ['wellbeing'],
+  '3': ['nutrition'],
 };
-const NEXT_TABLE: Record<Mode, string | null> = { all: null, '1': 'iPad 2 · Nutrition with Victoria', '2': 'iPad 3 · Wellbeing with Daniel', '3': null };
-const ORDER = ['checkin', 'fitness', 'nutrition', 'wellbeing'];
+const NEXT_TABLE: Record<Mode, string | null> = { all: null, '1': 'iPad 2 · Wellbeing with Daniel', '2': 'iPad 3 · Nutrition with Victoria', '3': null };
+// Section order (David, 9 Dec): Fitness, Wellbeing, Nutrition. Nutrition is last, so it ends with the plan.
+const ORDER = ['checkin', 'fitness', 'wellbeing', 'nutrition'];
 /** what each station needs to be done before it, and where that is */
 const NEEDS: Record<Mode, { stations: string[]; label: string; where: string }[]> = {
   all: [], '1': [],
   '2': [{ stations: ['checkin', 'fitness'], label: 'Fitness', where: 'iPad 1' }],
-  '3': [{ stations: ['checkin', 'fitness'], label: 'Fitness', where: 'iPad 1' }, { stations: ['nutrition'], label: 'Nutrition', where: 'iPad 2' }],
+  '3': [{ stations: ['checkin', 'fitness'], label: 'Fitness', where: 'iPad 1' }, { stations: ['wellbeing'], label: 'Wellbeing', where: 'iPad 2' }],
 };
 /** a section counts as done if its iPad marked it, or (older sessions) its first answer exists */
 const sectionDone = (st: string, a: Answers, extra: string[]) =>
   (a._done ?? []).includes(st) || extra.includes(st) ||
-  (st === 'checkin' && !!a.C2) || (st === 'fitness' && !!a.F1) || (st === 'nutrition' && !!a.N1);
+  (st === 'checkin' && !!a.C2) || (st === 'fitness' && !!a.F1) || (st === 'nutrition' && !!a.N1) || (st === 'wellbeing' && !!a.B2);
 const STATION_LOOK: Record<Mode, { icon?: LucideIcon; coach: string; area: string; cls: string }> = {
   all: { coach: '', area: '', cls: '' },
   '1': { icon: Dumbbell, coach: 'Marcus', area: 'Fitness', cls: 's1' },
-  '2': { icon: Apple, coach: 'Victoria', area: 'Nutrition', cls: 's2' },
-  '3': { icon: MoonStar, coach: 'Daniel', area: 'Wellbeing', cls: 's3' },
+  '2': { icon: MoonStar, coach: 'Daniel', area: 'Wellbeing', cls: 's3' },
+  '3': { icon: Apple, coach: 'Victoria', area: 'Nutrition', cls: 's2' },
 };
 const IDLE_MS = 3 * 60 * 1000;
 
@@ -139,7 +140,7 @@ export function App() {
       setAnswers(answersRef.current);
       setIdx(0);
       remember(s.pass, 0);
-      if (mode === '1') return setPhase('code');
+      if (mode === '1' || mode === 'all') return setPhase('code');
       const sample = answersRef.current.C2 === 'decline' || answersRef.current.C4 === 'under16';
       if (sample) { if (mode === '3') await finish(s.pass); else setPhase('handover'); return; } // nothing to ask: sample plan
       const gaps = NEEDS[mode].filter((n) => !n.stations.every((st) => sectionDone(st, answersRef.current, [])));
@@ -156,7 +157,12 @@ export function App() {
     setAnswers(answersRef.current);
   }
 
+  const lastNav = useRef(0);
   async function next() {
+    // a quick second tap on Continue must not also answer the next page
+    const now = Date.now();
+    if (now - lastNav.current < 600) return;
+    lastNav.current = now;
     // an age under 16 ends the questions, as the old "I'm under 16" button did
     if (q?.type === 'age' && typeof answersRef.current.C4 === 'number' && answersRef.current.C4 < 16) {
       return setPhase('underage'); // nothing is saved; the screen goes back to the start by itself
@@ -211,19 +217,14 @@ export function App() {
   }
   const canSkip = !!q && (q.plan === 'detail' || q.plan === 'unused') && q.type !== 'info';
 
-  const back = () => { const i = Math.max(0, idx - 1); setIdx(i); if (pass) remember(pass, i); };
+  const back = () => { lastNav.current = Date.now(); const i = Math.max(0, idx - 1); setIdx(i); if (pass) remember(pass, i); };
 
   // ---------- screens ----------
   if (phase === 'start') return <Start mode={mode} onStart={begin} error={error} health={health} />;
   if (phase === 'code')
     return (
-      <Shell className={`station-idle ${STATION_LOOK[mode].cls}`}>
-        <div className="center">
-          <p className="tagline">Your code for today</p>
-          <div className="code-big" aria-label={`Your code is ${pass}`}>{pass}</div>
-          <p className="lead light">Remember it or take a photo. You type it in on iPad 2 and iPad 3.</p>
-          <button className="btn primary xl" onClick={() => setPhase('flow')}>Got it, let’s start</button>
-        </div>
+      <Shell className="cover-shell">
+        <CodePage code={pass} stations={mode === '1'} onGo={() => setPhase('flow')} />
       </Shell>
     );
   if (phase === 'missing')
@@ -240,9 +241,13 @@ export function App() {
       </Shell>
     );
   if (phase === 'handover')
-    return (
+    return mode === '1' || mode === '2' ? (
+      <Shell className="cover-shell">
+        <SectionEnd area={mode === '1' ? 'fitness' : 'wellbeing'} name={answers.C3?.trim()} code={pass} onNext={reset} known={knownLine(mode === '1' ? 'fitness' : 'wellbeing', answers as any)} />
+      </Shell>
+    ) : (
       <Shell className={`station-idle ${STATION_LOOK[mode].cls}`}>
-        <Handover name={answers.C3} pass={pass} next={NEXT_TABLE[mode]!} onNext={reset} />
+        <Handover name={answers.C3} pass={pass} next={NEXT_TABLE[mode] ?? ''} onNext={reset} />
       </Shell>
     );
   if (phase === 'building')
@@ -271,7 +276,8 @@ export function App() {
         <Cover area={q.station as 'fitness' | 'nutrition' | 'wellbeing'} onContinue={() => setCovers((c) => [...c, q.station])} onBack={idx > 0 ? back : undefined} />
       </Shell>
     );
-  const stationIds = STATION_SET[mode].filter((s) => s !== 'checkin' && s !== 'signup');
+  // all three parts in the header on every iPad, so "Part 2 of 3" is visible and progress does not seem to restart (review 10 Dec)
+  const stationIds = ORDER.filter((s) => s !== 'checkin');
   const ageDark = DARK_PAGES.has(q.id);
   const ageShade = Math.max(0, Math.min(1, ((typeof answers.C4 === 'number' ? answers.C4 : 25) - 10) / 75));
   return (
@@ -282,8 +288,8 @@ export function App() {
         <div className="progress">
           {stationIds.map((sid) => {
             const st = STATIONS.find((s) => s.id === sid)!;
-            const order = STATION_SET[mode].indexOf(sid);
-            const cur = STATION_SET[mode].indexOf(q.station);
+            const order = ORDER.indexOf(sid);
+            const cur = Math.max(ORDER.indexOf('fitness'), ORDER.indexOf(q.station));
             return (
               <div key={sid} className={`step ${order < cur ? 'done' : order === cur ? 'now' : ''}`}>
                 <i style={{ background: st.color }} />
@@ -297,12 +303,14 @@ export function App() {
           <div className="pass">Code {pass}</div>
         </div>
       </header>
-      {'coach' in station && station.coach && q.type !== 'signup' && <div className="coach-tag" style={{ color: station.color }}>{station.coach as string}</div>}
+      {/* coach colour as a dot, name in ink: the pale coach colours were ~2:1 on the light pages (review 10 Dec) */}
+      {'coach' in station && station.coach && q.type !== 'signup' && <div className="coach-tag"><i style={{ background: station.color }} aria-hidden="true" />{station.coach as string}</div>}
       {REVIEW && q.plan && q.type !== 'info' && (
         <div className={`review-tag ${q.plan}`}>
           {q.id}: {q.plan === 'core' ? 'Builds the PDF or a safety rule (no skip)' : q.plan === 'detail' ? 'Only fine-tunes one line in the PDF (can skip)' : 'Not used in the PDF at all (can skip)'}
         </div>
       )}
+      {/* every title sits at the top, so the eye finds the question in the same place on every screen (review 10 Dec; was centred for short screens on 9 Dec) */}
       <main className="qwrap">
         {q.type === 'wearable' ? (
           <Wearable q={q} pass={pass!} a={answers} update={update} junction={!!health?.junction} whoop={!!health?.whoop} mail={!!health?.mail} />
@@ -390,7 +398,7 @@ function Building({ name, watch, ready, onShown }: { name?: string; watch: boole
       <div className="building-text">
         <p className="building-kicker">All three areas done</p>
         <h1>Thank you{name ? `, ${name}` : ''}.</h1>
-        <p className="building-lead">Marcus, Victoria and Daniel are now turning your answers{watch ? ' and your watch data' : ''} into your own 8-week plan.</p>
+        <p className="building-lead">Marcus, Daniel and Victoria are now turning your answers{watch ? ' and your watch data' : ''} into your own 8-week plan.</p>
       </div>
       <div className="building-ring" role="progressbar" aria-valuenow={Math.round(pct)} aria-valuemin={0} aria-valuemax={100} aria-label="Preparing your plan">
         <svg viewBox="0 0 80 80" aria-hidden="true">
@@ -454,7 +462,7 @@ export function answered(q: Q, a: Answers): boolean {
   }
 }
 
-const CONCEPT = 'A fitness coach, a nutrition coach and a wellbeing coach look at your answers, and your tracker data if you have one, then print your personal plan.';
+const CONCEPT = 'A fitness coach, a wellbeing coach and a nutrition coach look at your answers, and your tracker data if you have one, then print your personal plan.';
 const CONSENT = 'I agree that Nuvo uses my answers, including health information and data from my tracker, to make my plan today. My answers are deleted at the end of the day.';
 
 /** Consent tick on the start screen: Start stays see-through until it is ticked. */
@@ -481,14 +489,16 @@ function Start({ mode, onStart, error, health }: { mode: Mode; onStart: (p?: str
     if (rects.length !== 3) return onStart(undefined, true);
     const b = playBurst(rects);
     burstRef.current = b;
-    b.done.then(() => onStart(undefined, true)); // the colour fades away once the first question is on screen (unmount below)
+    // David 9 Dec: no long hold in the three colours, but no hard cut either. The next page loads once the
+    // colour wash covers the screen (about 0.8 s), then the colour dissolves over it (release, 0.75 s).
+    setTimeout(() => onStart(undefined, true), 820);
   }
   if (mode !== 'all') {
     // one iPad per area: dark screen with the coach of this station
     const look = STATION_LOOK[mode];
     return (
       <Shell className={`station-idle ${look.cls}`}>
-        <FlowBg palette={mode === '1' ? 'fitness' : mode === '2' ? 'nutrition' : 'wellbeing'} />
+        <FlowBg palette={mode === '1' ? 'fitness' : mode === '2' ? 'wellbeing' : 'nutrition'} />
         <div className="center start">
           <div className="coach-big" aria-hidden="true">{look.icon && <look.icon strokeWidth={1.4} />}</div>
           <p className="tagline">{look.area} with {look.coach}</p>
@@ -509,6 +519,7 @@ function Start({ mode, onStart, error, health }: { mode: Mode; onStart: (p?: str
               <p className="tiny light">No code yet? Start at iPad 1 with Marcus.</p>
             </>
           )}
+          <BetaTease where={mode === '3' ? 'at the end of this part' : 'at the end on iPad 3'} />
           {error && <p className="err">{error}</p>}
           <p className="tiny muted">iPad {mode} · AI coaches {health?.ai ? 'on' : 'off'} · Wearables {health?.junction ? 'on' : 'off'}</p>
         </div>
@@ -521,7 +532,7 @@ function Start({ mode, onStart, error, health }: { mode: Mode; onStart: (p?: str
       <div className="center start">
         <div ref={logoRef}><Logo big /></div>
         <p className="tagline">A team in your corner, every day.</p>
-        <p className="topics">Fitness <i /> Nutrition <i /> Wellbeing</p>
+        <p className="topics">Fitness <i /> Wellbeing <i /> Nutrition</p>
         <h1 className="hero">Three coaches. 12 minutes.<br />An 8-week plan to take home.</h1>
         <p className="concept">{CONCEPT}</p>
         <ConsentTick on={agreed} onToggle={() => setAgreed(!agreed)} />

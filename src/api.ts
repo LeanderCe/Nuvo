@@ -20,7 +20,7 @@ export const api = {
   print: (pass: string) => j<{ ok: boolean }>('POST', `/api/session/${pass}/print`),
   chat: (pass: string, message: string, to?: string) => j<{ replies: ChatMsg[] }>('POST', `/api/session/${pass}/chat`, { message, to }),
   junctionLink: (pass: string, provider?: string, phone = false) => j<{ url: string; qr?: string }>('POST', `/api/session/${pass}/junction/link`, { provider, returnUrl: location.origin, phone }),
-  junctionEmail: (pass: string, provider?: string, label?: string) => j<{ sentTo: string }>('POST', `/api/session/${pass}/junction/email`, { provider, label, returnUrl: location.origin }),
+  junctionEmail: (pass: string, provider?: string, label?: string, email?: string) => j<{ sentTo: string }>('POST', `/api/session/${pass}/junction/email`, { provider, label, email, returnUrl: location.origin }),
   junctionCode: (pass: string) => j<{ code: string }>('POST', `/api/session/${pass}/junction/code`),
   junctionDemo: (pass: string, provider?: string) => j('POST', `/api/session/${pass}/junction/demo`, { provider }),
   junctionStatus: (pass: string) => j<{ connected: { slug: string; name: string }[]; numbers: (WearableNumbers & { days: { sleep: number; activity: number } }) | null }>('GET', `/api/session/${pass}/junction/status`),

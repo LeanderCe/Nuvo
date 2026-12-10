@@ -11,20 +11,14 @@ const ipad = await b.newPage({ viewport: { width: 1180, height: 820 }, deviceSca
 ipad.on('pageerror', (e) => console.log('iPad error:', e.message));
 
 async function toTracker(p: Page) {
-  await p.goto(BASE); await p.click('button:has-text("Start")');
-  for (let i = 0; i < 40 && !(await p.locator('text=Do you wear a tracker').count()); i++) {
-    if (await p.locator('input[aria-label="Your email"]').count()) {
-      await p.fill('input[aria-label="Your email"]', 'mia@nuvo-test.de');
-      for (const g of await p.locator('.optin-btns').all()) await g.locator('button').nth(1).click();
-      await p.waitForTimeout(250);
-      const n = p.locator('footer.nav button.primary'); if (await n.isEnabled()) await n.click();
-    } else await answerScreen(p);
-  }
+  await p.goto(BASE); await p.click('.consent-tick'); await p.click('button:has-text("Start")');
+  // the email is asked at the end now, so the tracker screen comes before it (code page and covers are answered by answerScreen)
+  for (let i = 0; i < 40 && !(await p.locator('text=Do you wear a tracker').count()); i++) await answerScreen(p);
 }
 
 // 1. QR code on the iPad, sign-in on the phone
 await toTracker(ipad);
-await ipad.click('button.chip:has-text("Garmin")');
+await ipad.click('button.cc:has-text("Garmin")');
 await ipad.waitForSelector('.qr.big svg', { timeout: 10000 });
 ok(true, 'iPad shows a QR code after tapping Garmin');
 await ipad.screenshot({ path: 'out/phone-connect-qr.png' });
@@ -45,9 +39,14 @@ await ipad.screenshot({ path: 'out/phone-connect-done.png' });
 // 2. email link
 const ipad2 = await b.newPage({ viewport: { width: 1180, height: 820 } });
 await toTracker(ipad2);
-await ipad2.click('button.chip:has-text("Oura")');
+await ipad2.click('button.cc:has-text("Oura")');
 await ipad2.waitForSelector('text=Email me the link instead', { timeout: 10000 });
 await ipad2.click('text=Email me the link instead');
+// no email yet: a small field opens on the tracker screen
+await ipad2.waitForSelector('.mail-link input', { timeout: 5000 });
+ok(true, 'a small email field opens');
+await ipad2.fill('.mail-link input', 'mia@nuvo-test.de');
+await ipad2.click('.mail-link button');
 await ipad2.waitForSelector('text=Link sent to', { timeout: 10000 }).catch(() => {});
 ok((await ipad2.locator('text=Link sent to mia@nuvo-test.de').count()) > 0, 'iPad says the link was emailed');
 const dir = 'data/mail';
@@ -61,4 +60,8 @@ if (mailLink) {
   await ipad2.waitForSelector('.connected', { timeout: 20000 }).catch(() => {});
   ok((await ipad2.locator('.connected').count()) > 0, 'after signing in from the email, the iPad shows "Connected"');
 }
+// the email typed here fills in the sign-up screen at the end
+const pass2 = JSON.parse((await ipad2.evaluate(() => sessionStorage.getItem('nuvo.resume.all'))) || '{}').pass;
+const saved = await (await fetch(`${BASE}api/session/${pass2}`)).json() as { answers: { S1?: string } };
+ok(saved.answers.S1 === 'mia@nuvo-test.de', 'the email is saved for the sign-up screen later');
 await b.close();

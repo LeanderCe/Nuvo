@@ -35,6 +35,8 @@ try { db.exec('ALTER TABLE contacts ADD COLUMN pass TEXT'); } catch { /* column 
 try { db.exec('ALTER TABLE contacts ADD COLUMN name TEXT'); } catch { /* column exists */ }
 try { db.exec('ALTER TABLE contacts ADD COLUMN beta_at INTEGER'); } catch { /* column exists */ }
 const setting = (k: string) => (db.prepare('SELECT value FROM settings WHERE key = ?').get(k) as { value: string } | undefined)?.value;
+/** Auto-print is ON by default (David, 9 Dec: the plan goes straight to the printer on iPad 3). Staff can switch it off; test runs keep it off. */
+const autoPrintOn = () => (setting('autoPrint') ?? (process.env.NUVO_TEST ? '0' : '1')) === '1';
 const setSetting = (k: string, v: string) => db.prepare('INSERT INTO settings (key, value) VALUES (?, ?) ON CONFLICT(key) DO UPDATE SET value = excluded.value').run(k, v);
 
 /** Lead capture: keep one row per visitor, updated whenever their email or ticks change (also if they leave early). */
@@ -67,12 +69,15 @@ const app = Fastify({ logger: { level: 'warn' }, bodyLimit: 1_000_000 });
 const BETA_CAP = 50;
 app.get('/api/beta', async (req) => {
   const pass = String((req.query as { pass?: string }).pass ?? '');
+  return betaStatus(pass);
+});
+function betaStatus(pass: string) {
   const real = "beta = 1 AND beta_at IS NOT NULL AND email NOT LIKE '%@example.com'";
   const taken = (db.prepare(`SELECT COUNT(*) AS n FROM contacts WHERE ${real}`).get() as { n: number }).n;
   const me = pass ? db.prepare(`SELECT beta_at FROM contacts WHERE pass = ? AND ${real}`).get(pass) as { beta_at: number } | undefined : undefined;
   const mine = me ? (db.prepare(`SELECT COUNT(*) AS n FROM contacts WHERE ${real} AND beta_at <= ?`).get(me.beta_at) as { n: number }).n : null;
   return { cap: BETA_CAP, taken, mine };
-});
+}
 app.get('/api/health', async () => ({ ok: true, ai: AI_ENABLED, junction: junction.JUNCTION_ENABLED, whoop: process.env.JUNCTION_WHOOP === '1', mail: MAIL_ENABLED, model: process.env.ANTHROPIC_MODEL || 'claude-sonnet-5-5' }));
 
 // ---------- sessions ----------
@@ -84,7 +89,7 @@ app.post<{ Body: { pass?: string; mustExist?: boolean } }>('/api/session', async
     while (getRow(pass));
   }
   const row = getRow(pass);
-  if (row?.finished_at) return reply.code(409).send({ error: 'This pass is already finished. Please take a new card.' });
+  if (row?.finished_at) return reply.code(409).send({ error: 'This code is finished. Start a new plan at iPad 1 with Marcus.' });
   if (!row) db.prepare('INSERT INTO sessions (pass, created_at, updated_at) VALUES (?, ?, ?)').run(pass, Date.now(), Date.now());
   const r = getRow(pass)!;
   return { pass, answers: JSON.parse(r.answers) };
@@ -122,8 +127,8 @@ app.post<{ Params: { pass: string } }>('/api/session/:pass/finish', async (req, 
       plan = applyTexts(plan, texts);
       chat = [
         { from: 'fitness', text: texts.welcome?.fitness ?? chat[0].text },
-        { from: 'nutrition', text: texts.welcome?.nutrition ?? chat[1].text },
-        { from: 'wellbeing', text: texts.welcome?.wellbeing ?? chat[2].text },
+        { from: 'wellbeing', text: texts.welcome?.wellbeing ?? chat[1].text },
+        { from: 'nutrition', text: texts.welcome?.nutrition ?? chat[2].text },
       ];
     } catch (e) {
       req.log.warn(`AI personalisation failed, using rule texts: ${(e as Error).message}`);
@@ -136,7 +141,7 @@ app.post<{ Params: { pass: string } }>('/api/session/:pass/finish', async (req, 
     Object.values(plan.flags).filter((x) => x === true || (Array.isArray(x) && x.length)).length,
     (Date.now() - r.created_at) / 60000, Date.now(),
   );
-  // plan ready: email it to the address from the start, and print it if staff switched auto-print on
+  // plan ready: email it to the address from the sign-up screen, and print it (auto-print, on unless staff switched it off)
   let mailed = false;
   // test addresses (@example.com, used by the screenshot and test scripts) never get mail
   if (MAIL_ENABLED && isEmail(a.S1) && !/@example\.com$/i.test(a.S1.trim()) && !db.prepare('SELECT 1 FROM mails WHERE pass = ?').get(r.pass)) {
@@ -144,7 +149,7 @@ app.post<{ Params: { pass: string } }>('/api/session/:pass/finish', async (req, 
     void mailPlan(Number(id));
     mailed = true;
   }
-  const autoPrint = setting('autoPrint') === '1';
+  const autoPrint = autoPrintOn();
   if (autoPrint) void printPlan(r.pass).catch((e) => req.log.warn(`auto-print failed: ${(e as Error).message}`));
   return { plan, chat, sample, mailed: mailed ? a.S1!.trim() : null, printing: autoPrint };
 });
@@ -176,7 +181,9 @@ async function mailPlan(id: number) {
   try {
     const r = getRow(m.pass);
     const { pdf } = await pdfFor(m.pass);
-    await sendPlanMail(m.email, r ? (JSON.parse(r.answers || '{}') as Answers).C3 : undefined, pdf, DATA);
+    const a = r ? (JSON.parse(r.answers || '{}') as Answers) : ({} as Answers);
+    const b = betaStatus(m.pass);
+    await sendPlanMail(m.email, { name: a.C3, betaNo: a.S4 === true ? b.mine : null, betaTaken: b.taken, betaCap: b.cap, waitlist: a.S3 === true, research: a.S5 === true }, pdf, DATA);
     db.prepare("UPDATE mails SET status = 'sent', error = NULL, at = ? WHERE id = ?").run(Date.now(), id);
   } catch (e) {
     db.prepare("UPDATE mails SET status = 'failed', error = ?, at = ? WHERE id = ?").run(String((e as Error).message).slice(0, 200), Date.now(), id);
@@ -291,16 +298,19 @@ app.post<{ Params: { pass: string }; Body: { provider?: string; returnUrl?: stri
   }
 });
 
-/** Same sign-in page, sent to the email the visitor typed at the start. */
-app.post<{ Params: { pass: string }; Body: { provider?: string; returnUrl?: string; label?: string } }>('/api/session/:pass/junction/email', async (req, reply) => {
+/** Same sign-in page, sent by email: to the address typed on the tracker screen, or the one already saved (S1). */
+app.post<{ Params: { pass: string }; Body: { provider?: string; returnUrl?: string; label?: string; email?: string } }>('/api/session/:pass/junction/email', async (req, reply) => {
   if (!junction.JUNCTION_ENABLED || !MAIL_ENABLED) return reply.code(503).send({ error: 'Email or wearables not set up' });
   const r = getRow(req.params.pass);
   const a = (r ? JSON.parse(r.answers || '{}') : {}) as Answers;
-  if (!isEmail(a.S1)) return reply.code(400).send({ error: 'No email address yet' });
+  const to = isEmail(req.body?.email) ? req.body!.email!.trim() : isEmail(a.S1) ? a.S1.trim() : '';
+  if (!to) return reply.code(400).send({ error: 'No email address yet' });
   try {
     const { url } = await junctionLinkFor(req.params.pass, originOf(req, req.body?.returnUrl), req.body?.provider, true);
-    await sendLinkMail(a.S1.trim(), a.C3, String(req.body?.label || 'your watch').slice(0, 40), url, DATA);
-    return { sentTo: a.S1.trim() };
+    await sendLinkMail(to, a.C3, String(req.body?.label || 'your watch').slice(0, 40), url, DATA);
+    // keep the address so the sign-up screen at the end is already filled in (opt-ins are still asked there)
+    if (r && to !== a.S1) save(r.pass, { answers: { ...a, S1: to } });
+    return { sentTo: to };
   } catch (e) {
     return reply.code(502).send({ error: (e as Error).message });
   }
@@ -379,7 +389,7 @@ app.get('/api/staff', async (req, reply) => {
   });
   const mails = db.prepare("SELECT SUM(status = 'sent') AS sent, SUM(status = 'failed') AS failed, SUM(status = 'sending') AS sending FROM mails").get();
   const failedMails = db.prepare("SELECT id, pass, email, error FROM mails WHERE status = 'failed' ORDER BY at DESC LIMIT 20").all();
-  return { counts, stats, contacts, feedback, recent, mails, failedMails, ai: AI_ENABLED, junction: junction.JUNCTION_ENABLED, mail: MAIL_ENABLED, autoPrint: setting('autoPrint') === '1' };
+  return { counts, stats, contacts, feedback, recent, mails, failedMails, ai: AI_ENABLED, junction: junction.JUNCTION_ENABLED, mail: MAIL_ENABLED, autoPrint: autoPrintOn() };
 });
 app.post<{ Body: { on?: boolean } }>('/api/admin/autoprint', async (req, reply) => {
   if (!pinOk(req)) return reply.code(403).send({ error: 'wrong PIN' });

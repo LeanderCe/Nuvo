@@ -837,7 +837,7 @@ body {
 }
 .beta-face.front {
   display: grid; grid-template-columns: 1fr auto; grid-template-areas: 'top top' 'bar bar' 'title btns' 'sub btns'; column-gap: 18px; row-gap: 6px; align-items: center;
-  background: linear-gradient(160deg, #4a3326, #2e1f17); color: #fbf3ea;
+  background: radial-gradient(120% 95% at 50% 125%, #8a4b2a 0%, rgba(36, 23, 15, 0) 70%), linear-gradient(180deg, #262524 0%, #24170f 100%); color: #fbf3ea; /* charcoal into brown with ember glow, same as the plan email (David, 10 Dec) */
   box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.18), 0 22px 44px -22px rgba(46, 31, 23, 0.7);
 }
 .beta-top { grid-area: top; display: flex; justify-content: space-between; align-items: center; }
@@ -855,10 +855,10 @@ body {
 .beta-face.front .chip { background: rgba(255, 255, 255, 0.1); border-color: rgba(255, 255, 255, 0.3); color: #fbf3ea; }
 .beta-face.front .chip.on { background: #fbf3ea; color: var(--esp); border-color: #fff; }
 .beta-face.front .chip:disabled { opacity: 0.4; }
-.beta-card.full .beta-face.front { background: linear-gradient(160deg, #5a463a, #3a2c23); }
+.beta-card.full .beta-face.front { background: linear-gradient(180deg, #3a3836, #2a211c); }
 .beta-face.back {
   position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; text-align: center;
-  background: radial-gradient(120% 120% at 20% 0%, #6b4630, #2e1f17 60%); color: #fbf3ea;
+  background: radial-gradient(120% 95% at 50% 125%, #8a4b2a 0%, rgba(36, 23, 15, 0) 70%), linear-gradient(180deg, #262524 0%, #24170f 100%); color: #fbf3ea;
   box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.2), 0 0 0 1px rgba(245, 220, 195, 0.25), 0 26px 50px -22px rgba(46, 31, 23, 0.8);
   transform: rotateY(-180deg);
 }
@@ -872,8 +872,8 @@ body {
 .beta-coaches { display: flex; gap: 8px; margin: 4px 0 2px; }
 .beta-coaches i { width: 12px; height: 12px; border-radius: 50%; animation: coach-pop .4s cubic-bezier(.3, 1.6, .5, 1) both; }
 .beta-coaches .c1 { background: #E5865E; animation-delay: .35s; box-shadow: 0 0 10px #E5865E; }
-.beta-coaches .c2 { background: #9BB786; animation-delay: .5s; box-shadow: 0 0 10px #9BB786; }
-.beta-coaches .c3 { background: #91A9D7; animation-delay: .65s; box-shadow: 0 0 10px #91A9D7; }
+.beta-coaches .c2 { background: #91A9D7; animation-delay: .5s; box-shadow: 0 0 10px #91A9D7; }
+.beta-coaches .c3 { background: #9BB786; animation-delay: .65s; box-shadow: 0 0 10px #9BB786; }
 @keyframes coach-pop { from { transform: scale(0); } to { transform: scale(1); } }
 .beta-thanks { font-size: 16px; color: rgba(251, 243, 234, 0.85); }
 .beta-undo { margin-top: 6px; background: none; border: 0; color: rgba(251, 243, 234, 0.55); font-size: 13px; text-decoration: underline; }
@@ -1069,7 +1069,7 @@ body:has(.shell.dark-q) { background: #2b1a12; }
   background: linear-gradient(160deg, rgba(255, 255, 255, 0.14), rgba(255, 255, 255, 0.04)); border: 1px solid rgba(255, 255, 255, 0.22); }
 .nt-steps b { display: inline-grid; place-items: center; width: 24px; height: 24px; border-radius: 50%; background: rgba(255, 255, 255, 0.9); color: var(--esp); font-size: 13px; }
 .nt-strip {
-  position: relative; height: 150px; border-radius: 34px; touch-action: none; cursor: crosshair; overflow: visible;
+  position: relative; height: 150px; border-radius: 34px; touch-action: none; cursor: pointer; overflow: visible;
   background: linear-gradient(90deg, #2a2c44 0%, #1d1f34 35%, #22223a 62%, #4b3a4a 82%, #c9845a 96%, #f0b07c 100%);
   border: 1px solid rgba(255, 255, 255, 0.28);
   box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.3), inset 0 -30px 50px -30px rgba(0, 0, 0, 0.5), 0 30px 60px -34px rgba(0, 0, 0, 0.8);
@@ -1209,3 +1209,82 @@ body:has(.shell.dark-q) { background: #2b1a12; }
 .phone-text ol { margin: 0 0 10px; padding-left: 22px; display: flex; flex-direction: column; gap: 6px; font-size: 17px; }
 .phone-alt { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; margin-top: 6px; }
 @media (max-width: 760px) { .connect.phone { grid-template-columns: 1fr; } }
+/* code tiles on the code page and the end-of-section pages (David, 9 Dec) */
+.cv-code { display: flex; gap: 14px; margin: 6px 0 4px; }
+.cv-code span {
+  width: 96px; height: 116px; border-radius: 26px; display: grid; place-items: center;
+  font-size: 68px; font-weight: 700; font-variant-numeric: tabular-nums; color: #fff;
+  background: linear-gradient(160deg, rgba(255, 255, 255, 0.26), rgba(255, 255, 255, 0.06));
+  border: 1px solid rgba(255, 255, 255, 0.38);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.6), 0 20px 40px -22px rgba(0, 0, 0, 0.6);
+  animation: cv-digit .6s cubic-bezier(.2, 1.2, .4, 1) both; animation-delay: calc(.15s + var(--i) * .12s);
+}
+@keyframes cv-digit { from { opacity: 0; transform: translateY(14px) scale(.9); } to { opacity: 1; transform: none; } }
+.cv-lead b { color: #fff; }
+.cv-next { margin-top: 10px; color: #fff6ec; border-color: rgba(255, 246, 236, 0.4); background: transparent; }
+@media (prefers-reduced-motion: reduce) { .cv-code span { animation: none; } }
+/* dials and wheels follow the finger (David, 9 Dec): no spring while dragging, a calm settle after */
+.ad-wheel { transition: transform .32s cubic-bezier(.25, .8, .3, 1); }
+.agedial.dragging .ad-wheel, .agedial.dragging .ad-item { transition: none; }
+.tw-inner { display: flex; flex-direction: column; align-items: center; will-change: transform; }
+.tw-n.cur { animation: none; }
+.roller { touch-action: none; }
+
+/* "Email me the link instead": small inline email field on the tracker screen */
+.mail-link { display: flex; gap: 8px; align-items: center; flex: 1 1 100%; }
+.mail-link input { flex: 1; min-width: 0; height: 48px; border-radius: 14px; border: 1px solid var(--line, #E4D8C9); padding: 0 14px; font: inherit; font-size: 17px; background: #fff; }
+.mail-link .btn { height: 48px; }
+
+/* ---------- iPad held upright (portrait), 9 Dec test run ----------
+   Checked at 820 x 1180 (iPad 10th gen) and 1024 x 1366 (iPad Pro 12.9). */
+.nt-strip { margin: 0 30px; }
+@media (max-width: 1000px) {
+  /* flex: 1 has a 0 basis, which collapsed the plan preview to a thin strip in one column */
+  .planframe { flex: none; }
+}
+@media (orientation: portrait) {
+  .result { grid-template-columns: 1fr; grid-template-rows: auto auto; height: auto; min-height: 100vh; max-width: 1000px; }
+  .planframe { flex: none; height: 56vh; }
+  .chat { height: 62vh; }
+  /* height and weight: one dial above the other, so the numbers are not cut off */
+  .numdials { grid-template-columns: 1fr; gap: 0; }
+  .numdial { height: 380px; }
+}
+
+/* Sleep check: numbered answers 0 to 4 (the official ISI scale) instead of moons, symbol per statement (David, 9 Dec) */
+.mc-k { display: grid; place-items: center; width: 54px; height: 54px; border-radius: 50%; font-size: 24px; font-weight: 650;
+  border: 1px solid rgba(255, 255, 255, 0.4); background: rgba(255, 255, 255, 0.08); }
+.mc-opt.on .mc-k { border-color: transparent; background: var(--esp); color: #fff; }
+.icon-moon .mc-opt span { font-size: 14px; line-height: 1.25; text-align: center; }
+
+/* "Where will you train?" in two rows (David, 9 Dec: five narrow cards hid the photos): 3 on top, 2 wider below */
+.cards.has-photos.q-F6 { grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 14px; }
+.cards.has-photos.q-F6 .cc.photo { grid-column: span 2; min-height: min(30vh, 290px); }
+.cards.has-photos.q-F6 .cc.photo:nth-child(n+4) { grid-column: span 3; }
+
+/* Recentred screens (David, 9 Dec) */
+.qwrap.mid { display: flex; flex-direction: column; justify-content: center; }
+.qwrap.mid > div { width: 100%; }
+/* age dial: number a little left of the middle, label beside it */
+.agedial:not(.numdial) { --cx: calc(50% - 520px); height: min(60vh, 600px); }
+/* Numbered sleep-check answers stay on one row, also upright (David, 10 Dec) */
+.moons.icon-moon .mc-scale { grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 8px; }
+.moons.icon-moon .mc-opt { padding: 14px 4px 12px; font-size: 13px; }
+
+/* Review 10 Dec: the code box on the iPad 2 and 3 start screens is white glass, so its digits must be dark (they were cream and invisible). */
+.station-idle .passbox input, .hero-dark .passbox input { background: rgba(255, 255, 255, 0.94); color: var(--ink); border-color: rgba(255, 255, 255, 0.6); }
+.station-idle .passbox input::placeholder { color: rgba(51, 37, 28, 0.32); }
+/* coach line above each question: dot in the coach colour, name in ink (review 10 Dec, contrast) */
+.coach-tag { display: flex; align-items: center; gap: 8px; color: var(--ink); }
+.coach-tag i { width: 10px; height: 10px; border-radius: 50%; flex: none; }
+/* "Next visitor" is for staff: small, in the corner, away from the visitor's code (review 10 Dec) */
+.cover-screen .cv-next.staff { position: fixed; right: 22px; bottom: 20px; margin: 0; padding: 8px 14px; min-height: 44px; font-size: 14px; font-weight: 500; color: rgba(255, 246, 236, 0.62); border-color: rgba(255, 246, 236, 0.22); }
+/* live beta teaser on the handover cards and the iPad 2 and 3 start screens */
+.beta-tease { display: flex; align-items: center; gap: 10px; margin: 14px auto 0; padding: 10px 16px; border-radius: 999px; width: fit-content; max-width: 100%;
+  background: rgba(20, 14, 10, 0.38); border: 1px solid rgba(255, 246, 236, 0.22); color: #fff6ec; font-size: 15px; line-height: 1.3; text-align: left; }
+.beta-tease svg { width: 18px; height: 18px; flex: none; }
+.beta-tease b { font-weight: 700; }
+.optin-folded { display: flex; align-items: center; gap: 10px; margin: 2px 4px; font-size: 15px; color: var(--muted); }
+.optin-folded svg { width: 18px; height: 18px; color: var(--brown, #6b4630); }
+.diet-note { margin: -4px 0 12px; }
+.cv-known { margin: 4px auto 10px; padding: 10px 16px; border-radius: 16px; max-width: 30em; background: rgba(255, 246, 236, 0.12); border: 1px solid rgba(255, 246, 236, 0.2); color: #fff6ec; font-size: 16px; line-height: 1.4; }

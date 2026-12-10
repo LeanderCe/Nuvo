@@ -87,9 +87,16 @@ export function Wearable({ q, pass, a, update, junction, whoop = false, mail = f
       setMsg(`Could not make the QR code (${(e as Error).message}). Read us the numbers below instead.`);
     }
   }
+  // The email is asked at the end now (L1), so the visitor can type it here. It is saved as S1,
+  // which also fills in the sign-up screen later.
+  const [askMail, setAskMail] = useState(false);
+  const [mailIn, setMailIn] = useState(a.S1 ?? '');
   async function emailLink() {
+    const to = isEmail(a.S1) ? a.S1!.trim() : mailIn.trim();
+    if (!isEmail(to)) { setAskMail(true); return; }
+    if (to !== a.S1) update({ S1: to });
     try {
-      const r = await api.junctionEmail(pass, PROVIDER[tracker ?? ''], labelFor(tracker));
+      const r = await api.junctionEmail(pass, PROVIDER[tracker ?? ''], labelFor(tracker), to);
       setMailed(r.sentTo);
       startPolling('junction', 15 * 60_000, true);
     } catch (e) {
@@ -196,9 +203,14 @@ export function Wearable({ q, pass, a, update, junction, whoop = false, mail = f
                     </ol>
                     <p className="help small">Nuvo never sees your password. We read 7 days of sleep, steps and heart rate and delete the connection at the end of the day.</p>
                     <div className="phone-alt">
-                      {mail && isEmail(a.S1) && (mailed
+                      {mail && (mailed
                         ? <span className="help ok">Link sent to {mailed}. Open it on your phone.</span>
-                        : <button className="btn ghost" onClick={emailLink}>Email me the link instead</button>)}
+                        : askMail
+                          ? <form className="mail-link" onSubmit={(e) => { e.preventDefault(); emailLink(); }}>
+                              <input type="email" inputMode="email" autoComplete="email" placeholder="you@example.com" aria-label="Your email" value={mailIn} onChange={(e) => setMailIn(e.target.value)} autoFocus />
+                              <button className="btn" type="submit" disabled={!isEmail(mailIn)}>Send link</button>
+                            </form>
+                          : <button className="btn ghost" onClick={emailLink}>Email me the link instead</button>)}
                       <button className="btn ghost" onClick={connect}>Sign in on this iPad</button>
                     </div>
                   </div>

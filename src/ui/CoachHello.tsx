@@ -3,13 +3,13 @@ import { useEffect, useRef, useState } from 'react';
 /**
  * Name screen (C3): once the visitor has typed their first name and paused, the three coaches
  * pop in from different sides with one short line each, like the morning check-in in the real app.
- * Order is always Fitness, Nutrition, Wellbeing. No numbers, no advice: just who they are.
+ * Order is always Fitness, Wellbeing, Nutrition (David, 9 Dec). No numbers, no advice: just who they are.
  * Optional voice: if public/coach-voices/<area>.mp3 exists (made with scripts/make-voices.ts), it plays.
  */
 const COACHES = [
   { area: 'fitness', name: 'Marcus', role: 'Fitness coach', from: 'left', line: (n: string) => `Hi ${n}, I'm Marcus. I'll build training that fits the weeks you really have.` },
-  { area: 'nutrition', name: 'Victoria', role: 'Nutrition coach', from: 'right', line: (n: string) => `Good to meet you, ${n}. I'm Victoria. I'll keep food simple and realistic for you.` },
-  { area: 'wellbeing', name: 'Daniel', role: 'Wellbeing coach', from: 'left', line: (n: string) => `Hi ${n}, I'm Daniel. Sleep and stress are my part. We start from where you are.` },
+  { area: 'wellbeing', name: 'Daniel', role: 'Wellbeing coach', from: 'right', line: (n: string) => `Hi ${n}, I'm Daniel. Sleep and stress are my part. We start from where you are.` },
+  { area: 'nutrition', name: 'Victoria', role: 'Nutrition coach', from: 'left', line: (n: string) => `Good to meet you, ${n}. I'm Victoria. I'll keep food simple and realistic for you.` },
 ] as const;
 
 export function CoachHello({ name }: { name: string }) {

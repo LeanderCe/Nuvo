@@ -57,7 +57,7 @@ export function Signup({ q, a, update, pass }: { q?: Q; a: Answers; update: (p: 
       <input className={`text email ${typed && !isEmail(a.S1) ? 'bad' : ''}`} type="email" inputMode="email" autoComplete="email" autoCapitalize="none"
         placeholder="your@email.com" value={a.S1 ?? ''} onChange={(e) => update({ S1: e.target.value.trim() })} aria-label="Your email" />
       {typed && !isEmail(a.S1) && <p className="help warn">Please check your email address.</p>}
-      <h2 className="subq">Get in early</h2>
+      <h2 className="subq">Stay with your coaches</h2>
       {q?.incentive && <p className="incentive">{q.incentive}</p>}
       <div className="optins">
         <div className={`beta-card ${a.S4 === true ? 'in' : ''} ${full ? 'full' : ''}`}>
@@ -87,13 +87,16 @@ export function Signup({ q, a, update, pass }: { q?: Q; a: Answers; update: (p: 
             <div className="beta-face back">
               <span className="beta-kicker light">Beta tester</span>
               <div className="beta-no">No. <RollNum n={mine} /><small> of {cap}</small></div>
-              <div className="beta-coaches" aria-hidden="true">{['fitness', 'nutrition', 'wellbeing'].map((k, i) => <img key={k} className={`c${i + 1}`} src={`/coaches/${k}.jpg`} alt="" />)}</div>
-              <span className="beta-thanks">See you in the beta{name ? `, ${name}` : ''}. Marcus, Victoria and Daniel</span>
+              <div className="beta-coaches" aria-hidden="true">{['fitness', 'wellbeing', 'nutrition'].map((k, i) => <img key={k} className={`c${i + 1}`} src={`/coaches/${k}.jpg`} alt="" />)}</div>
+              <span className="beta-thanks">See you in the beta{name ? `, ${name}` : ''}. Marcus, Daniel and Victoria</span>
               <button className="beta-undo" onClick={() => update({ S4: false })}>Change my mind</button>
             </div>
           )}
         </div>
-        {ask('S3', Mail, 'Get in before the public', 'Be the first to hear when Nuvo launches.', a.S4 === false || full)}
+        {/* beta and launch list must not read like the same offer (review 10 Dec): beta testers hear about the launch anyway, so the row folds away */}
+        {a.S4 === true && a.S3 !== true
+          ? <p className="optin-folded"><Mail strokeWidth={1.8} aria-hidden="true" /> As a beta tester you hear about the launch first.</p>
+          : ask('S3', Mail, 'Tell me when Nuvo launches', 'One email on launch day. Nothing else.', a.S4 === false || full)}
         {ask('S5', MessageCircle, 'Help shape your coaches', 'Vote on what they learn next. A short question by email, at most twice a month.')}
       </div>
       <p className="tiny muted">We only use your email to send your plan and for what you say yes to here. Your plan never depends on it. You can unsubscribe any time.</p>

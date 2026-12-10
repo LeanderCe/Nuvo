@@ -8,7 +8,7 @@ Newest first. Add a line here whenever you change how something works and why.
 - **Saved at once.** The email and the three answers go into `contacts` as soon as they are typed, so a visitor who leaves early is still captured. Staff page: "Download sign-ups (CSV)". The daily wipe deletes emails of people who said No to all three (they only wanted the plan); opt-ins stay until the full wipe.
 - **Incentive text** is `"incentive"` on L1 in `content/questions.json`. Empty for now: the team picks the offer (ideas: 1 free month at launch, early access for the first 100, a small reward at the booth, a raffle). Only write what the team will really give.
 - **The end screen "Stay in touch" is gone.** Finish goes straight to "Enjoy your plan".
-- **Plan is emailed automatically** when it is built. **Auto-print** is a switch on the staff page, off by default, so nothing prints on the label printer by mistake.
+- **Plan is emailed automatically** when it is built. **Auto-print** is a switch on the staff page. Since 10 Dec it is on by default (David: on iPad 3 the plan goes straight to the printer); staff can switch it off, and test runs (`NUVO_TEST=1`) keep it off.
 - **More visual questions.** Diet and foods to avoid are picture tiles (emoji now; add `"image"` to an option to show a photo or icon instead, for Joshua). Training days, session length, meals a day, cooking time and time outside are sliders (`"ui": "slider"`); the saved values are the same as before, so the rules did not change. Small motion: tiles and chips pop, questions slide in, a progress bar per area. All motion is off when the iPad has Reduce Motion on.
 
 ## 7 Dec 2026 (night, after the team feedback call)
@@ -86,3 +86,41 @@ David wanted a game-like "draw your night" screen. The first three Sleep check (
 - **Coach names Marcus, Victoria, Daniel** (David, 9 Dec 2026), replacing Ben, Sofia, Elin. The wellbeing coach is now a man with a new photo. Earlier entries above keep the names used at the time.
 - **Sign-up split from Yannik's notes is not built** (David, 9 Dec 2026). Email and opt-ins stay on L1 after the age question.
 - **Email and opt-ins (L1) moved to the end** (David, 9 Dec 2026): L1 is now the last screen, right before the plan is built, because that is the peak of excitement. In 3-iPad mode it is on iPad 3. Trade-off: visitors who leave early are no longer captured.
+
+## Fixes after the 9 Dec test run (David)
+- **No page moves on by itself.** All auto-advance after a tap is removed; only Continue (or Enter in a text field) moves on. Continue ignores a second tap within 600 ms, so a double tap can't skip a page.
+- **Sliders and dials follow the finger.** The roller uses a critically damped spring, keeps the grab offset and ignores a cancelled touch. Dials turn continuously while dragging and snap on release.
+- **Intro.** After the start animation the app moves on after 750 ms instead of waiting for the full colour wash.
+- **Code page.** The visitor's 3-digit code is now its own glass page right after the start screen (one device and iPad 1).
+- **End-of-section pages.** After Fitness (iPad 1) and after the second section (iPad 2, now Wellbeing, see below) a page says "End of the … section", names the next iPad and shows the code again. David wrote "after the fitness section, after the well-being section"; we read that as "every section that ends with a move to the next iPad". The last section ends with the plan, so it gets no such page. Ask David if he meant something else.
+- **Printed plan = v8 template.** `server/template.ts` now follows the team's v8 Inter template. Numbers still come only from PlanData; the cut levels still keep every persona on two pages.
+- **Email me the link.** The email is asked at the end now, so the tracker screen has a small email field for the sign-in link. The address is saved as S1 and fills in the sign-up screen later; the opt-ins are still asked there.
+
+## New section order: Fitness, Wellbeing, Nutrition (David, 9 Dec 2026, late)
+David moved Nutrition to the end. Order everywhere is now Fitness, Wellbeing, Nutrition. Station mode: iPad 1 = check-in + Fitness, iPad 2 = Wellbeing, iPad 3 = Nutrition + sign-up + plan. The end-of-section pages are after Fitness (go to iPad 2) and after Wellbeing (go to iPad 3), which now matches David's own words. The printed plan already had sleep before food on the back. This replaces the "Order everywhere: Fitness, Nutrition, Wellbeing" decision of 7 Dec.
+
+## Second round after the test run (David, 10 Dec 2026)
+
+- Intro: stays fast, but the next page now loads under the colour wash and the colour dissolves over it (0.75 s) instead of a hard cut.
+- Recentred: age dial sits centre-left, and single-control pages (age, height and weight, sliders, pills, night timeline) sit in the middle of the page.
+- "Where will you train?": photo cards in two rows (3 + 2) so the pictures are visible.
+- Night timeline (B10): only two moves, drag the moon to when you fall asleep and the sun to when you wake up. The wake-up taps are gone. Still unscored, plan "unused".
+- Sleep check (ISI): now looks like the Stress check, on a dark page with one line symbol per question and numbered answers 0 to 4 with their labels instead of half moons. Items and scale are unchanged.
+- Auto-print is on by default (see above). The 3-iPad hand-over is unchanged: iPad 1 and iPad 2 end on a page with the code and "Next visitor", so the visitor cannot go on there; iPad 2 and iPad 3 start by typing the code.
+
+## Fixes from the design review (David asked for all of them, 10 Dec 2026)
+Review page: https://claude.ai/artifact/JJwhSH6mg4egavBF5mfbAz
+- **Code box on iPad 2 and 3**: the digits were cream on a white box and could not be seen. Now espresso on white.
+- **Result screen**: the chat scrolled the whole page to its newest message, so on a portrait iPad "Printing now" and the Print buttons were off screen. Only the chat list scrolls now, and the page opens at the top.
+- **Beta teaser**: the live beta count ("12 of 50 beta spots taken. Claim yours at the end on iPad 3.") shows on the iPad 1 to 3 start screens and on both end-of-section pages, so people who leave early still hear about it. Hidden when the beta is full or the count can't load.
+- **Beta vs launch list**: the waitlist row is now "Tell me when Nuvo launches / One email on launch day. Nothing else." After a beta yes it folds into a note ("As a beta tester you hear about the launch first."). Section heading "Stay with your coaches" instead of "Get in early".
+- **Question titles at the top again**: this undoes the 10 Dec "recentred" change for single-control pages. With centred and top titles mixed, and light and dark pages alternating, the eye had to look for the question on every screen. Easy to undo in `App.tsx` (the `qwrap mid` class) if David prefers the centred look.
+- **Header shows all three parts** (Fitness, Wellbeing, Nutrition) on every iPad, so the percentage restarting per iPad reads as "part 2 of 3".
+- **"Next visitor" is a small staff button** in the bottom corner, labelled "Staff: next visitor", away from the visitor's code.
+- **What the coach knows**: the end-of-section pages repeat two of the visitor's own answers ("Marcus now plans around 3 days a week, about 45 minutes each."). These are the visitor's answers, not plan numbers.
+- **"No to all"** on the SCOFF food check too, like the PAR-Q.
+- **Dials**: the age hint says "25? Tap the number. Or swipe to your age." Height and weight say "tap to pick". Continue still needs a tap, so we don't save a default nobody chose.
+- **Offline crisis check**: also catches "hopeless", "give up on everything", "can't go on", "no way out" and similar (tests added). This errs on the safe side: a false alarm shows the help numbers, a miss shows nothing.
+- **Old copy**: "Please take a new card" is now "This code is finished. Start a new plan at iPad 1 with Marcus."
+- **Email**: confirms the launch list (S3) and coach questions (S5) with one line each; when the beta is full it says so and what happens next. "Save my spot" says the team confirms the spot after the reply.
+- Not built: shortening the flow (needs real timings from Friday's staff page first) and larger cards to fill portrait screens (a look decision for David).

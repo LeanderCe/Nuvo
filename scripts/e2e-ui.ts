@@ -28,7 +28,7 @@ for (let step = 0; step < 70; step++) {
   if (process.env.SKIP && step % Number(process.env.SKIP) === 0 && (await page.locator('button.skip').count())) { await page.click('button.skip'); skipped++; continue; }
   if (await page.locator('input[aria-label="Your email"]').count()) {
     await page.fill('input[aria-label="Your email"]', 'test@example.com');
-    for (const g of await page.locator('.optin-btns').all()) await g.locator('button').first().click();
+    for (let k = 0; k < 4; k++) { const gs = page.locator('.optin-btns'); if (k >= (await gs.count())) break; await gs.nth(k).locator('button').first().click({ timeout: 2000 }).catch(() => {}); }
   }
   else if (await page.locator('.stepslider').count()) await page.locator('.stepslider-ticks button').nth(1).click();
   else if (await page.locator('.tiles.avoid').count()) await page.locator('.tiles.avoid .tile:has-text("Mushrooms")').click();

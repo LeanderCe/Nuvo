@@ -6,7 +6,7 @@ The look follows the team logo and the moodboard on Miro: https://miro.com/app/b
 
 - Logo: `assets/brand/nuvo-logo.svg` (vector, traced from the team's banner `assets/brand/nuvo-logo-banner.png`). Wide, light sans wordmark with a three-colour line underneath: orange, blue, green. The wordmark uses `currentColor`, so it turns cream on dark and espresso on light backgrounds. The app imports it from `src/assets/nuvo-logo.svg`; the plan reads it from `assets/brand/`.
 - Brand line: **"A team in your corner, every day."**
-- The three areas, always in this order: **Fitness, Nutrition, Wellbeing** (one word).
+- The three areas, always in this order: **Fitness, Wellbeing, Nutrition** (one word; order changed by David on 9 Dec).
 - Start screen: dark espresso with a warm glow from below, like the banner. Everything after it is light (linen).
 
 ## Moodboard
@@ -31,13 +31,13 @@ A calm, natural wellness brand. Linen and stone walls, deep espresso brown (the 
 | Wellbeing / Daniel | `#9FB4D6` | coach colour |
 | Logo line | `#E5865E` `#91A9D7` `#9BB786` | the three segments under the wordmark |
 
-All tokens are CSS variables at the end of `src/styles.css`. The printed plan uses its own copy in `server/template.ts` (from the Jonas sample).
+All tokens are CSS variables at the end of `src/styles.css`. The printed plan uses its own copy in `server/template.ts`: the team's v8 plan template (Inter, espresso hero, coach modules with photos, opaque colours only). Its logo, italic font and drawings live in `assets/plan/` (drawings: `python3 assets/plan/src/export_art.py`).
 
 ## Type
 
 - The logo is an SVG, not a font.
 - **Inter** for all text. Headings at weight 650 with tight letter spacing.
-- **Fraunces italic**: only the visitor's quote on the plan.
+- **Inter italic**: only the visitor's quote on the plan (v8 template, 9 Dec).
 
 Fonts are embedded so the kiosk works offline. Do not switch to Google Fonts links in the app.
 
@@ -115,11 +115,11 @@ Update (8 Dec, later): "How do you eat?" (N4, answer cards with line symbols) an
 - Pill list (`"ui": "pills"`): one column of wide outline pills for short single answers (F3, N4, B8), after David's "Days per week" reference.
 - Bedtimes (B2) are three time wheels in glass panels (24-hour clock, 5-minute steps): swipe, scroll or tap the number above or below.
 - Start screen: soft pools of the logo colours (orange, blue, green) with Nuvo brown and a cream glow flow into each other like water (src/ui/FlowBg.tsx, a tiny canvas scaled up). Darker at the top and centre so the text stays readable (David, 9 Dec).
-- Beta card (email screen): espresso hero card at the top of "Get in early". Live counter "X of 50 spots taken" from `/api/beta` (example.com test emails are not counted), progress bar, "I'm in" / "Not now". After a yes the card flips to "Beta tester No. N of 50" with a rolling number and the three coach dots. After "Not now", or when all 50 spots are taken, the waitlist row gets a soft glow.
+- Beta card (email screen): charcoal hero card that fades into brown with an ember glow at the bottom (same look as the beta card in the plan email), at the top of "Stay with your coaches". Live counter "X of 50 spots taken" from `/api/beta` (example.com test emails are not counted), progress bar, "I'm in" / "Not now". After a yes the card flips to "Beta tester No. N of 50" with a rolling number and the three coach dots. After "Not now", or when all 50 spots are taken, the launch-list row ("Tell me when Nuvo launches") gets a soft glow. After a beta yes that row folds into a one-line note.
 - Name screen (C3): once the visitor pauses after typing their name, Marcus, Victoria and Daniel pop in from the left, bottom and right as glass cards with the poster avatars (public/coaches/) and one short hello each, like the morning check-in in the real app (src/ui/CoachHello.tsx). Optional voice: put public/coach-voices/fitness|nutrition|wellbeing.mp3 there and they play once in order.
 - More liquid glass (David, 9 Dec): dark glass pages now also N6 Quick habits, N1 food goal, B3 Sleep check, B6 Stress check, B1 the 8-week vision. Light Nutrition and Wellbeing pages get slow coach-coloured light behind them so the glass has something to refract. Yes/No and habit answers sit in one glass capsule with an espresso drop for the picked one.
 - Wellbeing checks get three different formats so they don't repeat (David, 9 Dec). Statements and answer scales are unchanged, so the scores are the same. Sleep check (ISI): one statement per glass card on about 3/4 of the screen, answered by tapping a moon (full = none, new moon = very severe); a glass cylinder on the left fills one layer per answer. Stress check (PSS, 1 to 10): the same cylinder cards in warm amber, one line icon per statement, answered with a 1 to 10 glass number row (David dropped the chat version). Wellbeing check (WHO-5): all five on one page, each with a picture that matches its statement: a face that smiles more, rough water turning calm, a battery filling up, a sun rising, a week calendar filling with highlights. Code: src/ui/CheckFormats.tsx, `ui: cards | pictures` in questions.json.
-- Night timeline (B10, before the Sleep check): the visitor drags a moon (time to fall asleep), taps wake-ups and drags a sun (waking too early) on a strip from their own lights-out to alarm (from B2). Not scored, plan "unused" (src/ui/NightTimeline.tsx).
+- Night timeline (B10, before the Sleep check): the visitor drags a moon (when they fall asleep) and a sun (when they wake up) on a strip from their own lights-out to alarm (from B2). Not scored, plan "unused" (src/ui/NightTimeline.tsx).
 - Height and weight (N2): two number dials like the age dial, on the light page in brown tones (src/ui/Questions.tsx NumDial). Height 130 to 220 cm, weight 35 to 200 kg.
 - Name screen hello (9 Dec): the cards come in like iPhone notifications, left, right, left, about a third of a second apart: a soft spring with the blur clearing, no shake. Start screen logo is smaller (360 px).
 - Night timeline shows hour marks along the strip.
@@ -131,3 +131,16 @@ Update (8 Dec, later): "How do you eat?" (N4, answer cards with line symbols) an
 - Coaches are Marcus (Fitness), Victoria (Nutrition) and Daniel (Wellbeing) since 9 Dec (David asked for more formal, mature names; Daniel has a new photo on the wellbeing blue).
 - Sign-up confetti is bigger and slower (120 pieces, about 3 s, with a gentle sway; David 9 Dec).
 - The email and opt-in screen (L1) is the last screen before the plan is built, with no coach line above it (David, 9 Dec).
+
+
+## iPad held upright (9 Dec 2026)
+Every screen is checked at 820 x 1180 (iPad 10th gen) and 1024 x 1366 (iPad Pro 12.9), besides landscape. In portrait the height and weight dials stack, and the result page shows the plan above the chat. `PORTRAIT=1 npx tsx scripts/e2e-stations.ts` runs the three iPads upright.
+- Sleep check cards: one lucide line symbol per ISI item, answers as numbered circles 0 to 4 with the label under them, one row of five (David, 10 Dec: symbols or numbers, no moons).
+
+## Design review fixes (10 Dec 2026)
+
+- Coach line above each question: a dot in the coach colour, the name in ink (the pale coach colours were about 2:1 on linen).
+- Every question title sits at the top of the page.
+- Header: all three parts as pills on every iPad, the current one outlined.
+- Beta teaser pill (`BetaTease` in `src/ui/Cover.tsx`): dark glass pill with a flask symbol and the live count, on the station start screens and end-of-section pages.
+- End-of-section pages: a soft glass line with what the coach now knows, and a small "Staff: next visitor" button in the bottom right corner.

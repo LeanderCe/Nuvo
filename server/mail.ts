@@ -3,6 +3,7 @@
 import nodemailer from 'nodemailer';
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
+import { MAIL_IMAGES, planMailHtml, planMailSubject, planMailText, type MailImage, type PlanMailData } from './mail-template';
 
 const USER = process.env.GMAIL_USER || '';
 const PASS = (process.env.GMAIL_APP_PASSWORD || '').replace(/\s+/g, '');
@@ -15,26 +16,20 @@ const transport = DRY
 
 export const isEmail = (s: unknown): s is string => typeof s === 'string' && /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(s.trim()) && s.length <= 200;
 
-export async function sendPlanMail(to: string, name: string | undefined, pdf: Buffer, dataDir: string): Promise<void> {
-  const hi = name ? `Hi ${name},` : 'Hi,';
-  const text = [
-    hi,
-    '',
-    'here is your 8-week Nuvo plan from Expo Day. It is two pages: print it double-sided or keep it on your phone.',
-    '',
-    'Nuvo gives general guidance, not medical advice. If you have a health condition or an injury, check with your doctor before you start.',
-    '',
-    'Did not ask for this email? Just ignore it.',
-    '',
-    'Fitness, Nutrition, Wellbeing',
-    'The Nuvo team',
-  ].join('\n');
+/** The plan email with the PDF attached. Design and copy live in server/mail-template.ts. */
+export async function sendPlanMail(to: string, data: Omit<PlanMailData, 'replyTo'>, pdf: Buffer, dataDir: string): Promise<void> {
+  const d: PlanMailData = { ...data, replyTo: USER || 'nuvo@example.com' };
+  const keys = Object.keys(MAIL_IMAGES) as MailImage[];
   const info = await transport.sendMail({
     from: { name: 'Nuvo', address: USER || 'nuvo@example.com' },
     to: to.trim(),
-    subject: 'Your Nuvo 8-week plan',
-    text,
-    attachments: [{ filename: 'Nuvo-plan.pdf', content: pdf, contentType: 'application/pdf' }],
+    subject: planMailSubject(),
+    text: planMailText(d),
+    html: planMailHtml(d, (k) => `cid:${k}@nuvo`),
+    attachments: [
+      { filename: 'Nuvo-plan.pdf', content: pdf, contentType: 'application/pdf' },
+      ...keys.map((k) => ({ filename: MAIL_IMAGES[k].split('/').pop(), path: join(process.cwd(), MAIL_IMAGES[k]), cid: `${k}@nuvo` })),
+    ],
   });
   if (DRY) {
     const dir = join(dataDir, 'mail');
