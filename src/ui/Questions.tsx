@@ -5,7 +5,7 @@ import { Roller } from './Roller';
 import { ICONS } from './icons';
 import { ruledOutByDiet } from '../rules/nutrition';
 
-const DIET_WORD: Record<string, string> = { vegetarian: 'vegetarian', vegan: 'vegan', pescatarian: 'pescatarian', halal: 'halal', kosher: 'kosher' };
+const DIET_WORD: Record<string, string> = { vegetarian: 'vegetarian', vegan: 'vegan', pescatarian: 'pescatarian', halal: 'halal', kosher: 'kosher', nodairy: 'lactose-free', nogluten: 'gluten-free' };
 import { CoachHello } from './CoachHello';
 import { MoonCards, PictureRows } from './CheckFormats';
 import { Tornado, ShieldCheck, Signpost, Layers, BedDouble, MoonStar, AlarmClock, Smile, Users, CloudDrizzle, BatteryLow } from 'lucide-react';
@@ -20,6 +20,8 @@ import { NightTimeline } from './NightTimeline';
 export interface Opt { value: string | number; label: string; emoji?: string; image?: string; tags?: string[] }
 export interface Q {
   id: string;
+  /** multi with an "other" option: label of the text box shown when it is picked (saved as <id>text) */
+  otherText?: string;
   station: string;
   type: string;
   title: string;
@@ -330,6 +332,10 @@ export function QuestionView({ q, a, update, onAuto }: { q: Q; a: Answers; updat
         <div>
           {head}
           <ChoiceCards qid={q.id} multi max={q.max} slots={!!q.max} options={q.options!} value={v} onChange={(x) => update({ [q.id]: x } as any)} />
+          {q.otherText && Array.isArray(v) && v.includes('other') && (
+            <input className="text other-text" autoFocus value={(a as any)[`${q.id}text`] ?? ''} placeholder={q.otherText} maxLength={60}
+              aria-label={q.otherText} onChange={(e) => update({ [`${q.id}text`]: e.target.value } as any)} />
+          )}
         </div>
       );
 

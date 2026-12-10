@@ -31,6 +31,7 @@ export interface Answers {
   F5?: 20 | 30 | 45 | 60 | 75;
   F6?: 'gym' | 'home_equipment' | 'home_none' | 'outdoors' | 'classes';
   F7?: string[];
+  F7text?: string; // "Other" sport in the visitor's own words
   F8barriers?: string[];
   F8pain?: string[];
   // Well-being

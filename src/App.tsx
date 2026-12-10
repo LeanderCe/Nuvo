@@ -462,8 +462,8 @@ export function answered(q: Q, a: Answers): boolean {
   }
 }
 
-const CONCEPT = 'A fitness coach, a wellbeing coach and a nutrition coach look at your answers, and your tracker data if you have one, then print your personal plan.';
-const CONSENT = 'I agree that Nuvo uses my answers, including health information and data from my tracker, to make my plan today. My answers are deleted at the end of the day.';
+const CONCEPT = 'A fitness coach, a wellbeing coach and a nutrition coach look at your answers, then print your personal plan.';
+const CONSENT = 'I agree that Nuvo uses my answers, including health information, to make my plan today. My answers are deleted at the end of the day.';
 
 /** Consent tick on the start screen: Start stays see-through until it is ticked. */
 function ConsentTick({ on, onToggle }: { on: boolean; onToggle: () => void }) {

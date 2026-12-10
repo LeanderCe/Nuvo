@@ -111,6 +111,7 @@ const CARDIO: Record<string, { name: string; easy: string }> = {
   team: { name: 'Team sport', easy: 'Your usual game or training counts.' },
   hiit: { name: 'Class', easy: 'Any class you enjoy, at your own pace.' },
   martial_arts: { name: 'Martial arts', easy: 'Your usual class or training counts.' },
+  dance: { name: 'Dance', easy: 'A dance class, or 30 minutes of dancing to music at home.' },
   yoga: { name: 'Yoga or Pilates', easy: 'A full class or a 30-minute video at home.' },
   lifting: { name: 'Brisk walk', easy: 'Walk fast enough to breathe a bit harder.' },
 };
@@ -201,7 +202,7 @@ export function buildFitness(a: Answers, flags: Flags): PlanData['fitness'] {
   });
 
   // cardio and extra days
-  const enjoy = (a.F7 ?? []).filter((x) => x !== 'lifting');
+  const enjoy = (a.F7 ?? []).filter((x) => x !== 'lifting' && x !== 'other'); // "other" is free text: only the coaches read it
   const favourite = enjoy[0] ?? 'walking';
   const extraDays = days - ids.length;
   const weeklyStrengthMin = ids.length * 30;

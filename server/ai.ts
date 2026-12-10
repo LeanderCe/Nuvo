@@ -117,6 +117,7 @@ export function visitorProfile(plan: PlanData, a: Answers) {
     trainingDaysAndMinutes: a.F4 && a.F5 ? `${a.F4} days, ${a.F5} min` : null,
     trainsAt: labelOf('F6', a.F6),
     enjoys: labelOf('F7', a.F7),
+    otherSport: a.F7text?.trim() || null,
     barriers: labelOf('F8barriers', a.F8barriers) ?? a.F8barriers ?? null,
     tracker: plan.watchLine ?? 'no tracker connected: never ask for or mention watch data',
   };
