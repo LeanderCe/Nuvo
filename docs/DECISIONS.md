@@ -107,3 +107,20 @@ David moved Nutrition to the end. Order everywhere is now Fitness, Wellbeing, Nu
 - Night timeline (B10): only two moves, drag the moon to when you fall asleep and the sun to when you wake up. The wake-up taps are gone. Still unscored, plan "unused".
 - Sleep check (ISI): now looks like the Stress check, on a dark page with one line symbol per question and numbered answers 0 to 4 with their labels instead of half moons. Items and scale are unchanged.
 - Auto-print is on by default (see above). The 3-iPad hand-over is unchanged: iPad 1 and iPad 2 end on a page with the code and "Next visitor", so the visitor cannot go on there; iPad 2 and iPad 3 start by typing the code.
+
+## Fixes from the design review (David asked for all of them, 10 Dec 2026)
+Review page: https://claude.ai/artifact/JJwhSH6mg4egavBF5mfbAz
+- **Code box on iPad 2 and 3**: the digits were cream on a white box and could not be seen. Now espresso on white.
+- **Result screen**: the chat scrolled the whole page to its newest message, so on a portrait iPad "Printing now" and the Print buttons were off screen. Only the chat list scrolls now, and the page opens at the top.
+- **Beta teaser**: the live beta count ("12 of 50 beta spots taken. Claim yours at the end on iPad 3.") shows on the iPad 1 to 3 start screens and on both end-of-section pages, so people who leave early still hear about it. Hidden when the beta is full or the count can't load.
+- **Beta vs launch list**: the waitlist row is now "Tell me when Nuvo launches / One email on launch day. Nothing else." After a beta yes it folds into a note ("As a beta tester you hear about the launch first."). Section heading "Stay with your coaches" instead of "Get in early".
+- **Question titles at the top again**: this undoes the 10 Dec "recentred" change for single-control pages. With centred and top titles mixed, and light and dark pages alternating, the eye had to look for the question on every screen. Easy to undo in `App.tsx` (the `qwrap mid` class) if David prefers the centred look.
+- **Header shows all three parts** (Fitness, Wellbeing, Nutrition) on every iPad, so the percentage restarting per iPad reads as "part 2 of 3".
+- **"Next visitor" is a small staff button** in the bottom corner, labelled "Staff: next visitor", away from the visitor's code.
+- **What the coach knows**: the end-of-section pages repeat two of the visitor's own answers ("Marcus now plans around 3 days a week, about 45 minutes each."). These are the visitor's answers, not plan numbers.
+- **"No to all"** on the SCOFF food check too, like the PAR-Q.
+- **Dials**: the age hint says "25? Tap the number. Or swipe to your age." Height and weight say "tap to pick". Continue still needs a tap, so we don't save a default nobody chose.
+- **Offline crisis check**: also catches "hopeless", "give up on everything", "can't go on", "no way out" and similar (tests added). This errs on the safe side: a false alarm shows the help numbers, a miss shows nothing.
+- **Old copy**: "Please take a new card" is now "This code is finished. Start a new plan at iPad 1 with Marcus."
+- **Email**: confirms the launch list (S3) and coach questions (S5) with one line each; when the beta is full it says so and what happens next. "Save my spot" says the team confirms the spot after the reply.
+- Not built: shortening the flow (needs real timings from Friday's staff page first) and larger cards to fill portrait screens (a look decision for David).

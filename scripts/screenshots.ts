@@ -25,7 +25,8 @@ for (let i = 0; i < 80; i++) {
   if (await ipad.locator('text=putting your plan together').count()) { await ipad.waitForSelector('.result', { timeout: 120000 }); break; }
   if (await ipad.locator('input[aria-label="Your email"]').count()) {
     await ipad.fill('input[aria-label="Your email"]', 'mia@example.com');
-    for (const g of await ipad.locator('.optin-btns').all()) await g.locator('button').first().click();
+    // say yes to each offer; the launch-list row folds away after a beta yes, so count the groups again each time
+    for (let k = 0; k < 4; k++) { const gs = ipad.locator('.optin-btns'); if (k >= (await gs.count())) break; await gs.nth(k).locator('button').first().click({ timeout: 2000 }).catch(() => {}); }
   }
   if (!wear && (await ipad.locator('text=Do you wear a tracker').count())) {
     await ipad.click('button.cc:has-text("Garmin")');
