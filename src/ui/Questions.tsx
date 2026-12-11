@@ -367,8 +367,7 @@ export function QuestionView({ q, a, update, onAuto }: { q: Q; a: Answers; updat
           <ChoiceCards qid={q.id} multi max={2} slots options={q.options!} value={a.F8barriers} onChange={(x) => update({ F8barriers: x })} />
           <h2 className="sub">{q.painTitle}</h2>
           <Chips multi options={q.painOptions!} value={a.F8pain} onChange={(x: string[]) => {
-            const last = x[x.length - 1];
-            update({ F8pain: last === 'none' ? ['none'] : x.filter((y) => y !== 'none') });
+            update({ F8pain: x });
           }} />
           {(a.F8pain ?? []).includes('other') && ( // "Other" opens a field to type where (David, 10 Dec)
             <input className="text pain-other" autoFocus value={a.F8paintext ?? ''} placeholder="Where does it hurt?" maxLength={80} onChange={(e) => update({ F8paintext: e.target.value })} />

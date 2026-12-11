@@ -33,7 +33,7 @@ export async function answerScreen(page: Page, tracker: 'garmin' | 'none' = 'non
   else if (await page.locator('.cards, .chips').count()) {
     const chips = page.locator('.cards, .chips').first().locator('button');
     await chips.nth(1 % (await chips.count())).click();
-    if (await page.locator('text=Any pain or injury').count()) await page.click('button.chip:has-text("None")');
+    // pain is optional now (no None chip)
     await page.waitForTimeout(350);
   } else if (await page.locator('.circles').count()) await page.locator('.circle').nth(3).click();
   await page.waitForTimeout(250);

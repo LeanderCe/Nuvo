@@ -439,7 +439,7 @@ export function answered(q: Q, a: Answers): boolean {
     case 'multi':
       return !!q.optional || (Array.isArray(v) && v.length > 0);
     case 'barriers':
-      return (a.F8pain ?? []).length > 0;
+      return true; // no "None" chip: no pain picked means no pain (David, 11 Dec)
     case 'vision':
       return (a.B1 ?? []).length > 0 || !!a.B1text?.trim();
     case 'yesno-list':

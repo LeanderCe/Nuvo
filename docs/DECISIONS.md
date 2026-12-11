@@ -142,3 +142,5 @@ Test visitors found the Wellbeing part confusing and the whole flow too long (ab
 - Wellbeing check (WHO-5) keeps its 5 statements, because the score decides the support note. The picture rows are replaced by plain sliders (rollers) without symbols.
 - SCOFF keeps all 5 questions (David chose this on 10 Dec).
 - "Dance" removed from F7 again (David, 11 Dec); "Other" with its text box stays. The dance cardio rule stays in src/rules/fitness.ts, unused.
+- Pain chips (F8) have no "None" any more (David, 11 Dec). A visitor with no pain just taps Continue; no chip picked means no pain.
+- Stress check (B6, PSS-4) removed (David, 11 Dec). No rule used its score, so the plan does not change. `pss4Score` stays in src/safety for later.
