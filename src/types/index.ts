@@ -31,8 +31,11 @@ export interface Answers {
   F5?: 20 | 30 | 45 | 60 | 75;
   F6?: 'gym' | 'home_equipment' | 'home_none' | 'outdoors' | 'classes';
   F7?: string[];
+  F7text?: string; // "Other" sport in the visitor's own words
   F8barriers?: string[];
   F8pain?: string[];
+  /** Free text when the visitor picks pain area "Other" (David, 10 Dec). Only goes to the coaches, never into a rule. */
+  F8paintext?: string;
   // Well-being
   B1?: string[];
   B1text?: string;
@@ -153,7 +156,8 @@ export interface PlanData {
     sleepWindowText: string;
     habits: string[];
     stressTool: { name: string; how: string };
-    extraTool?: { name: string; how: string };
+    /** "Try one of these" ideas for stress, picked by rule (David, 11 Dec) */
+    tryThese: { name: string; how: string }[];
     nature?: { text: string; places: string[] };
   };
   nutrition: {

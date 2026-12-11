@@ -33,6 +33,8 @@ const PALETTES = {
 };
 export type FlowPalette = keyof typeof PALETTES;
 const W = 96, H = 66;
+/** David, 11 Dec: the flow looked too still. About twice the speed and a bit more travel, still slow and smooth. */
+const SPEED = 2.1, AMP = 1.3;
 
 export function FlowBg({ palette = 'brand' }: { palette?: FlowPalette } = {}) {
   const { base: BASE, blobs: B } = PALETTES[palette];
@@ -43,10 +45,10 @@ export function FlowBg({ palette = 'brand' }: { palette?: FlowPalette } = {}) {
     const still = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     let raf = 0; const t0 = performance.now() - 40000;
     const draw = (now: number) => {
-      const t = (now - t0) / 1000;
+      const t = ((now - t0) / 1000) * SPEED;
       const pos = B.map((b) => [
-        b.x + b.ax * Math.sin(t * b.fx * 6.283 + b.p),
-        b.y + b.ay * Math.cos(t * b.fy * 6.283 + b.p * 1.3),
+        b.x + b.ax * AMP * Math.sin(t * b.fx * 6.283 + b.p),
+        b.y + b.ay * AMP * Math.cos(t * b.fy * 6.283 + b.p * 1.3),
       ]);
       const d = img.data;
       for (let j = 0; j < H; j++) {

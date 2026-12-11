@@ -140,6 +140,7 @@ h4 em{font-weight:500}
 .tb p{font-size:8pt;line-height:1.3;flex:1}
 .qr{width:15mm;height:15mm;flex:none;background:#fff;padding:.6mm;border-radius:1mm}.qr svg{width:100%;height:100%;display:block}
 .xt{font-size:7.9pt;line-height:1.3;margin-top:1.6mm}
+.try{margin-top:1.8mm}.try h5{font-size:7.6pt;font-weight:650;margin:0 0 .8mm;color:#5F7FAD}.try ul{margin:0;padding-left:3.2mm}.try li,.try p{font-size:7.4pt;line-height:1.28;margin:0 0 .6mm}
 .nat{margin-top:1.8mm;font-size:8.1pt;display:flex;gap:2.4mm;align-items:center;line-height:1.3}.nat span{color:${C.dim};display:block}
 .big{font-size:15pt;font-weight:700;line-height:1.1;margin-top:.6mm}.big span{font-size:8.2pt;font-weight:500;color:${C.dim}}
 .kpis{display:grid;gap:3mm;margin-top:2.2mm}
@@ -446,7 +447,7 @@ export async function renderPlanHtml(plan: PlanData, opts: RenderOpts = {}): Pro
       <div><h4>${w.habits.length} habits</h4><ul class="hab">${habits}</ul></div>
       <div><h4>When stress builds up</h4>
         <div class="tcard"><div class="tch"><b>${esc(toolName)}</b>${toolNote ? `<em>${esc(toolNote)}</em>` : ''}</div><div class="tb"><p>${esc(w.stressTool.how)}</p><div class="qr">${sighingQr}</div></div></div>
-        ${w.extraTool && cut < 1 ? `<p class="xt"><b>${esc(w.extraTool.name)}.</b> ${esc(w.extraTool.how)}</p>` : ''}
+        ${w.tryThese?.length ? `<div class="try"><h5>Or try one of these</h5>${cut < 2 ? `<ul>${w.tryThese.map((t) => `<li><b>${esc(t.name)}.</b> ${esc(t.how)}</li>`).join('')}</ul>` : `<p>${w.tryThese.map((t) => esc(t.name)).join(' · ')}</p>`}</div>` : ''}
         ${w.nature ? `<div class="nat">${sym('tree', 6, INK.wel)}<div><b>${esc(w.nature.text)}</b><span>${esc(w.nature.places.slice(0, cut >= 4 ? 1 : 2).join(' · '))}</span></div></div>` : ''}
       </div>
     </div>

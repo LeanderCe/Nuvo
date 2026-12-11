@@ -5,21 +5,22 @@ import { Roller } from './Roller';
 import { ICONS } from './icons';
 import { ruledOutByDiet } from '../rules/nutrition';
 
-const DIET_WORD: Record<string, string> = { vegetarian: 'vegetarian', vegan: 'vegan', pescatarian: 'pescatarian', halal: 'halal', kosher: 'kosher' };
+const DIET_WORD: Record<string, string> = { vegetarian: 'vegetarian', vegan: 'vegan', pescatarian: 'pescatarian', halal: 'halal', kosher: 'kosher', nodairy: 'lactose-free', nogluten: 'gluten-free' };
 import { CoachHello } from './CoachHello';
-import { MoonCards, PictureRows } from './CheckFormats';
-import { Tornado, ShieldCheck, Signpost, Layers, BedDouble, MoonStar, AlarmClock, Smile, Users, CloudDrizzle, BatteryLow } from 'lucide-react';
+import { MoonCards, SleepFlow, PictureRows } from './CheckFormats';
+import { Tornado, ShieldCheck, Signpost, Layers } from 'lucide-react';
 
 /** Stress check: one picture per statement (control, confidence, things going your way, piling up) */
 const STRESS_GLYPHS = [Tornado, ShieldCheck, Signpost, Layers].map((I, k) => <I key={k} size={44} strokeWidth={1.6} />);
 /** Sleep check (ISI): one symbol per statement, like the stress check (David, 9 Dec: no moons) */
-const SLEEP_GLYPHS = [BedDouble, MoonStar, AlarmClock, Smile, Users, CloudDrizzle, BatteryLow].map((I, k) => <I key={k} size={44} strokeWidth={1.6} />);
 import { NightTimeline } from './NightTimeline';
 
 /** "image" shows a photo tile (food dislikes); "tags" are food tags that a diet can rule out */
 export interface Opt { value: string | number; label: string; emoji?: string; image?: string; tags?: string[] }
 export interface Q {
   id: string;
+  /** multi with an "other" option: label of the text box shown when it is picked (saved as <id>text) */
+  otherText?: string;
   station: string;
   type: string;
   title: string;
@@ -330,6 +331,10 @@ export function QuestionView({ q, a, update, onAuto }: { q: Q; a: Answers; updat
         <div>
           {head}
           <ChoiceCards qid={q.id} multi max={q.max} slots={!!q.max} options={q.options!} value={v} onChange={(x) => update({ [q.id]: x } as any)} />
+          {q.otherText && Array.isArray(v) && v.includes('other') && (
+            <input className="text other-text" autoFocus value={(a as any)[`${q.id}text`] ?? ''} placeholder={q.otherText} maxLength={60}
+              aria-label={q.otherText} onChange={(e) => update({ [`${q.id}text`]: e.target.value } as any)} />
+          )}
         </div>
       );
 
@@ -358,12 +363,15 @@ export function QuestionView({ q, a, update, onAuto }: { q: Q; a: Answers; updat
       return (
         <div>
           {head}
-          <ChoiceCards qid={q.id} multi max={2} slots options={q.options!} value={a.F8barriers} onChange={(x) => update({ F8barriers: x })} />
-          <h2 className="sub">{q.painTitle}</h2>
+          {/* barrier cards removed (David, 11 Dec): the page asks only about pain now */}
+          {!!q.options?.length && <ChoiceCards qid={q.id} multi max={2} slots options={q.options} value={a.F8barriers} onChange={(x) => update({ F8barriers: x })} />}
+          {!!q.options?.length && <h2 className="sub">{q.painTitle}</h2>}
           <Chips multi options={q.painOptions!} value={a.F8pain} onChange={(x: string[]) => {
-            const last = x[x.length - 1];
-            update({ F8pain: last === 'none' ? ['none'] : x.filter((y) => y !== 'none') });
+            update({ F8pain: x });
           }} />
+          {(a.F8pain ?? []).includes('other') && ( // "Other" opens a field to type where (David, 10 Dec)
+            <input className="text pain-other" autoFocus value={a.F8paintext ?? ''} placeholder="Where does it hurt?" maxLength={80} onChange={(e) => update({ F8paintext: e.target.value })} />
+          )}
         </div>
       );
 
@@ -406,6 +414,9 @@ export function QuestionView({ q, a, update, onAuto }: { q: Q; a: Answers; updat
       return (
         <div>
           {head}
+          {q.type === 'yesno-list' && ( // both screening pages (PAR-Q C8, SCOFF) get a one-tap "No to all" (review 10 Dec); above the list (David, 10 Dec)
+            <div className="no-all-wrap top"><button className={`no-all ${arr.length === q.items!.length && arr.every((x) => x === false) ? 'on' : ''}`} onClick={() => update({ [q.id]: q.items!.map(() => false) } as any)}>No to all</button></div>
+          )}
           <div className="list">
             {q.items!.map((text: string, i: number) => (
               <div key={i} className={`row ${q.id === 'N9' && arr[i] !== undefined ? (arr[i] ? 'ans-yes' : 'ans-no') : ''}`}>
@@ -420,9 +431,6 @@ export function QuestionView({ q, a, update, onAuto }: { q: Q; a: Answers; updat
               </div>
             ))}
           </div>
-          {q.type === 'yesno-list' && ( // both screening pages (PAR-Q C8, SCOFF) get a one-tap "No to all" (review 10 Dec)
-            <div className="no-all-wrap"><button className="btn glass no-all" onClick={() => update({ [q.id]: q.items!.map(() => false) } as any)}>No to all</button></div>
-          )}
         </div>
       );
     }
@@ -440,7 +448,9 @@ export function QuestionView({ q, a, update, onAuto }: { q: Q; a: Answers; updat
       if (q.ui === 'cards') return (
         <div>
           {head}
-          <MoonCards items={items} glyphs={q.id === 'B3' ? SLEEP_GLYPHS : undefined} values={arr} onSet={(i, n) => { const x = [...arr]; x[i] = n; update({ [q.id]: x } as any); }} />
+          {q.id === 'B3'
+            ? <SleepFlow items={items} values={arr} onSet={(i, n) => { const x = [...arr]; x[i] = n; update({ [q.id]: x } as any); }} />
+            : <MoonCards items={items} values={arr} onSet={(i, n) => { const x = [...arr]; x[i] = n; update({ [q.id]: x } as any); }} />}
         </div>
       );
       return (
