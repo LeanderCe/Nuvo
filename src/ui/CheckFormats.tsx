@@ -158,3 +158,50 @@ export function PictureRows({ items, values, onSet }: {
     </div>
   );
 }
+
+/**
+ * Sleep check (ISI) in David's 11 Dec format: one statement at a time on a full-page blue gradient,
+ * answers as big stacked words, a "1 of 7" tally on top. The page gradient (drawn by App, .sleep-bg)
+ * gets darker with every answer; the scale and the saved values (0 to 4) do not change.
+ */
+export function SleepFlow({ items, values, onSet }: {
+  items: { text: string; anchors: string[] }[];
+  values: (number | undefined)[];
+  onSet: (i: number, v: number) => void;
+}) {
+  const firstOpen = items.findIndex((_, i) => values[i] === undefined);
+  const [cur, setCur] = useState(firstOpen === -1 ? items.length - 1 : firstOpen);
+  const timer = useRef<number | undefined>(undefined);
+  useEffect(() => () => window.clearTimeout(timer.current), []);
+  const answered = values.filter((v) => v !== undefined).length;
+  const allDone = answered === items.length;
+  const pick = (k: number) => {
+    onSet(cur, k);
+    window.clearTimeout(timer.current);
+    const next = items.findIndex((_, i) => i !== cur && values[i] === undefined);
+    if (next !== -1) timer.current = window.setTimeout(() => setCur(next), 450);
+  };
+  return (
+    <div className="sf">
+      <div className="sf-tally" role="tablist" aria-label="Sleep check questions">
+        <span className="sf-count">{cur + 1} of {items.length}</span>
+        <span className="sf-dashes">
+          {items.map((_, i) => (
+            <button key={i} aria-label={`Question ${i + 1}`} className={`${values[i] !== undefined ? 'set' : ''} ${i === cur ? 'now' : ''}`} onClick={() => setCur(i)} />
+          ))}
+        </span>
+      </div>
+      <div className="sf-card" key={cur}>
+        <p className="sf-q">{items[cur].text}</p>
+        <div className="sf-opts">
+          {items[cur].anchors.map((lab, k) => (
+            <button key={k} className={`sf-opt ${values[cur] === k ? 'on' : ''} ${values[cur] !== undefined && values[cur] !== k ? 'off' : ''}`} onClick={() => pick(k)}>
+              {lab}
+            </button>
+          ))}
+        </div>
+      </div>
+      <p className={`sf-end ${allDone ? 'show' : ''}`} aria-live="polite">{allDone ? 'All 7 done. Tap Continue.' : ''}</p>
+    </div>
+  );
+}

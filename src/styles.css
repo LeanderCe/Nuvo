@@ -1304,3 +1304,34 @@ body:has(.shell.dark-q) { background: #2b1a12; }
 .icon-sun .mc-opt span, .icon-moon .mc-opt span, .moons.icon-moon .mc-opt { font-size: 15px; }
 .optin-text b { font-size: 20px; } .optin-text span { font-size: 16px; }
 @media (max-width: 900px) { .row p, .shell .list .row p, .rq { font-size: 20px; } }
+
+/* ---------- Sleep check (B3), David 11 Dec: blue gradient page that darkens with every answer ---------- */
+.shell.dark-q > .sleep-bg { position: fixed; inset: 0; z-index: 0; pointer-events: none; }
+.sleep-bg i { position: absolute; inset: 0; animation: sleep-shade 1.2s cubic-bezier(.3, 0, .2, 1) both; }
+@keyframes sleep-shade { from { opacity: 0; } to { opacity: 1; } }
+.q-B3 .top, .q-B3 .qtitle, .q-B3 .help, .q-B3 .sf { text-shadow: 0 1px 14px rgba(8, 30, 90, 0.35); }
+.q-B3 .qtitle { font-size: 44px; letter-spacing: -0.01em; }
+.q-B3 .help, .q-B3 .coach-line { color: rgba(255, 255, 255, 0.85) !important; }
+.sf { margin-top: 18px; color: #fff; max-width: 760px; }
+.sf-tally { display: flex; align-items: center; gap: 16px; }
+.sf-count { font-size: 17px; font-weight: 600; letter-spacing: .02em; min-width: 64px; }
+.sf-dashes { display: flex; gap: 8px; }
+.sf-dashes button { width: 30px; height: 6px; border-radius: 3px; border: 0; padding: 0; background: rgba(255, 255, 255, 0.32); transition: background .3s, width .3s; }
+.sf-dashes button.set { background: rgba(255, 255, 255, 0.8); }
+.sf-dashes button.now { width: 46px; background: #fff; }
+.sf-card { margin-top: 34px; animation: sf-in .5s cubic-bezier(.2, .9, .3, 1); }
+@keyframes sf-in { from { opacity: 0; transform: translateY(18px); } to { opacity: 1; transform: none; } }
+.sf-q { font-size: 34px; line-height: 1.22; font-weight: 600; margin: 0 0 26px; text-shadow: 0 1px 16px rgba(10, 30, 80, 0.25); }
+.sf-opts { display: flex; flex-direction: column; align-items: flex-start; gap: 4px; }
+.sf-opt { background: none; border: 0; padding: 6px 0; color: rgba(255, 255, 255, 0.62); font: inherit; font-size: 44px; line-height: 1.12; font-weight: 400; letter-spacing: -0.015em; text-align: left; transition: color .25s, transform .15s; }
+.sf-opt:active { transform: scale(.98); }
+.sf-opt.on { color: #fff; font-weight: 600; }
+.sf-opt.on::after { content: ''; display: inline-block; width: 12px; height: 12px; border-radius: 50%; background: #fff; margin-left: 16px; vertical-align: middle; box-shadow: 0 0 14px rgba(255, 255, 255, 0.8); }
+.sf-opt.off { color: rgba(255, 255, 255, 0.4); }
+.sf-end { min-height: 28px; margin-top: 22px; font-size: 19px; opacity: 0; transition: opacity .5s; }
+.sf-end.show { opacity: .9; }
+/* Continue lights up when all 7 are answered */
+.sleep-done footer.nav button.primary:not(:disabled) { background: #fff8ee; color: #0e1a44; box-shadow: 0 0 0 2px rgba(255, 255, 255, 0.85), 0 10px 40px rgba(170, 210, 255, 0.55); animation: sf-ready 2.4s ease-in-out infinite; }
+@keyframes sf-ready { 0%, 100% { box-shadow: 0 0 0 2px rgba(255, 255, 255, 0.85), 0 10px 34px rgba(170, 210, 255, 0.45); } 50% { box-shadow: 0 0 0 2px #fff, 0 12px 48px rgba(190, 225, 255, 0.75); } }
+@media (max-width: 900px) { .sf-opt { font-size: 38px; } .sf-q { font-size: 30px; } }
+@media (prefers-reduced-motion: reduce) { .sf-card, .sleep-done footer.nav button.primary { animation: none; } }

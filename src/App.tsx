@@ -281,8 +281,23 @@ export function App() {
   const ageDark = DARK_PAGES.has(q.id);
   const ageShade = Math.max(0, Math.min(1, ((typeof answers.C4 === 'number' ? answers.C4 : 25) - 10) / 75));
   return (
-    <Shell className={`${ageDark ? 'dark-q' : 'light-q'} st-${q.station}`}>
-      {ageDark && <div className="age-bg" aria-hidden="true"><i style={{ opacity: q.type === 'age' ? 0.08 + ageShade * 0.72 : 0.28 }} /></div>}
+    <Shell className={`${ageDark ? 'dark-q' : 'light-q'} st-${q.station} q-${q.id} ${q.id === 'B3' && Array.isArray(answers.B3) && answers.B3.filter((x) => x !== undefined && x !== null).length === (q.items?.length ?? 7) ? 'sleep-done' : ''}`}>
+      {q.id === 'B3' && (() => { // sleep check: blue gradient that darkens with every answer (David, 11 Dec)
+        const k = (Array.isArray(answers.B3) ? answers.B3.filter((x) => x !== undefined && x !== null).length : 0) / (q.items?.length ?? 7);
+        // mix each colour stop from the light start (cream edges, sky blue) to the night end (deep navy)
+        const L = [[29, 99, 224], [34, 160, 240], [104, 200, 244], [190, 226, 240], [238, 228, 214]];
+        const D = [[8, 20, 64], [16, 44, 120], [22, 40, 98], [17, 26, 60], [10, 13, 32]];
+        const at = [0, 30, 55, 80, 100];
+        const grad = (f: number) => `radial-gradient(ellipse 95% 80% at 50% 55%, ${L.map((c, i) => `rgb(${c.map((v, j) => Math.round(v + (D[i][j] - v) * f)).join(',')}) ${at[i]}%`).join(', ')})`;
+        const step = 1 / (q.items?.length ?? 7);
+        // the new shade fades in over the previous one, so each answer darkens the page smoothly
+        return (
+          <div className="sleep-bg" aria-hidden="true" style={{ background: grad(Math.max(0, k - step)) }}>
+            <i key={k} style={{ background: grad(k) }} />
+          </div>
+        );
+      })()}
+      {ageDark && q.id !== 'B3' && <div className="age-bg" aria-hidden="true"><i style={{ opacity: q.type === 'age' ? 0.08 + ageShade * 0.72 : 0.28 }} /></div>}
       <header className="top">
         <div className="brand-sm"><Logo /></div>
         <div className="progress">
