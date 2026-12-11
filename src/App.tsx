@@ -281,8 +281,24 @@ export function App() {
   const ageDark = DARK_PAGES.has(q.id);
   const ageShade = Math.max(0, Math.min(1, ((typeof answers.C4 === 'number' ? answers.C4 : 25) - 10) / 75));
   return (
-    <Shell className={`${ageDark ? 'dark-q' : 'light-q'} st-${q.station}`}>
-      {ageDark && <div className="age-bg" aria-hidden="true"><i style={{ opacity: q.type === 'age' ? 0.08 + ageShade * 0.72 : 0.28 }} /></div>}
+    <Shell className={`${ageDark ? 'dark-q' : 'light-q'} st-${q.station} q-${q.id} ${q.id === 'B3' && Array.isArray(answers.B3) && answers.B3.filter((x) => x !== undefined && x !== null).length === (q.items?.length ?? 7) ? 'sleep-done' : ''}`}>
+      {q.id === 'B3' && (() => { // sleep check: blue gradient that darkens with every answer (David, 11 Dec)
+        const k = (Array.isArray(answers.B3) ? answers.B3.filter((x) => x !== undefined && x !== null).length : 0) / (q.items?.length ?? 7);
+        // mix each colour stop from the light start (cream edges, sky blue) to the night end (deep navy)
+        // starts in the warm brown of the other dark pages, the centre turns deep blue answer by answer, brown stays at the edges
+        const L = [[176, 122, 74], [138, 77, 43], [92, 52, 33], [58, 40, 31], [34, 23, 18]];
+        const D = [[46, 82, 168], [30, 52, 120], [38, 40, 82], [46, 31, 27], [22, 15, 12]];
+        const at = [0, 30, 55, 80, 100];
+        const grad = (f: number) => `radial-gradient(ellipse 95% 80% at 50% 55%, ${L.map((c, i) => `rgb(${c.map((v, j) => Math.round(v + (D[i][j] - v) * f)).join(',')}) ${at[i]}%`).join(', ')})`;
+        const step = 1 / (q.items?.length ?? 7);
+        // the new shade fades in over the previous one, so each answer darkens the page smoothly
+        return (
+          <div className="sleep-bg" aria-hidden="true" style={{ background: grad(Math.max(0, k - step)) }}>
+            <i key={k} style={{ background: grad(k) }} />
+          </div>
+        );
+      })()}
+      {ageDark && q.id !== 'B3' && <div className="age-bg" aria-hidden="true"><i style={{ opacity: q.type === 'age' ? 0.08 + ageShade * 0.72 : 0.28 }} /></div>}
       <header className="top">
         <div className="brand-sm"><Logo /></div>
         <div className="progress">
@@ -439,7 +455,7 @@ export function answered(q: Q, a: Answers): boolean {
     case 'multi':
       return !!q.optional || (Array.isArray(v) && v.length > 0);
     case 'barriers':
-      return (a.F8pain ?? []).length > 0;
+      return true; // no "None" chip: no pain picked means no pain (David, 11 Dec)
     case 'vision':
       return (a.B1 ?? []).length > 0 || !!a.B1text?.trim();
     case 'yesno-list':

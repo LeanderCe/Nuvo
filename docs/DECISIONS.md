@@ -132,3 +132,21 @@ Test visitors found the Wellbeing part confusing and the whole flow too long (ab
 - **Wearable screen (C9) removed** from the flow: too slow and confusing at the stand. The plan already works without a tracker (it uses the visitor's own numbers). `src/ui/Wearable.tsx` and `server/junction.ts` stay in the code, unused, so it can come back later. Start screen and consent no longer mention tracker data.
 - **"How do you eat?" (N4)** gets "Lactose-free" and "Gluten-free". They use the existing `nodairy` and `nogluten` rules (dairy or gluten foods are left out of the plate and greyed out on the food tiles). Lactose-free is treated as no dairy, which is stricter than needed (lactose-free milk is fine); N4 is still one choice, so a vegetarian who is also lactose-free picks one.
 - **"What sports do you enjoy?" (F7)** gets "Dance" (a cardio option in the plan) and "Other", which opens a text box "Which sport?". The free text goes to the coaches only (as `otherSport`), never into plan numbers.
+## Small fixes from David's PDF comments (10 Dec 2026)
+
+- "No to all" sits at the top of both yes/no screening pages (PAR-Q, SCOFF), above the questions.
+- Pain question (F8) gets "Other". Picking it opens a field to type where it hurts (`F8paintext`). The text only goes to the coaches as context; no rule reads it and it swaps no exercise.
+- Sleep times (B2) reworded: "When do you usually sleep?", wheels "Bedtime on work days", "Wake-up on work days", "Wake-up on free days", with a line that free days are weekends and days off.
+- Removed to shorten the flow: "What do you usually do in the last hour before bed?" (B5) and "How much time do you spend in parks, woods or by water?" (B8). Without B5 the screen habit is no longer added (the other sleep habits fill the list). Without B8 every plan gets the "build up to 2 hours a week in green space" nudge.
+- Sleep and Stress check cards no longer end on an "All answered" box. After the last answer the last card stays and Continue is ready. The cylinder still lets the visitor jump back.
+- Wellbeing check (WHO-5) keeps its 5 statements, because the score decides the support note. The picture rows are replaced by plain sliders (rollers) without symbols.
+- SCOFF keeps all 5 questions (David chose this on 10 Dec).
+- "Dance" removed from F7 again (David, 11 Dec); "Other" with its text box stays. The dance cardio rule stays in src/rules/fitness.ts, unused.
+- Pain chips (F8) have no "None" any more (David, 11 Dec). A visitor with no pain just taps Continue; no chip picked means no pain.
+- Stress check (B6, PSS-4) removed (David, 11 Dec). No rule used its score, so the plan does not change. `pss4Score` stays in src/safety for later.
+- More pages removed (David, 11 Dec): "How many days a week do you usually exercise?" (F2; the calorie estimate now uses only the planned training days, F4), "What usually helps you unwind?" (B7) and the barrier cards on F8. F8 now asks only "Any pain or injury that limits you?". Without barriers the session rules use their defaults.
+- Instead of B7, every plan gets "Or try one of these" under the stress tool: a walk outside, guided rest, write it down (fixed rule texts in src/rules/wellbeing.ts). We assume most visitors have no unwind routine yet.
+- "How do you usually feel during the day?" (N5) stays. Its answers now lead the nutrition "because" line, and each answer has a matching tip.
+- Wellbeing check (B9, WHO-5) removed (David, 11 Dec) to shorten the flow. The low-wellbeing note on the plan no longer appears; the crisis reply in the chat is unchanged. `who5Score` stays in src/safety.
+- Quick safety check (C8) reworded into short plain questions (David, 11 Dec). Still the same 7 PAR-Q+ topics and the same rule: any "yes" adds the "check with your doctor first" line. The wording is no longer the official PAR-Q+ text, so the help line says "based on".
+- Sleep check (B3) has a new look (David, 11 Dec): one statement at a time on a full-page gradient that starts in the brown of the other dark pages and turns deep blue (brown stays at the edges) that gets darker with every answer, answers as big stacked words, a "1 of 7" tally, and a brighter Continue when all 7 are answered. ISI items and scoring unchanged.

@@ -1288,3 +1288,62 @@ body:has(.shell.dark-q) { background: #2b1a12; }
 .optin-folded svg { width: 18px; height: 18px; color: var(--brown, #6b4630); }
 .diet-note { margin: -4px 0 12px; }
 .cv-known { margin: 4px auto 10px; padding: 10px 16px; border-radius: 16px; max-width: 30em; background: rgba(255, 246, 236, 0.12); border: 1px solid rgba(255, 246, 236, 0.2); color: #fff6ec; font-size: 16px; line-height: 1.4; }
+/* "No to all" sits above the yes/no list (David, 10 Dec) */
+.no-all-wrap.top .no-all { margin: 0 0 14px; }
+.pain-other { margin-top: 14px; max-width: 520px; }
+
+/* One readable text size on every question page (David, 11 Dec: text-heavy pages were hard to read line by line).
+   Question lines in lists and sliders: 21px; help line: 19px; answer chips: 18px; small labels no smaller than 14px. */
+.help { font-size: 19px; }
+.row p, .shell .list .row p, .rq { font-size: 21px; line-height: 1.4; }
+.row.col p { font-size: 20px; }
+.chip.sm, .shell .yn .chip, .shell .row.col .chips .chip { font-size: 18px; min-height: 48px; }
+.yn .chip { width: 84px; }
+.rrow { padding: 14px 0 6px; }
+.rend { font-size: 14px; }
+.icon-sun .mc-opt span, .icon-moon .mc-opt span, .moons.icon-moon .mc-opt { font-size: 15px; }
+.optin-text b { font-size: 20px; } .optin-text span { font-size: 16px; }
+@media (max-width: 900px) { .row p, .shell .list .row p, .rq { font-size: 20px; } }
+
+/* ---------- Sleep check (B3), David 11 Dec: blue gradient page that darkens with every answer ---------- */
+.shell.dark-q > .sleep-bg { position: fixed; inset: 0; z-index: 0; pointer-events: none; }
+.sleep-bg i { position: absolute; inset: 0; animation: sleep-shade 1.2s cubic-bezier(.3, 0, .2, 1) both; }
+@keyframes sleep-shade { from { opacity: 0; } to { opacity: 1; } }
+.q-B3 .help, .q-B3 .coach-line { color: rgba(255, 255, 255, 0.85) !important; }
+.sf { margin-top: 18px; color: #fff; max-width: 760px; }
+.sf-tally { display: flex; align-items: center; gap: 16px; }
+.sf-count { font-size: 17px; font-weight: 600; letter-spacing: .02em; min-width: 64px; }
+.sf-dashes { display: flex; gap: 8px; }
+.sf-dashes button { width: 30px; height: 6px; border-radius: 3px; border: 0; padding: 0; background: rgba(255, 255, 255, 0.32); transition: background .3s, width .3s; }
+.sf-dashes button.set { background: rgba(255, 255, 255, 0.8); }
+.sf-dashes button.now { width: 46px; background: #fff; }
+.sf-card { margin-top: 34px; animation: sf-in .5s cubic-bezier(.2, .9, .3, 1); }
+@keyframes sf-in { from { opacity: 0; transform: translateY(18px); } to { opacity: 1; transform: none; } }
+.sf-q { font-size: 28px; line-height: 1.3; font-weight: 600; margin: 0 0 22px; }
+.sf-opts { display: flex; flex-direction: column; align-items: flex-start; gap: 4px; }
+.sf-opt { background: none; border: 0; padding: 8px 0; color: rgba(255, 255, 255, 0.62); font: inherit; font-size: 30px; line-height: 1.2; font-weight: 500; text-align: left; transition: color .25s, transform .15s; }
+.sf-opt:active { transform: scale(.98); }
+.sf-opt.on { color: #fff; font-weight: 600; }
+.sf-opt.on::after { content: ''; display: inline-block; width: 12px; height: 12px; border-radius: 50%; background: #fff; margin-left: 16px; vertical-align: middle; box-shadow: 0 0 14px rgba(255, 255, 255, 0.8); }
+.sf-opt.off { color: rgba(255, 255, 255, 0.4); }
+.sf-end { min-height: 28px; margin-top: 22px; font-size: 19px; opacity: 0; transition: opacity .5s; }
+.sf-end.show { opacity: .9; }
+/* Continue lights up when all 7 are answered */
+.sleep-done footer.nav button.primary:not(:disabled) { background: #fff8ee; color: #2a1c14; box-shadow: 0 0 0 2px rgba(255, 255, 255, 0.85), 0 10px 40px rgba(170, 210, 255, 0.55); animation: sf-ready 2.4s ease-in-out infinite; }
+@keyframes sf-ready { 0%, 100% { box-shadow: 0 0 0 2px rgba(255, 255, 255, 0.85), 0 10px 34px rgba(170, 210, 255, 0.45); } 50% { box-shadow: 0 0 0 2px #fff, 0 12px 48px rgba(190, 225, 255, 0.75); } }
+@media (max-width: 900px) { .sf-opt { font-size: 28px; } .sf-q { font-size: 26px; } }
+@media (prefers-reduced-motion: reduce) { .sf-card, .sleep-done footer.nav button.primary { animation: none; } }
+/* "No to all" looks like the Yes / No pills in the rows (David, 11 Dec) */
+.no-all-wrap.top { padding-right: 20px; margin: 4px 0 12px; }
+.no-all-wrap.top .no-all { margin: 0; }
+.no-all {
+  display: inline-flex; align-items: center; justify-content: center; min-height: 48px; padding: 0 26px; border-radius: 999px;
+  font: inherit; font-size: 18px; font-weight: 500; color: var(--esp); cursor: pointer;
+  background: rgba(255, 255, 255, 0.72); border: 1px solid rgba(255, 255, 255, 0.95);
+  box-shadow: 0 6px 18px -12px rgba(46, 31, 23, 0.35), inset 0 1px 0 #fff;
+  backdrop-filter: blur(14px) saturate(1.6); -webkit-backdrop-filter: blur(14px) saturate(1.6);
+  transition: background 0.25s, color 0.25s, box-shadow 0.25s, transform 0.08s;
+}
+.no-all:active { transform: scale(0.97); }
+.no-all.on { background: linear-gradient(160deg, #5a3d2c, #2a1c14); color: #fff; border-color: transparent; box-shadow: 0 6px 16px -8px rgba(42, 28, 20, 0.7), inset 0 1px 0 rgba(255, 255, 255, 0.22); }
+.shell.dark-q .no-all:not(.on) { background: rgba(255, 255, 255, 0.1); border-color: rgba(255, 255, 255, 0.22); color: #fff; }

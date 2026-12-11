@@ -144,3 +144,4 @@ Every screen is checked at 820 x 1180 (iPad 10th gen) and 1024 x 1366 (iPad Pro 
 - Header: all three parts as pills on every iPad, the current one outlined.
 - Beta teaser pill (`BetaTease` in `src/ui/Cover.tsx`): dark glass pill with a flask symbol and the live count, on the station start screens and end-of-section pages.
 - End-of-section pages: a soft glass line with what the coach now knows, and a small "Staff: next visitor" button in the bottom right corner.
+- Flow background (src/ui/FlowBg.tsx: start screen, cover screens, iPad 2/3 start): about twice as fast with a bit more travel since 11 Dec (David: it looked too still). `SPEED` and `AMP` at the top of the file.

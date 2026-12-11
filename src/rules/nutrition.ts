@@ -188,7 +188,10 @@ export function buildNutrition(a: Answers, flags: Flags): PlanData['nutrition'] 
   if (n5.includes('bloated')) swaps.push({ title: 'For bloating', text: 'Eat slowly and note which meals it follows. If it happens most days, see a doctor.' });
 
   const goalText = goal === 'lose' ? 'want to lose some weight' : goal === 'gain' ? 'want to build muscle' : a.N1 === 'energy' ? 'want steadier energy' : 'want to eat healthier';
-  const because = `You ${goalText}${n5.includes('dip') ? ', dip in the afternoon' : ''}${h.grains === 'white' ? ' and mostly eat white bread and pasta' : ''}.`;
+  // N5 feelings lead the food part (David, 11 Dec: the plan should focus on improving them)
+  const FEEL: Record<string, string> = { dip: 'dip in the afternoon', tired_morning: 'feel tired in the morning', hungry: 'get hungry between meals', cravings: 'get sweet cravings', bloated: 'feel bloated after meals', focus: 'find it hard to focus' };
+  const feel = n5.filter((x) => FEEL[x]).slice(0, 2).map((x) => FEEL[x]);
+  const because = `You ${goalText}${feel.length ? `, ${feel.join(' and ')}` : ''}${h.grains === 'white' ? ', and mostly eat white bread and pasta' : ''}.`;
 
   return {
     because,

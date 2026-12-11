@@ -15,7 +15,8 @@ export async function answerScreen(page: Page, tracker: 'garmin' | 'none' = 'non
   else if (await page.locator('.yn').count()) for (const row of await page.locator('.yn').all()) await row.locator('button:has-text("No")').click();
   else if (await page.locator('.nt-strip').count()) { const b = (await page.locator('.nt-strip').boundingBox())!; await page.mouse.click(b.x + b.width * 0.5, b.y + b.height / 2); }
   else if (await page.locator('.prows').count()) for (const row of await page.locator('.prow').all()) await row.locator('.prow-opt').nth(2).click();
-  else if (await page.locator('.moons').count()) { for (let g = 0; g < 20 && !(await page.locator('.mc-done').count()); g++) { await page.locator('.mc-opt, .mc-num').nth(1).click(); await page.waitForTimeout(600); } }
+  else if (await page.locator('.sf').count()) { for (let g = 0; g < 12 && !(await page.locator('footer.nav button.primary').isEnabled().catch(() => false)); g++) { await page.locator('.sf-opt').nth(1).click(); await page.waitForTimeout(650); } }
+  else if (await page.locator('.moons').count()) { for (let g = 0; g < 20 && !(await page.locator('footer.nav button.primary').isEnabled().catch(() => false)); g++) { await page.locator('.mc-opt, .mc-num').nth(1).click(); await page.waitForTimeout(600); } }
   else if (await page.locator('.rlist').count()) for (const r of await page.locator('.rlist .roller').all()) { const b = (await r.boundingBox())!; await page.mouse.click(b.x + b.width * 0.3, b.y + b.height / 2); await page.waitForTimeout(120); }
   else if (await page.locator('.slider input[type=range]').count()) for (const r of await page.locator('.slider input[type=range]').all()) { await r.fill('4'); }
   else if (await page.locator('.scale').count()) for (const row of await page.locator('.scale').all()) await row.locator('button').nth(1).click();
@@ -33,7 +34,7 @@ export async function answerScreen(page: Page, tracker: 'garmin' | 'none' = 'non
   else if (await page.locator('.cards, .chips').count()) {
     const chips = page.locator('.cards, .chips').first().locator('button');
     await chips.nth(1 % (await chips.count())).click();
-    if (await page.locator('text=Any pain or injury').count()) await page.click('button.chip:has-text("None")');
+    // pain is optional now (no None chip)
     await page.waitForTimeout(350);
   } else if (await page.locator('.circles').count()) await page.locator('.circle').nth(3).click();
   await page.waitForTimeout(250);
