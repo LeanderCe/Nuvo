@@ -415,7 +415,7 @@ export function QuestionView({ q, a, update, onAuto }: { q: Q; a: Answers; updat
         <div>
           {head}
           {q.type === 'yesno-list' && ( // both screening pages (PAR-Q C8, SCOFF) get a one-tap "No to all" (review 10 Dec); above the list (David, 10 Dec)
-            <div className="no-all-wrap top"><button className="btn glass no-all" onClick={() => update({ [q.id]: q.items!.map(() => false) } as any)}>No to all</button></div>
+            <div className="no-all-wrap top"><button className={`no-all ${arr.length === q.items!.length && arr.every((x) => x === false) ? 'on' : ''}`} onClick={() => update({ [q.id]: q.items!.map(() => false) } as any)}>No to all</button></div>
           )}
           <div className="list">
             {q.items!.map((text: string, i: number) => (
