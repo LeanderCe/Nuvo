@@ -285,8 +285,9 @@ export function App() {
       {q.id === 'B3' && (() => { // sleep check: blue gradient that darkens with every answer (David, 11 Dec)
         const k = (Array.isArray(answers.B3) ? answers.B3.filter((x) => x !== undefined && x !== null).length : 0) / (q.items?.length ?? 7);
         // mix each colour stop from the light start (cream edges, sky blue) to the night end (deep navy)
-        const L = [[29, 99, 224], [34, 160, 240], [104, 200, 244], [190, 226, 240], [238, 228, 214]];
-        const D = [[8, 20, 64], [16, 44, 120], [22, 40, 98], [17, 26, 60], [10, 13, 32]];
+        // starts in the warm brown of the other dark pages, the centre turns deep blue answer by answer, brown stays at the edges
+        const L = [[176, 122, 74], [138, 77, 43], [92, 52, 33], [58, 40, 31], [34, 23, 18]];
+        const D = [[46, 82, 168], [30, 52, 120], [38, 40, 82], [46, 31, 27], [22, 15, 12]];
         const at = [0, 30, 55, 80, 100];
         const grad = (f: number) => `radial-gradient(ellipse 95% 80% at 50% 55%, ${L.map((c, i) => `rgb(${c.map((v, j) => Math.round(v + (D[i][j] - v) * f)).join(',')}) ${at[i]}%`).join(', ')})`;
         const step = 1 / (q.items?.length ?? 7);
