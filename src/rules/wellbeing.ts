@@ -69,8 +69,10 @@ export function buildWellbeing(a: Answers, flags: Flags): PlanData['wellbeing'] 
   if (habits.length < 3) habits.push(isi >= 8 ? 'Skip daytime naps for now, so you are sleepy at lights-out.' : 'Keep naps to 20 minutes or less, and not after 15:00.');
   if (habits.length < 3) habits.push('After one bad night, keep your normal schedule instead of sleeping in.');
 
-  const prefs = (a.B7 ?? []).filter((x) => x !== 'breathing');
-  const extraKey = prefs.find((k) => TOOLS[k]);
+  // "What helps you unwind?" (B7) was removed (David, 11 Dec). We assume most people have no routine yet,
+  // so every plan suggests three easy things to try. B7 answers from older visitors still pick the first one.
+  const prefs = (a.B7 ?? []).filter((x) => x !== 'breathing' && TOOLS[x]);
+  const tryKeys = Array.from(new Set([...prefs, 'walk', 'meditation', 'writing'])).slice(0, 3);
   const stressTool = {
     name: 'Cyclic sighing, 5 minutes a day',
     how: 'Breathe in through your nose, add a second short sniff, then breathe out slowly through your mouth. Repeat for five minutes.',
@@ -97,7 +99,7 @@ export function buildWellbeing(a: Answers, flags: Flags): PlanData['wellbeing'] 
     sleepWindowText,
     habits: habits.slice(0, 3),
     stressTool,
-    extraTool: extraKey ? TOOLS[extraKey] : undefined,
+    tryThese: tryKeys.map((k) => TOOLS[k]),
     nature,
     _lightsOutNow: toHHMM(workBed),
     _lightsOutTarget: toHHMM(targetBed),

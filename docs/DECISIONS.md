@@ -144,3 +144,6 @@ Test visitors found the Wellbeing part confusing and the whole flow too long (ab
 - "Dance" removed from F7 again (David, 11 Dec); "Other" with its text box stays. The dance cardio rule stays in src/rules/fitness.ts, unused.
 - Pain chips (F8) have no "None" any more (David, 11 Dec). A visitor with no pain just taps Continue; no chip picked means no pain.
 - Stress check (B6, PSS-4) removed (David, 11 Dec). No rule used its score, so the plan does not change. `pss4Score` stays in src/safety for later.
+- More pages removed (David, 11 Dec): "How many days a week do you usually exercise?" (F2; the calorie estimate now uses only the planned training days, F4), "What usually helps you unwind?" (B7) and the barrier cards on F8. F8 now asks only "Any pain or injury that limits you?". Without barriers the session rules use their defaults.
+- Instead of B7, every plan gets "Or try one of these" under the stress tool: a walk outside, guided rest, write it down (fixed rule texts in src/rules/wellbeing.ts). We assume most visitors have no unwind routine yet.
+- "How do you usually feel during the day?" (N5) stays. Its answers now lead the nutrition "because" line, and each answer has a matching tip.

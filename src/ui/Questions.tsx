@@ -364,8 +364,9 @@ export function QuestionView({ q, a, update, onAuto }: { q: Q; a: Answers; updat
       return (
         <div>
           {head}
-          <ChoiceCards qid={q.id} multi max={2} slots options={q.options!} value={a.F8barriers} onChange={(x) => update({ F8barriers: x })} />
-          <h2 className="sub">{q.painTitle}</h2>
+          {/* barrier cards removed (David, 11 Dec): the page asks only about pain now */}
+          {!!q.options?.length && <ChoiceCards qid={q.id} multi max={2} slots options={q.options} value={a.F8barriers} onChange={(x) => update({ F8barriers: x })} />}
+          {!!q.options?.length && <h2 className="sub">{q.painTitle}</h2>}
           <Chips multi options={q.painOptions!} value={a.F8pain} onChange={(x: string[]) => {
             update({ F8pain: x });
           }} />

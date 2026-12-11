@@ -156,7 +156,8 @@ export interface PlanData {
     sleepWindowText: string;
     habits: string[];
     stressTool: { name: string; how: string };
-    extraTool?: { name: string; how: string };
+    /** "Try one of these" ideas for stress, picked by rule (David, 11 Dec) */
+    tryThese: { name: string; how: string }[];
     nature?: { text: string; places: string[] };
   };
   nutrition: {

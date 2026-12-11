@@ -1291,3 +1291,16 @@ body:has(.shell.dark-q) { background: #2b1a12; }
 /* "No to all" sits above the yes/no list (David, 10 Dec) */
 .no-all-wrap.top .no-all { margin: 0 0 14px; }
 .pain-other { margin-top: 14px; max-width: 520px; }
+
+/* One readable text size on every question page (David, 11 Dec: text-heavy pages were hard to read line by line).
+   Question lines in lists and sliders: 21px; help line: 19px; answer chips: 18px; small labels no smaller than 14px. */
+.help { font-size: 19px; }
+.row p, .shell .list .row p, .rq { font-size: 21px; line-height: 1.4; }
+.row.col p { font-size: 20px; }
+.chip.sm, .shell .yn .chip, .shell .row.col .chips .chip { font-size: 18px; min-height: 48px; }
+.yn .chip { width: 84px; }
+.rrow { padding: 14px 0 6px; }
+.rend { font-size: 14px; }
+.icon-sun .mc-opt span, .icon-moon .mc-opt span, .moons.icon-moon .mc-opt { font-size: 15px; }
+.optin-text b { font-size: 20px; } .optin-text span { font-size: 16px; }
+@media (max-width: 900px) { .row p, .shell .list .row p, .rq { font-size: 20px; } }

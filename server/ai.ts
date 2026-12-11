@@ -150,7 +150,7 @@ export function planFacts(plan: PlanData, a: Answers) {
       sleepWindow: plan.wellbeing.sleepWindowText,
       habits: plan.wellbeing.habits,
       stressTool: plan.wellbeing.stressTool.name,
-      extraTool: plan.wellbeing.extraTool?.name ?? null,
+      tryThese: plan.wellbeing.tryThese.map((t) => t.name),
       eveningHabit: a.B5,
       lastCaffeine: a.B4,
       unwindPrefs: a.B7,
